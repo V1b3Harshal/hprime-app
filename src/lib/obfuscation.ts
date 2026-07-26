@@ -15,9 +15,6 @@ export function encodeShareToken(id: number, type: "movie" | "tv"): string {
     }).join("");
     
     // Convert to URL-safe Base64
-    if (typeof btoa === 'undefined') {
-        return Buffer.from(scrambled, 'utf-8').toString('base64url');
-    }
     return btoa(unescape(encodeURIComponent(scrambled)))
         .replace(/\+/g, '-')
         .replace(/\//g, '_')
@@ -27,17 +24,11 @@ export function encodeShareToken(id: number, type: "movie" | "tv"): string {
 export function decodeShareToken(token: string): { id: number; type: "movie" | "tv" } | null {
     if (!token) return null;
     try {
-        let scrambled = "";
-        if (typeof atob === 'undefined') {
-            scrambled = Buffer.from(token, 'base64url').toString('utf-8');
-        } else {
-            // Pad base64 if needed
-            let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
-            while (base64.length % 4) {
-                base64 += '=';
-            }
-            scrambled = decodeURIComponent(escape(atob(base64)));
+        let base64 = token.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) {
+            base64 += '=';
         }
+        const scrambled = decodeURIComponent(escape(atob(base64)));
         
         // Reverse XOR mask
         const raw = scrambled.split("").map(c => {
