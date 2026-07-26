@@ -172,7 +172,7 @@ export function EpisodeSwiperRow({
                                 {[...Array(3)].map((_, i) => (
                                     <div
                                         key={i}
-                                        className="flex-shrink-0 w-[calc((100%-0.125rem)/1.125)] max-w-[18.66rem] md:w-[calc((100%-0.875rem)/1.875)] md:max-w-[23.33rem] lg:w-[calc((100%-1.625rem)/2.625)] lg:max-w-[30rem] aspect-video rounded-[14px] sm:rounded-[18px] border border-white/10 bg-zinc-900/60 flex items-center justify-center text-white/40 text-xs font-medium"
+                                        className="flex-shrink-0 w-[calc((100%-0.125rem)/1.125)] max-w-[18.66rem] md:w-[calc((100%-0.875rem)/1.875)] md:max-w-[23.33rem] lg:w-[calc((100%-1.625rem)/2.625)] lg:max-w-[30rem] aspect-video rounded-none border-none bg-zinc-900/60 flex items-center justify-center text-white/40 text-xs font-medium"
                                     >
                                         {i === 0 ? "No episodes available" : ""}
                                     </div>

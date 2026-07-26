@@ -765,7 +765,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                 // ── Player Mode (Rendered Inline in Same Panel Container) ──
                 <div className="w-full h-full flex flex-col bg-transparent relative">
                     {/* Unified Header / Action Toolbar */}
-                    <div className="w-full flex items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8 border-b border-white/10 bg-black/60 relative z-[100] shrink-0">
+                    <div className="w-full flex items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8 bg-black/60 relative z-[100] shrink-0">
                         {/* Left Side: Back button + Divider + Provider Selector + Fix Stream */}
                         <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
                             <BackButton 
@@ -1086,7 +1086,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                         {/* In-App Download Overlay */}
                         {downloadOverlayUrl && (
                             <div className="absolute inset-0 z-[200] bg-[#0a0a0a] flex flex-col">
-                                <div className="flex items-center justify-between p-3 md:p-4 bg-zinc-900 border-b border-white/10 gap-4">
+                                <div className="flex items-center justify-between p-3 md:p-4 bg-zinc-900 gap-4">
                                     <div className="flex items-center gap-2 min-w-0">
                                         <Download className="w-4 h-4 text-white/70 shrink-0" />
                                         <span className="text-xs md:text-sm font-semibold text-white/80 truncate">
@@ -1525,7 +1525,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                         className={cn(
                                                             "appearance-none cursor-pointer transition-colors duration-200",
                                                             "bg-[#141414]/80 hover:bg-[#202020]/90 backdrop-blur-md",
-                                                            "border border-white/10",
+                                                            "border-none",
                                                             "text-white text-xs md:text-sm font-semibold",
                                                             "py-1.5 pl-3 pr-8 rounded-[8px]",
                                                             "focus:outline-none focus:ring-1 focus:ring-red-600"

@@ -24,8 +24,8 @@ export function EpisodeCard({ episode, released, episodeThumb, isLastWatched, hi
             {/* Episode Thumbnail Wrapper */}
             <div 
                 className={cn(
-                    "relative w-full aspect-video shrink-0 bg-[#161616] overflow-hidden rounded-none border",
-                    isLastWatched ? "border-red-600" : "border-white/10"
+                    "relative w-full aspect-video shrink-0 bg-[#161616] overflow-hidden rounded-none border-none",
+                    isLastWatched && "ring-2 ring-red-650"
                 )}
             >
                 {episodeThumb ? (
@@ -93,13 +93,13 @@ export function EpisodeCard({ episode, released, episodeThumb, isLastWatched, hi
 export function EpisodeSkeletonCard() {
     return (
         <div className="w-full flex flex-col gap-2.5 select-none">
-            {/* 16:9 Video Thumbnail Frame with Squircle Border */}
-            <div className="relative w-full aspect-video rounded-[14px] sm:rounded-[18px] border border-white/10 bg-zinc-900/90 overflow-hidden shadow-lg flex items-center justify-center skeleton-box">
+            {/* 16:9 Video Thumbnail Frame */}
+            <div className="relative w-full aspect-video rounded-none border-none bg-zinc-900/90 overflow-hidden shadow-lg flex items-center justify-center skeleton-box">
                 {/* Play Button Icon Placeholder */}
-                <div className="w-10 h-10 rounded-full bg-white/15 border border-white/10 skeleton-box" />
+                <div className="w-10 h-10 rounded-full bg-white/15 border-none skeleton-box" />
                 
                 {/* Episode Badge Placeholder */}
-                <div className="absolute top-2.5 left-2.5 w-14 h-5 rounded-md bg-white/15 border border-white/5 skeleton-box" />
+                <div className="absolute top-2.5 left-2.5 w-14 h-5 rounded-md bg-white/15 border-none skeleton-box" />
             </div>
 
             {/* Episode Title & Metadata Text Lines */}
