@@ -134,8 +134,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
     useEffect(() => {
         if (userId) {
-            setDisplayName(user?.user_metadata?.display_name || "")
-            setAvatar(user?.user_metadata?.avatar || null)
+            const googleDisplayName = user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || ""
+            const googleAvatar = user?.user_metadata?.avatar || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || null
+            setDisplayName(googleDisplayName)
+            setAvatar(googleAvatar)
             fetchSettings()
         } else {
             setIsLoading(false)
