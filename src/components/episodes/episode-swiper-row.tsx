@@ -261,7 +261,7 @@ function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeaso
             onClick={released ? onClick : undefined}
             className={cn(
                 "group relative w-full aspect-video transition-all duration-300 cursor-pointer overflow-visible select-none",
-                released ? "opacity-100 hover:opacity-90" : "opacity-50 cursor-not-allowed"
+                released ? "opacity-100" : "opacity-50 cursor-not-allowed"
             )}
         >
             {/* Fallback Linear Gradient defined once */}
@@ -395,10 +395,10 @@ function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeaso
                 </div>
             )}
 
-            {/* Play Button Hover Overlay */}
+            {/* Play Button Hover Overlay (No darkening) */}
             {released && (
-                <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <Play className="w-8 h-8 text-white fill-white drop-shadow-lg scale-90 group-hover:scale-100 transition-transform duration-300" />
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                    <Play className="w-8 h-8 text-white fill-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] scale-90 group-hover:scale-100 transition-transform duration-300" />
                 </div>
             )}
         </div>
