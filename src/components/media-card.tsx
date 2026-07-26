@@ -5,6 +5,7 @@ import { usePrefetch } from "@/hooks/use-prefetch"
 import { useMediaModal } from "@/components/media-modal-provider"
 import { useKillSwitch } from "@/hooks/use-kill-switch"
 import { useState, useEffect, useId } from "react"
+import { encodeShareToken } from "@/lib/obfuscation"
 
 interface MediaCardProps {
     data?: MovieMetadata
@@ -205,10 +206,11 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
     }
 
     const modal = useMediaModal()
+    const token = encodeShareToken(data.id, type as any)
 
     return (
         <a
-            href={`/${type}/${data.id}`}
+            href={`/?s=${token}`}
             onClick={(e) => {
                 if (isBanned) return;
                 e.preventDefault()
