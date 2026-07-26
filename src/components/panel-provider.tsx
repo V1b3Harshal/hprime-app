@@ -99,40 +99,68 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
         const idParam = params.get('id')
         const typeParam = params.get('type')
         const tokenParam = params.get('s')
-        const hasSavedMedia = Boolean(sessionStorage.getItem('hprime_open_media'))
-
-        const hasInitialMedia = Boolean((idParam && typeParam) || tokenParam || hasSavedMedia)
-
-        if (hasInitialMedia) {
-            // Re-anchor browser history at React App Home so Back button lands inside React App, not Landing Page
-            window.history.replaceState({ hprimeAppHome: true }, document.title, window.location.pathname)
-            window.history.pushState({ hprimePanel: 'media-detail' }, document.title, window.location.pathname)
-        } else if (window.location.search) {
-            window.history.replaceState({ hprimeAppHome: true }, document.title, window.location.pathname)
-        }
 
         if (idParam && typeParam && (typeParam === 'movie' || typeParam === 'tv')) {
             setHistoryStack([{ panel: 'media-detail', payload: { mediaId: Number(idParam), mediaType: typeParam as 'movie' | 'tv' } }])
-        } else if (tokenParam) {
+            return
+        }
+        
+        if (tokenParam) {
             import('@/lib/obfuscation').then(({ decodeShareToken }) => {
                 const decoded = decodeShareToken(tokenParam)
                 if (decoded) {
                     setHistoryStack([{ panel: 'media-detail', payload: { mediaId: decoded.id, mediaType: decoded.type } }])
                 }
             })
+            return
         }
         
         try {
-            const saved = sessionStorage.getItem('hprime_open_media')
-            if (saved) {
+            const savedMedia = sessionStorage.getItem('hprime_open_media')
+            if (savedMedia) {
                 sessionStorage.removeItem('hprime_open_media')
-                const parsed = JSON.parse(saved)
+                const parsed = JSON.parse(savedMedia)
                 if (parsed && parsed.id && parsed.type) {
                     setHistoryStack([{ panel: 'media-detail', payload: { mediaId: Number(parsed.id), mediaType: parsed.type } }])
+                    return
+                }
+            }
+
+            const savedActivePanel = sessionStorage.getItem('hprime_active_panel')
+            if (savedActivePanel) {
+                const parsed = JSON.parse(savedActivePanel)
+                if (parsed && parsed.panel) {
+                    setHistoryStack([parsed])
                 }
             }
         } catch {}
     }, [])
+
+    // Sync active panel state to sessionStorage and URL search params
+    useEffect(() => {
+        if (typeof window === 'undefined') return
+        const active = historyStack[historyStack.length - 1]
+        if (active) {
+            try {
+                sessionStorage.setItem('hprime_active_panel', JSON.stringify(active))
+            } catch {}
+
+            if (active.panel === 'media-detail' && active.payload?.mediaId && active.payload?.mediaType) {
+                const newUrl = `/?id=${active.payload.mediaId}&type=${active.payload.mediaType}`
+                if (window.location.search !== newUrl) {
+                    window.history.replaceState(window.history.state, '', newUrl)
+                }
+            }
+        } else {
+            try {
+                sessionStorage.removeItem('hprime_active_panel')
+            } catch {}
+
+            if (window.location.search && !window.location.search.includes('app=')) {
+                window.history.replaceState(window.history.state, '', window.location.pathname)
+            }
+        }
+    }, [historyStack])
 
     // Hardware / Browser Back button integration (Android / iOS / Desktop)
     useEffect(() => {
