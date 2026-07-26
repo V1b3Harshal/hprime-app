@@ -155,7 +155,7 @@ export function getProviderUrl(
         if (progressInt > 0) rawUrl += `&startAt=${progressInt}`;
     } else if (p.includes('111movies')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        rawUrl = `https://111movies.net${embedPath}?cb=${cb}`;
+        rawUrl = `https://111movies.com${embedPath}?cb=${cb}`;
     } else if (p.includes('vidsrc')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}-${e}` : `/embed/movie/${tmdbId}`;
         rawUrl = `https://vidsrc-embed.ru${embedPath}?cb=${cb}&autoplay=1`;
