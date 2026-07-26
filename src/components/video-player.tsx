@@ -231,6 +231,7 @@ export function VideoPlayer({
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [sessionId, setSessionId] = useState<string | null>(null)
+    const containerRef = useRef<HTMLDivElement>(null)
 
     // Consolidated State Reference to prevent stale closure bugs & memory leaks
     const stateRef = useRef({
@@ -299,6 +300,12 @@ export function VideoPlayer({
     // Global Message Handler Coordinator
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {
+            if (event.data?.source === 'hprime_player_shield' && event.data?.type === 'HPRIME_FULLSCREEN_TOGGLE') {
+                if (event.data.isFullscreen && containerRef.current && !document.fullscreenElement) {
+                    containerRef.current.requestFullscreen().catch(() => {});
+                }
+            }
+
             const parsed = parseProviderMessage(event.origin, event.data, tmdbId);
             if (!parsed) return;
 
@@ -488,6 +495,13 @@ export function VideoPlayer({
     referrerpolicy="no-referrer-when-downgrade"
   ></iframe>
   <script>
+    document.addEventListener('fullscreenchange', () => {
+      window.parent.postMessage({
+        source: 'hprime_player_shield',
+        type: 'HPRIME_FULLSCREEN_TOGGLE',
+        isFullscreen: !!document.fullscreenElement
+      }, '*');
+    });
     window.addEventListener('message', (event) => {
       window.parent.postMessage({
         source: 'hprime_player_shield',
@@ -609,7 +623,7 @@ export function VideoPlayer({
     }
 
     return (
-        <div className="group relative aspect-video w-full rounded-lg bg-black border border-white/10 shadow-2xl transform-gpu [&:fullscreen]:rounded-none [&:fullscreen]:border-0" style={{ contain: 'strict' }}>
+        <div ref={containerRef} className="group relative aspect-video w-full rounded-lg bg-black border border-white/10 shadow-2xl transform-gpu [&:fullscreen]:rounded-none [&:fullscreen]:border-0" style={{ contain: 'strict' }}>
             <iframe
                 key={`${refreshKey}-${provider}`}
                 src={finalUrl}
