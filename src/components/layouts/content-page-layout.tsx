@@ -36,20 +36,18 @@ export function ContentPageLayout({
                 <BlurredBackground imageSrc={backgroundImage} />
             )}
 
-            {/* Top padding wrapper to clear absolute header height */}
-            <div className="pt-14 md:pt-[72px]">
-                {/* Optional Hero Section */}
-                {hero && (
-                    <div>
-                        {hero}
-                    </div>
-                )}
-
-                {/* Main Content - Netflix standard spacing */}
-                <div className={`${hero ? 'mt-12' : 'mt-6'}`}>
-                    {children}
+            {/* Hero: sits below the fixed navbar with clean breathing room */}
+            {hero && (
+                <div className="pt-[68px] md:pt-[88px]">
+                    {hero}
                 </div>
-            </div>
+            )}
+
+            {/* Main content: compact top margin after hero */}
+            <main className={hero ? 'mt-3 md:mt-4' : 'pt-14 md:pt-[72px] mt-4'}>
+                {children}
+            </main>
+
         </div>
     )
 }

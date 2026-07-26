@@ -1,4 +1,3 @@
-import Image from "next/image"
 import { ArrowRight } from "lucide-react"
 
 import { MovieMetadata } from "@/types/movie"
@@ -25,12 +24,10 @@ export function AutocompleteDropdown({ activeTab, showSuggestions, suggestions, 
                         >
                             <div className="w-12 h-16 relative flex-shrink-0 bg-white/5 rounded-lg overflow-hidden">
                                 {item.posterPath && (
-                                    <Image
+                                    <img
                                         src={`https://image.tmdb.org/t/p/w92${item.posterPath}`}
                                         alt={item.title}
-                                        fill
-                                        className="object-cover group-hover/item:scale-110 transition-transform duration-500"
-                                        sizes="48px"
+                                        className="w-full h-full object-cover group-hover/item:scale-110 transition-transform duration-500"
                                     />
                                 )}
                             </div>

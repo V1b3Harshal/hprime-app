@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react"
 import { Session, User } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
-import { useRouter, usePathname } from "next/navigation"
+import { useNavigate, useLocation } from "@tanstack/react-router"
 import { sileo } from "@/lib/custom-toast"
 
 type AuthContextType = {
@@ -19,8 +19,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
     const [session, setSession] = useState<Session | null>(null)
     const [isLoading, setIsLoading] = useState(true)
-    const router = useRouter()
-    const pathname = usePathname()
+    const navigate = useNavigate()
+    const location = useLocation()
 
     useEffect(() => {
         // Initial fetch
@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 supabase.auth.setSession({ access_token, refresh_token }).then(() => {
                     // Clean the URL and reload to ensure all server components/cookies sync to the new user
                     window.history.replaceState(null, '', window.location.pathname);
-                    router.refresh();
+                    window.location.reload();
                 });
             }
         }
@@ -75,7 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
                 // Handle Auth State Changes
                 if (event === 'SIGNED_OUT') {
-                    router.push('/')
+                    navigate({ to: '/' })
                 }
             }
         )
@@ -109,7 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 } catch (e) { }
             }
             await supabase.auth.signOut()
-            router.push('/login?error=network_security')
+            navigate({ to: '/' })
         }
 
         const handleUnload = () => {
@@ -148,11 +148,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         if (!isLoading && session && typeof window !== 'undefined') {
             const isRecoveryMode = localStorage.getItem('password_recovery_mode') === 'true';
-            if (isRecoveryMode && pathname !== '/auth/update-password') {
-                router.replace('/auth/update-password');
+            if (isRecoveryMode && location.pathname !== '/auth/update-password') {
+                navigate({ to: '/auth/update-password' });
             }
         }
-    }, [pathname, session, isLoading, router]);
+    }, [location.pathname, session, isLoading, navigate]);
 
     const signOut = async () => {
         // Notify backend to revoke session (Fire and Forget with timeout to prevent hangs)
@@ -193,7 +193,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ]).finally(async () => {
             if (typeof window !== 'undefined') localStorage.removeItem('password_recovery_mode');
             await supabase.auth.signOut()
-            router.push('/login')
+            navigate({ to: '/' })
         });
     }
 

@@ -3,31 +3,41 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from "react"
 import { createPortal } from "react-dom"
 import { cn } from "@/lib/utils"
-import { ChevronLeft } from "lucide-react"
-import { useSquircle } from "@/lib/squircle"
 
-export type PanelType = 'search' | 'notifications' | 'settings' | 'media-detail' | null
+import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
+import { useAuthModalStore } from "@/stores/useAuthModalStore"
+
+export type PanelType = 'search' | 'notifications' | 'settings' | 'media-detail'
+
+export interface PanelPayload {
+    mediaId?: number | null
+    mediaType?: "movie" | "tv" | null
+    initialData?: any
+    [key: string]: any
+}
+
+export interface PanelEntry {
+    panel: PanelType
+    payload?: PanelPayload | null
+}
 
 interface PanelContextType {
-    activePanel: PanelType
-    openPanel: (panel: PanelType) => void
+    activePanel: PanelType | null
+    activePayload: PanelPayload | null
+    historyStack: PanelEntry[]
+    canGoBack: boolean
+    openPanel: (panel: PanelType, payload?: PanelPayload | null) => void
+    goBack: () => void
     closePanel: () => void
+    closeAllPanels: () => void
 }
 
 const PanelContext = createContext<PanelContextType | undefined>(undefined)
 
 export function UnifiedDrawerShell() {
-    const { activePanel, closePanel } = usePanel()
+    const { activePanel } = usePanel()
     const isOpen = activePanel !== null
     const [mounted, setMounted] = useState(false)
-
-    const panelRef = useSquircle<HTMLDivElement>({
-        radius: 32,
-        smoothing: 0.9,
-        border: { width: 1.5, color: "rgba(255, 255, 255, 0.08)" },
-        topOnly: true,
-        deps: [isOpen]
-    })
 
     useEffect(() => {
         setMounted(true)
@@ -38,40 +48,37 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-50 flex items-end justify-center pt-14 md:pt-[88px] px-2 md:px-8 pb-0 pointer-events-none",
+                "fixed inset-0 z-[100] flex items-end justify-center pt-[68px] md:pt-[88px] px-2 sm:px-4 md:px-8 pb-0 pointer-events-none",
                 isOpen ? "visible" : "invisible"
             )}
             aria-labelledby="modal-title" 
             role="dialog" 
             aria-modal="true"
         >
-            {/* Backdrop Overlay (Dims screen behind the drawer) */}
+            {/* Backdrop Overlay (Locked: no accidental click close) */}
             <div 
                 className={cn(
-                    "fixed inset-0 bg-black/60 transition-opacity duration-300 pointer-events-auto z-0",
+                    "fixed inset-0 bg-black/65 backdrop-blur-sm transition-opacity duration-300 pointer-events-auto z-0",
                     isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                 )}
-                onClick={closePanel}
             />
 
-            {/* Modal Body Container */}
+            {/* Modal Body Container (Exact HeroHeader card spec) */}
             <div 
-                ref={panelRef}
                 className={cn(
-                    "relative w-full mx-auto overflow-hidden z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                    "h-[calc(100dvh-56px)] md:h-[calc(100dvh-88px)]",
+                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    "h-[calc(100dvh-68px)] md:h-[calc(100dvh-88px)] min-h-[500px] sm:min-h-[520px] max-h-[880px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
-                style={{
-                    backgroundColor: 'rgba(10, 10, 10, 0.65)',
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
-                    WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 85%, transparent 100%)',
-                    maskImage: 'linear-gradient(to bottom, #000 0%, #000 85%, transparent 100%)'
-                }}
             >
-                {/* Active Scrollable Content Mount Target */}
-                <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10" />
+                <AppleSquirclePanel
+                    radius={22}
+                    bgColor="rgba(9, 9, 11, 0.96)"
+                    className="w-full h-full backdrop-blur-2xl rounded-[14px] sm:rounded-[22px] overflow-hidden border border-white/10 shadow-2xl"
+                >
+                    {/* Active Scrollable Content Mount Target */}
+                    <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full" />
+                </AppleSquirclePanel>
             </div>
         </div>,
         document.body
@@ -79,18 +86,57 @@ export function UnifiedDrawerShell() {
 }
 
 export function PanelProvider({ children }: { children: React.ReactNode }) {
-    const [activePanel, setActivePanel] = useState<PanelType>(null)
+    const [historyStack, setHistoryStack] = useState<PanelEntry[]>([])
 
-    const openPanel = useCallback((panel: PanelType) => {
-        setActivePanel(panel)
+    const activeEntry = historyStack[historyStack.length - 1] || null
+    const activePanel = activeEntry?.panel || null
+    const activePayload = activeEntry?.payload || null
+    const canGoBack = historyStack.length > 1
+
+    const openPanel = useCallback((panel: PanelType, payload?: PanelPayload | null) => {
+        if (!panel) return
+        setHistoryStack(prev => {
+            // Search, Notifications, Settings menus open independently with an independent close action
+            if (panel !== 'media-detail') {
+                return [{ panel, payload: payload || null }]
+            }
+            
+            // Media Detail history: Max 2 media items in history stack [Previous, Current]
+            const mediaItems = prev.filter(item => item.panel === 'media-detail')
+            const updated = [...mediaItems, { panel: 'media-detail' as const, payload: payload || null }]
+            if (updated.length > 2) {
+                return updated.slice(updated.length - 2)
+            }
+            return updated
+        })
+    }, [])
+
+    const goBack = useCallback(() => {
+        setHistoryStack(prev => {
+            if (prev.length <= 1) return []
+            return prev.slice(0, prev.length - 1)
+        })
     }, [])
 
     const closePanel = useCallback(() => {
-        setActivePanel(null)
+        setHistoryStack([])
+    }, [])
+
+    const closeAllPanels = useCallback(() => {
+        setHistoryStack([])
     }, [])
 
     return (
-        <PanelContext.Provider value={{ activePanel, openPanel, closePanel }}>
+        <PanelContext.Provider value={{ 
+            activePanel, 
+            activePayload, 
+            historyStack, 
+            canGoBack, 
+            openPanel, 
+            goBack, 
+            closePanel, 
+            closeAllPanels 
+        }}>
             {children}
             <UnifiedDrawerShell />
         </PanelContext.Provider>

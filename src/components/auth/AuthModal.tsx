@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from 'react'
-import { X, Tv, Loader2 } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { X, Loader2, CheckCircle2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuthModalStore } from '@/stores/useAuthModalStore'
 
@@ -9,6 +9,20 @@ export function AuthModal() {
   const { isOpen, closeModal, title, description } = useAuthModalStore()
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        e.stopImmediatePropagation()
+        e.preventDefault()
+        closeModal()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown, { capture: true })
+    return () => window.removeEventListener('keydown', handleKeyDown, { capture: true })
+  }, [isOpen, closeModal])
 
   const handleOAuthLogin = async (provider: 'google' | 'facebook') => {
     setLoading(true)
@@ -33,45 +47,92 @@ export function AuthModal() {
 
   if (!isOpen) return null
 
+  const displayTitle = title || "Sign in to continue"
+  const displayDesc = description || "Sign in to sync your progress, save your watchlist, and continue watching seamlessly across your devices."
+
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation()
+    if (e.target === e.currentTarget) {
+      e.preventDefault()
+      closeModal()
+    }
+  }
+
+  const handleCloseButtonClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation()
+    e.preventDefault()
+    closeModal()
+  }
+
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-[#141414] p-6 text-white shadow-2xl">
-        {/* Close Button */}
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/20 pointer-events-auto animate-in fade-in duration-200"
+      onClick={handleBackdropClick}
+      onMouseDown={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+    >
+      <div 
+        className="relative w-full max-w-[420px] rounded-3xl bg-[#0a0a0a]/94 backdrop-blur-2xl border-none shadow-2xl shadow-black/90 overflow-hidden text-white p-7 sm:p-9"
+        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        {/* Close Button - 50% opacity, rounded-full hover background */}
         <button
-          onClick={closeModal}
+          onClick={handleCloseButtonClick}
           disabled={loading}
-          className="absolute right-4 top-4 rounded-full bg-white/5 p-2 text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+          className="absolute right-5 top-5 rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white transition-all border-none bg-transparent cursor-pointer z-20 focus:outline-none disabled:opacity-30"
+          aria-label="Close modal"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
 
-        {/* Branding Header */}
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#E50914] text-white shadow-lg shadow-[#E50914]/30">
-            <Tv className="h-6 w-6" />
+        {/* Header with Breathing Room */}
+        <div className="flex flex-col items-center text-center mt-1 mb-6">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug">
+            {displayTitle}
+          </h2>
+          <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-zinc-400 max-w-[320px]">
+            {displayDesc}
+          </p>
+        </div>
+
+        {/* Account Utility Value-Props (Neutral Icons, Account-Focused Copy) */}
+        <div className="my-6 rounded-xl bg-white/[0.03] p-4 space-y-3 border-none">
+          <div className="flex items-center gap-3 text-xs sm:text-sm text-zinc-300 font-medium">
+            <CheckCircle2 className="w-4 h-4 text-white/70 shrink-0" />
+            <span>Resume watching where you left off</span>
           </div>
-          <h2 className="text-xl font-bold tracking-tight text-white">{title}</h2>
-          <p className="mt-2 text-xs leading-relaxed text-white/60">{description}</p>
+          <div className="flex items-center gap-3 text-xs sm:text-sm text-zinc-300 font-medium">
+            <CheckCircle2 className="w-4 h-4 text-white/70 shrink-0" />
+            <span>Save your favorites and watchlist</span>
+          </div>
+          <div className="flex items-center gap-3 text-xs sm:text-sm text-zinc-300 font-medium">
+            <CheckCircle2 className="w-4 h-4 text-white/70 shrink-0" />
+            <span>Get personalized recommendations</span>
+          </div>
         </div>
 
         {errorMsg && (
-          <div className="mb-4 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-center text-xs text-red-400">
+          <div className="mb-4 rounded-md bg-red-500/10 p-3 text-center text-xs text-red-400 border-none">
             {errorMsg}
           </div>
         )}
 
-        {/* Social Provider Buttons */}
-        <div className="space-y-3">
+        {/* Official High-Contrast White Google CTA Button */}
+        <div className="mt-6">
           <button
             onClick={() => handleOAuthLogin('google')}
             disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+            className="flex w-full items-center justify-center gap-3 rounded-lg bg-white hover:bg-zinc-100 active:scale-[0.98] px-5 py-3 text-sm font-semibold text-zinc-950 transition-all border-none cursor-pointer disabled:opacity-60 shadow-md shadow-black/20"
           >
             {loading ? (
-              <Loader2 className="h-5 w-5 animate-spin text-white" />
+              <div className="flex items-center gap-2 text-zinc-950">
+                <Loader2 className="h-4 w-4 animate-spin text-zinc-950" />
+                <span>Signing in...</span>
+              </div>
             ) : (
               <>
-                <svg className="h-5 w-5" viewBox="0 0 24 24">
+                <svg className="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24">
                   <path
                     fill="#4285F4"
                     d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
@@ -89,26 +150,15 @@ export function AuthModal() {
                     d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.27 2.7 1.29 6.61l3.99 3.15c.95-2.85 3.6-4.96 6.72-4.96z"
                   />
                 </svg>
-                Continue with Google
+                <span>Continue with Google</span>
               </>
             )}
           </button>
-
-          <button
-            onClick={() => handleOAuthLogin('facebook')}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-white/10 bg-[#1877F2]/20 px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1877F2]/30 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
-          >
-            <svg className="h-5 w-5 fill-[#1877F2]" viewBox="0 0 24 24">
-              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-            </svg>
-            Continue with Facebook
-          </button>
         </div>
 
-        {/* Security Note */}
-        <p className="mt-6 text-center text-[10px] text-white/40">
-          By continuing, you agree to our Terms of Service. No password needed.
+        {/* Tiny Reassuring Privacy / Terms Note */}
+        <p className="mt-5 text-center text-[11px] text-zinc-500 font-normal leading-normal">
+          By continuing, you agree to our Terms and Privacy Policy.
         </p>
       </div>
     </div>

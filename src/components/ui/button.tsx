@@ -3,11 +3,10 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
-import { useSquircle, type BorderConfig } from "@/lib/squircle"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 font-bold transition-all duration-200 active:scale-95 whitespace-nowrap cursor-pointer shrink-0 disabled:pointer-events-none disabled:opacity-50 outline-none focus:ring-4 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 font-bold transition-all duration-200 active:scale-95 whitespace-nowrap cursor-pointer shrink-0 disabled:pointer-events-none disabled:opacity-50 outline-none focus:ring-4 rounded-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -15,8 +14,8 @@ const buttonVariants = cva(
         primary: "bg-[#e50914] hover:bg-[#c11119] text-white focus:ring-[#e50914]/20",
         destructive: "bg-red-650 hover:bg-red-700 text-white focus:ring-red-650/20",
         danger: "bg-red-650 hover:bg-red-700 text-white focus:ring-red-650/20",
-        outline: "bg-transparent text-zinc-300 hover:text-white border-zinc-700 hover:bg-white/5 focus:ring-white/5",
-        secondary: "bg-zinc-800 hover:bg-zinc-700 text-white focus:ring-white/5",
+        outline: "bg-transparent text-zinc-300 hover:text-white border border-zinc-700 hover:bg-white/5 focus:ring-white/5",
+        secondary: "bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 focus:ring-white/5",
         ghost: "text-zinc-400 hover:text-white hover:bg-white/5 focus:ring-white/5",
         success: "bg-emerald-600 hover:bg-emerald-700 text-white focus:ring-emerald-600/20",
         link: "text-zinc-400 underline-offset-4 hover:underline hover:text-white"
@@ -42,27 +41,16 @@ const buttonVariants = cva(
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>,
   VariantProps<typeof buttonVariants> {
   asChild?: boolean
-  radius?: number
-  smoothing?: number
-  border?: BorderConfig
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, radius = 12, smoothing = 0.85, border, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
-
-    // Default border for secondary/outline variants
-    const defaultBorder = variant === "outline" ? { width: 1, color: "rgba(255, 255, 255, 0.12)" } : undefined
-    const finalBorder = border !== undefined ? border : defaultBorder
-
-    const buttonRef = useSquircle<HTMLButtonElement>({ radius, smoothing, border: finalBorder })
-    React.useImperativeHandle(ref, () => buttonRef.current!)
 
     return (
       <Comp
-        ref={buttonRef}
-        data-slot="button"
         className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
         {...props}
       />
     )

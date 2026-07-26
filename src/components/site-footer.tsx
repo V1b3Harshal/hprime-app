@@ -1,12 +1,37 @@
 'use client';
 
 import * as React from "react"
-import Link from "next/link"
+import { Link } from "@tanstack/react-router"
 import { FooterSkeleton } from "@/components/skeletons/footer-skeleton"
-import { Button } from "@/components/ui/button"
-import { useSquircle } from "@/lib/squircle"
+
 import { GlobalFeedbackButton } from "@/components/global-feedback"
 import { trackEvent } from "@/lib/analytics"
+// Inline DecorIcon to avoid HMR import issues
+type DecorPosition = "top-left" | "top-right" | "bottom-right" | "bottom-left"
+const _decorPositionClasses: Record<DecorPosition, string> = {
+  "top-left": "top-0 left-0 -translate-x-[calc(50%+0.5px)] -translate-y-[calc(50%+0.5px)]",
+  "top-right": "top-0 right-0 translate-x-[calc(50%+0.5px)] -translate-y-[calc(50%+0.5px)]",
+  "bottom-right": "right-0 bottom-0 translate-x-[calc(50%+0.5px)] translate-y-[calc(50%+0.5px)]",
+  "bottom-left": "bottom-0 left-0 -translate-x-[calc(50%+0.5px)] translate-y-[calc(50%+0.5px)]",
+}
+function DecorIcon({ position = "top-left", className, ...props }: { position?: DecorPosition; className?: string } & React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={`pointer-events-none absolute z-20 size-2.5 shrink-0 stroke-1 stroke-zinc-400 text-zinc-400 ${_decorPositionClasses[position]} ${className ?? ""}`}
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      viewBox="0 0 24 24"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <path d="M5 12h14" />
+      <path d="M12 5v14" />
+    </svg>
+  )
+}
 
 // Icons
 const IconAndroid = () => (
@@ -58,19 +83,12 @@ interface SocialLinkProps {
 }
 
 function SocialLink({ href, label, icon }: SocialLinkProps) {
-  const ref = useSquircle<HTMLAnchorElement>({
-    radius: 12,
-    smoothing: 0.85,
-    border: { width: 1, color: "rgba(255, 255, 255, 0.05)" }
-  })
-
   return (
     <a
-      ref={ref}
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-zinc-400 bg-zinc-900/40 hover:text-white hover:bg-zinc-800/60 h-10 w-10 flex items-center justify-center transition-colors duration-200 outline-none cursor-pointer"
+      className="text-zinc-400 bg-zinc-900/40 hover:text-white hover:bg-zinc-800/60 h-10 w-10 flex items-center justify-center transition-colors duration-200 outline-none cursor-pointer rounded-lg border-none"
       title={label}
       onClick={() => { trackEvent('Clicked Footer Social', { platform: label }) }}
     >
@@ -80,16 +98,9 @@ function SocialLink({ href, label, icon }: SocialLinkProps) {
 }
 
 function CraftedBadge() {
-  const ref = useSquircle<HTMLDivElement>({
-    radius: 8,
-    smoothing: 0.85,
-    border: { width: 1, color: "rgba(255, 255, 255, 0.05)" }
-  })
-
   return (
     <div
-      ref={ref}
-      className="px-5 py-2 flex items-center gap-2 select-none bg-zinc-950/40 text-white font-sans text-xs"
+      className="px-5 py-2 flex items-center gap-2 select-none bg-zinc-950/40 text-white font-sans text-xs rounded-xl border-none"
     >
       <span className="text-white/40 text-[9px] font-bold uppercase tracking-wider font-sans">Crafted with</span>
       <span className="text-sm text-[#E50914] animate-pulse font-sans">❤</span>
@@ -108,12 +119,6 @@ export function SiteFooter({ hidden }: SiteFooterProps) {
   React.useEffect(() => {
     setMounted(true)
   }, [])
-
-  const footerRef = useSquircle<HTMLDivElement>({
-    radius: 28,
-    smoothing: 0.85,
-    border: { width: 1, color: "rgba(255, 255, 255, 0.08)" }
-  })
 
   if (hidden) return null
   if (!mounted) return <FooterSkeleton />
@@ -135,184 +140,192 @@ export function SiteFooter({ hidden }: SiteFooterProps) {
   ]
 
   return (
-    <footer className="w-full bg-transparent relative z-[60] px-6 md:px-16 lg:px-[9.25rem] pb-8 pt-2 md:pt-4 lg:pt-6">
-      <div
-        ref={footerRef}
-        className="w-full max-w-[1920px] mx-auto overflow-hidden bg-neutral-900/30 shadow-2xl rounded-[28px]"
-      >
-        <div className="px-6 py-10 sm:px-8 md:px-12 md:py-12">
-              <div className="grid grid-cols-2 gap-8 md:grid-cols-12 md:gap-8">
+    <footer className="w-full bg-transparent relative z-10 px-6 md:px-16 lg:px-[9.25rem] pb-8 pt-4 md:pt-6">
+      <div className="w-full max-w-[1920px] mx-auto">
+        {/* Astro-identical: plain relative div with border + extended lines + DecorIcon corners */}
+        <div className="relative bg-zinc-950/80 border border-zinc-800/80 shadow-2xl bg-[radial-gradient(50%_80%_at_25%_0%,rgba(255,255,255,0.06),transparent)] select-none rounded-none">
+          {/* Extended Borders (lines that cross beyond the corners) */}
+          <div className="absolute -inset-y-4 -left-px w-px bg-zinc-800/60 pointer-events-none" />
+          <div className="absolute -inset-y-4 -right-px w-px bg-zinc-800/60 pointer-events-none" />
+          <div className="absolute -inset-x-4 -top-px h-px bg-zinc-800/60 pointer-events-none" />
+          <div className="absolute -right-4 -bottom-px -left-4 h-px bg-zinc-800/60 pointer-events-none" />
+
+          {/* Corner Decor Icons (+ crosshairs at all 4 corners) */}
+          <DecorIcon position="top-left" />
+          <DecorIcon position="top-right" />
+          <DecorIcon position="bottom-left" />
+          <DecorIcon position="bottom-right" />
+
+          {/* Main Footer Content */}
+          <div className="px-6 py-10 sm:px-8 md:px-12 md:py-12">
+            <div className="grid grid-cols-2 gap-8 md:grid-cols-12 md:gap-8">
+              
+              {/* Brand Column */}
+              <div className="col-span-2 md:col-span-4 flex flex-col items-center md:items-start text-center md:text-left">
+                <div className="mb-6 flex items-center justify-center md:justify-start">
+                  <Link to="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
+                    <img
+                      src="/logo3.svg"
+                      alt="Hprime Logo"
+                      className="h-6 sm:h-8 w-auto object-contain"
+                      loading="lazy"
+                    />
+                  </Link>
+                </div>
                 
-                {/* Brand Column */}
-                <div className="col-span-2 md:col-span-4 flex flex-col items-center md:items-start text-center md:text-left">
-                  <div className="mb-6 flex items-center justify-center md:justify-start">
-                    <Link href="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
-                      <img
-                        src="/logo3.svg"
-                        alt="Hprime Logo"
-                        className="h-6 sm:h-8 w-auto object-contain"
-                        loading="lazy"
-                      />
-                    </Link>
-                  </div>
-                  
-                  <p className="text-zinc-400 mb-8 max-w-sm text-sm leading-relaxed font-sans">
-                    Your All-in-One Cinema Experience. Discover trending series, global blockbusters, and hidden gems. Track, explore, and experience cinema like never before.
-                  </p>
+                <p className="text-zinc-400 mb-8 max-w-sm text-sm leading-relaxed font-sans">
+                  Your All-in-One Cinema Experience. Discover trending series, global blockbusters, and hidden gems. Track, explore, and experience cinema like never before.
+                </p>
 
-                  {/* Social Buttons */}
-                  <div className="flex items-center justify-center md:justify-start gap-3">
-                    {SOCIALS.map((link, index) => (
-                      <SocialLink
-                        key={index}
-                        href={link.href}
-                        label={link.label}
-                        icon={link.icon}
-                      />
-                    ))}
-                  </div>
+                {/* Social Buttons */}
+                <div className="flex items-center justify-center md:justify-start gap-3">
+                  {SOCIALS.map((link, index) => (
+                    <SocialLink
+                      key={index}
+                      href={link.href}
+                      label={link.label}
+                      icon={link.icon}
+                    />
+                  ))}
                 </div>
+              </div>
 
-                {/* Column 1: Explore */}
-                <div className="col-span-1 md:col-span-2 flex flex-col gap-4 font-sans">
-                  <h4 className="text-white text-sm font-semibold tracking-wider font-sans uppercase">
-                    Explore
-                  </h4>
-                  <ul className="flex flex-col gap-3 font-sans">
-                    {NAVIGATION.map((link, index) => (
-                      <li key={index} className="font-sans">
-                        {link.href.startsWith("http") ? (
-                          <a
-                            href={link.href}
-                            className="text-zinc-400 hover:text-white text-sm transition-colors font-medium font-sans"
-                          >
-                            {link.label}
-                          </a>
-                        ) : (
-                          <Link
-                            href={link.href}
-                            className="text-zinc-400 hover:text-white text-sm transition-colors font-medium font-sans"
-                          >
-                            {link.label}
-                          </Link>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Column 2: Community */}
-                <div className="col-span-1 md:col-span-2 flex flex-col gap-4 font-sans">
-                  <h4 className="text-white text-sm font-semibold tracking-wider font-sans uppercase">
-                    Community
-                  </h4>
-                  <ul className="flex flex-col gap-3 font-sans">
-                    {SOCIALS.slice(2).map((link, index) => (
-                      <li key={index} className="font-sans">
+              {/* Column 1: Explore */}
+              <div className="col-span-1 md:col-span-2 flex flex-col gap-4 font-sans">
+                <h4 className="text-white text-sm font-semibold tracking-wider font-sans uppercase">
+                  Explore
+                </h4>
+                <ul className="flex flex-col gap-3 font-sans">
+                  {NAVIGATION.map((link, index) => (
+                    <li key={index} className="font-sans">
+                      {link.href.startsWith("http") ? (
                         <a
                           href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-zinc-400 hover:text-white text-sm transition-colors font-medium flex items-center gap-2 font-sans"
-                          onClick={() => { trackEvent('Clicked Footer Social', { platform: link.label }) }}
+                          className="text-zinc-400 hover:text-white text-sm transition-colors font-medium font-sans"
                         >
-                          {link.icon}
-                          <span>{link.label}</span>
+                          {link.label}
                         </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Column 3: Downloads */}
-                <div className="col-span-1 md:col-span-2 flex flex-col gap-4 font-sans">
-                  <h4 className="text-white text-sm font-semibold tracking-wider font-sans uppercase">
-                    Downloads
-                  </h4>
-                  <div className="flex items-center gap-1.5 w-full">
-                    <a
-                      href="https://app.hprime.xyz"
-                      aria-label="Download Hprime App for Android"
-                      onClick={() => { trackEvent('Clicked Footer Download', { platform: 'Android' }) }}
-                    >
-                      <Button
-                        variant="secondary"
-                        radius={12}
-                        smoothing={0.85}
-                        border={{ width: 1, color: "rgba(255, 255, 255, 0.05)" }}
-                        className="h-11 w-11 flex items-center justify-center bg-zinc-900/60 hover:bg-zinc-800/80 text-white border-none p-0 cursor-pointer"
-                      >
-                        <IconAndroid />
-                      </Button>
-                    </a>
-
-                    <a
-                      href="https://app.hprime.xyz"
-                      aria-label="Download Hprime App for Android TV"
-                      onClick={() => { trackEvent('Clicked Footer Download', { platform: 'Android TV' }) }}
-                    >
-                      <Button
-                        variant="secondary"
-                        radius={12}
-                        smoothing={0.85}
-                        border={{ width: 1, color: "rgba(255, 255, 255, 0.05)" }}
-                        className="h-11 w-11 flex items-center justify-center bg-zinc-900/60 hover:bg-zinc-800/80 text-white border-none p-0 cursor-pointer"
-                      >
-                        <IconAndroidTV />
-                      </Button>
-                    </a>
-                  </div>
-                </div>
-
-                {/* Column 4: Feedback */}
-                <div className="col-span-1 md:col-span-2 flex flex-col gap-4 font-sans">
-                  <h4 className="text-white text-sm font-semibold tracking-wider font-sans uppercase">
-                    Feedback
-                  </h4>
-                  <React.Suspense fallback={null}>
-                    <GlobalFeedbackButton />
-                  </React.Suspense>
-                </div>
-
+                      ) : (
+                        <Link
+                          href={link.href}
+                          className="text-zinc-400 hover:text-white text-sm transition-colors font-medium font-sans"
+                        >
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
 
-        {/* Bottom Bar: Copyright & Legal */}
-        <div className="bg-neutral-950/60 px-8 py-6 md:px-12 rounded-b-[28px]">
-          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-            <p className="text-zinc-500 text-sm font-sans">
-              &copy; 2026 Hprime. All rights reserved.
-            </p>
+              {/* Column 2: Community */}
+              <div className="col-span-1 md:col-span-2 flex flex-col gap-4 font-sans">
+                <h4 className="text-white text-sm font-semibold tracking-wider font-sans uppercase">
+                  Community
+                </h4>
+                <ul className="flex flex-col gap-3 font-sans">
+                  {SOCIALS.slice(2).map((link, index) => (
+                    <li key={index} className="font-sans">
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-zinc-400 hover:text-white text-sm transition-colors font-medium flex items-center gap-2 font-sans"
+                        onClick={() => { trackEvent('Clicked Footer Social', { platform: link.label }) }}
+                      >
+                        {link.icon}
+                        <span>{link.label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-            {/* Crafted with love badge */}
-            <CraftedBadge />
+              {/* Column 3: Downloads */}
+              <div className="col-span-1 md:col-span-2 flex flex-col gap-4 font-sans">
+                <h4 className="text-white text-sm font-semibold tracking-wider font-sans uppercase">
+                  Downloads
+                </h4>
+                <div className="flex items-center gap-1.5 w-full">
+                  <a
+                    href="/"
+                    aria-label="Download Hprime App for Android"
+                    onClick={() => { trackEvent('Clicked Footer Download', { platform: 'Android' }) }}
+                  >
+                    <button
+                      type="button"
+                      className="h-11 w-11 flex items-center justify-center bg-zinc-900/60 hover:bg-zinc-800/80 text-white border border-white/5 p-0 cursor-pointer transition-colors duration-200"
+                    >
+                      <IconAndroid />
+                    </button>
+                  </a>
 
-            <div className="text-zinc-500 flex flex-wrap items-center gap-4 text-xs font-semibold select-none">
-              <Link
-                href="/privacy"
-                onClick={() => { trackEvent('Clicked Footer Link', { link: 'Privacy Policy' }) }}
-                className="hover:text-white transition-colors uppercase tracking-widest font-sans"
-              >
-                Privacy Policy
-              </Link>
-              <span className="bg-white/10 h-4 w-px"></span>
-              <Link
-                href="/terms"
-                onClick={() => { trackEvent('Clicked Footer Link', { link: 'Terms' }) }}
-                className="hover:text-white transition-colors uppercase tracking-widest font-sans"
-              >
-                Terms
-              </Link>
-              <span className="bg-white/10 h-4 w-px"></span>
-              <Link
-                href="/dmca"
-                onClick={() => { trackEvent('Clicked Footer Link', { link: 'DMCA' }) }}
-                className="hover:text-white transition-colors uppercase tracking-widest font-sans"
-              >
-                DMCA
-              </Link>
+                  <a
+                    href="/"
+                    aria-label="Download Hprime App for Android TV"
+                    onClick={() => { trackEvent('Clicked Footer Download', { platform: 'Android TV' }) }}
+                  >
+                    <button
+                      type="button"
+                      className="h-11 w-11 flex items-center justify-center bg-zinc-900/60 hover:bg-zinc-800/80 text-white border border-white/5 p-0 cursor-pointer transition-colors duration-200"
+                    >
+                      <IconAndroidTV />
+                    </button>
+                  </a>
+                </div>
+              </div>
+
+              {/* Column 4: Feedback */}
+              <div className="col-span-1 md:col-span-2 flex flex-col gap-4 font-sans">
+                <h4 className="text-white text-sm font-semibold tracking-wider font-sans uppercase">
+                  Feedback
+                </h4>
+                <React.Suspense fallback={null}>
+                  <GlobalFeedbackButton />
+                </React.Suspense>
+              </div>
+
             </div>
           </div>
+
+          {/* Bottom Bar: Copyright & Legal */}
+          <div className="bg-neutral-950/60 px-8 py-6 md:px-12">
+            <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
+              <p className="text-zinc-500 text-sm font-sans">
+                &copy; 2026 Hprime. All rights reserved.
+              </p>
+
+              {/* Crafted with love badge */}
+              <CraftedBadge />
+
+              <div className="text-zinc-500 flex flex-wrap items-center gap-4 text-xs font-semibold select-none">
+                <Link
+                  to="/privacy"
+                  onClick={() => { trackEvent('Clicked Footer Link', { link: 'Privacy Policy' }) }}
+                  className="hover:text-white transition-colors uppercase tracking-widest font-sans"
+                >
+                  Privacy Policy
+                </Link>
+                <span className="bg-white/10 h-4 w-px"></span>
+                <Link
+                  to="/terms"
+                  onClick={() => { trackEvent('Clicked Footer Link', { link: 'Terms' }) }}
+                  className="hover:text-white transition-colors uppercase tracking-widest font-sans"
+                >
+                  Terms
+                </Link>
+                <span className="bg-white/10 h-4 w-px"></span>
+                <Link
+                  to="/dmca"
+                  onClick={() => { trackEvent('Clicked Footer Link', { link: 'DMCA' }) }}
+                  className="hover:text-white transition-colors uppercase tracking-widest font-sans"
+                >
+                  DMCA
+                </Link>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
     </footer>

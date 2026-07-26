@@ -202,7 +202,7 @@ function NotificationPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () =
             </div>
 
             {/* Content Area */}
-            <div className="flex-1 overflow-hidden flex flex-col relative bg-black">
+            <div className="flex-1 overflow-hidden flex flex-col relative bg-transparent">
                 {activeId && activeNotif ? (
                     <div className="flex-1 flex flex-col overflow-hidden max-w-6xl mx-auto w-full px-4 sm:px-8 md:px-[5vw] pt-2 pb-12">
                         <NotificationDetailView

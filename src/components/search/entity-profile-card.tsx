@@ -1,4 +1,3 @@
-import Image from "next/image"
 import { Sparkles } from "lucide-react"
 
 export interface SearchEntity {
@@ -21,12 +20,10 @@ export function EntityProfileCard({ entity }: EntityProfileCardProps) {
                 <div className="shrink-0 relative">
                     <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-2 border-white/10 overflow-hidden shadow-2xl relative z-10">
                         {entity.profilePath ? (
-                            <Image
+                            <img
                                 src={`https://image.tmdb.org/t/p/w200${entity.profilePath}`}
                                 alt={entity.name}
-                                fill
-                                className="object-cover"
-                                sizes="(max-width: 768px) 128px, 160px"
+                                className="w-full h-full object-cover"
                             />
                         ) : (
                             <div className="w-full h-full bg-zinc-800 flex items-center justify-center">

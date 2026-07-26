@@ -71,7 +71,7 @@ export default function BrowseClient({
       backgroundImage={featuredItem?.backdropPath}
       hero={featuredItem ? <HeroHeader media={featuredItem} type={featuredItem.type || 'movie'} /> : undefined}
     >
-      <div className="space-y-6 md:space-y-8">
+      <div className="space-y-0">
         {heroRow && (
           <ConfigRow
             config={heroRow.config}

@@ -184,22 +184,7 @@ function SearchPanel({
         return () => window.removeEventListener("keydown", handler)
     }, [isOpen, onClose])
 
-    // Click outside handler (since backdrop overlay is removed)
-    useEffect(() => {
-        const handler = (e: MouseEvent) => {
-            const t = e.target as HTMLElement
-            if (!document.contains(t)) return
-            if (t.closest && t.closest('[data-no-click-outside]')) return
-            if (t.closest && t.closest('.hp-trigger')) return
-            if (!modalRef.current?.contains(t)) {
-                onClose()
-            }
-        }
-        if (isOpen) {
-            document.addEventListener('mousedown', handler)
-        }
-        return () => document.removeEventListener('mousedown', handler)
-    }, [isOpen, onClose])
+
 
     if (typeof document === 'undefined') return null
 

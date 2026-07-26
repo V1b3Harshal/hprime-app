@@ -2,12 +2,11 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react"
 import { createPortal } from "react-dom"
-import Image from "next/image"
 import {
     Loader2, Camera, Check, X,
     User as UserIcon, Key, Bell, Globe, FileText, Shield,
     ChevronRight, LogOut, ChevronLeft, AtSign, KeyRound,
-    ShieldCheck, Trash2, Upload
+    ShieldCheck, Trash2, Upload, ChevronDown
 } from "lucide-react"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -16,9 +15,7 @@ import { useAuth } from "@/components/auth-provider"
 import { usePanel } from "@/components/panel-provider"
 import { useSettings } from "@/components/settings-provider"
 import { useImageUpload } from "@/hooks/use-image-upload"
-import { supabase } from "@/lib/supabase"
 import { sileo } from "@/lib/custom-toast"
-import { useSquircle } from "@/lib/squircle"
 import { haptics } from "@/lib/haptics"
 import { BackButton } from "@/components/ui/back-button"
 import { Button } from "@/components/ui/button"
@@ -60,19 +57,13 @@ function Switch({ checked, onChange, disabled }: { checked: boolean, onChange?: 
 // Custom Squircle Inputs & Selects
 const SettingsInput = React.forwardRef<HTMLInputElement, React.ComponentProps<"input"> & { state?: "error" | "success" | "default" }>(
     ({ className, state = "default", ...props }, ref) => {
-        const inputRef = useSquircle<HTMLInputElement>({
-            radius: 12,
-            smoothing: 0.85,
-            border: { width: 1, color: "rgba(255, 255, 255, 0.05)" }
-        })
-        React.useImperativeHandle(ref, () => inputRef.current!)
         return (
             <input
-                ref={inputRef}
+                ref={ref}
                 className={cn(
-                    "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none placeholder:text-white/20 transition-all",
-                    state === "error" && "focus:ring-4 focus:ring-red-500/10",
-                    state === "success" && "focus:ring-4 focus:ring-emerald-500/10",
+                    "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none placeholder:text-white/20 transition-all rounded-none border border-white/10",
+                    state === "error" && "focus:ring-4 focus:ring-red-500/10 border-red-500/50",
+                    state === "success" && "focus:ring-4 focus:ring-emerald-500/10 border-emerald-500/50",
                     state === "default" && "focus:ring-4 focus:ring-white/5",
                     className
                 )}
@@ -85,17 +76,11 @@ SettingsInput.displayName = "SettingsInput"
 
 const SettingsTextarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<"textarea">>(
     ({ className, ...props }, ref) => {
-        const areaRef = useSquircle<HTMLTextAreaElement>({
-            radius: 12,
-            smoothing: 0.85,
-            border: { width: 1, color: "rgba(255, 255, 255, 0.05)" }
-        })
-        React.useImperativeHandle(ref, () => areaRef.current!)
         return (
             <textarea
-                ref={areaRef}
+                ref={ref}
                 className={cn(
-                    "w-full bg-zinc-900 p-4 text-white text-sm outline-none placeholder:text-white/20 transition-all focus:border-white/20 focus:ring-4 focus:ring-white/5",
+                    "w-full bg-zinc-900 p-4 text-white text-sm outline-none placeholder:text-white/20 transition-all focus:border-white/20 focus:ring-4 focus:ring-white/5 rounded-none border border-white/10",
                     className
                 )}
                 {...props}
@@ -107,12 +92,6 @@ SettingsTextarea.displayName = "SettingsTextarea"
 
 const SettingsSelect = React.forwardRef<HTMLSelectElement, React.ComponentProps<"select"> & { icon?: React.ReactNode }>(
     ({ className, icon, children, ...props }, ref) => {
-        const selectRef = useSquircle<HTMLSelectElement>({
-            radius: 12,
-            smoothing: 0.85,
-            border: { width: 1, color: "rgba(255, 255, 255, 0.05)" }
-        })
-        React.useImperativeHandle(ref, () => selectRef.current!)
         return (
             <div className="relative w-full">
                 {icon && (
@@ -121,21 +100,17 @@ const SettingsSelect = React.forwardRef<HTMLSelectElement, React.ComponentProps<
                     </span>
                 )}
                 <select
-                    ref={selectRef}
+                    ref={ref}
                     className={cn(
-                        "w-full h-11 appearance-none bg-zinc-900 text-white text-sm outline-none transition-all pr-10 focus:border-white/20 focus:ring-4 focus:ring-white/5",
-                        icon ? "pl-10" : "pl-4",
+                        "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none appearance-none cursor-pointer transition-all focus:ring-4 focus:ring-white/5 rounded-none border border-white/10",
+                        icon && "pl-11",
                         className
                     )}
                     {...props}
                 >
                     {children}
                 </select>
-                <div className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/40">
-                    <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                        <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                </div>
+                <ChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 size-4 text-white/50" />
             </div>
         )
     }
@@ -179,6 +154,7 @@ function StatefulInput({
     onValidityChange,
     className,
     placeholder,
+    type = "text",
     ...props
 }: StatefulInputProps) {
     const [focused, setFocused] = useState(false)
@@ -194,27 +170,9 @@ function StatefulInput({
         onValidityChange?.(!validate(value))
     }, [value])
 
-    const borderConfig = {
-        width: 2,
-        color: inputState === "error"
-            ? "rgba(239, 68, 68, 0.7)"
-            : inputState === "success"
-                ? "rgba(16, 185, 129, 0.7)"
-                : focused
-                    ? "rgba(255, 255, 255, 0.4)"
-                    : "rgba(255, 255, 255, 0.05)"
-    }
-
-    const inputRef = useSquircle<HTMLInputElement>({
-        radius: 12,
-        smoothing: 0.85,
-        border: borderConfig
-    })
-
     return (
         <div className="w-full flex flex-col gap-1.5">
             <input
-                ref={inputRef}
                 value={value}
                 onChange={(e) => {
                     setTouched(true)
@@ -226,10 +184,11 @@ function StatefulInput({
                     setTouched(true)
                 }}
                 placeholder={placeholder}
+                type={type}
                 className={cn(
-                    "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none placeholder:text-white/20 transition-all",
-                    inputState === "error" && "focus:ring-4 focus:ring-red-500/10",
-                    inputState === "success" && "focus:ring-4 focus:ring-emerald-500/10",
+                    "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none placeholder:text-white/20 transition-all rounded-none border border-white/10",
+                    inputState === "error" && "focus:ring-4 focus:ring-red-500/10 border-red-500/50",
+                    inputState === "success" && "focus:ring-4 focus:ring-emerald-500/10 border-emerald-500/50",
                     inputState === "default" && "focus:ring-4 focus:ring-white/5",
                     className
                 )}
@@ -274,27 +233,9 @@ function StatefulTextarea({
         onValidityChange?.(!validate(value))
     }, [value])
 
-    const borderConfig = {
-        width: 2,
-        color: inputState === "error"
-            ? "rgba(239, 68, 68, 0.7)"
-            : inputState === "success"
-                ? "rgba(16, 185, 129, 0.7)"
-                : focused
-                    ? "rgba(255, 255, 255, 0.4)"
-                    : "rgba(255, 255, 255, 0.05)"
-    }
-
-    const areaRef = useSquircle<HTMLTextAreaElement>({
-        radius: 12,
-        smoothing: 0.85,
-        border: borderConfig
-    })
-
     return (
         <div className="w-full flex flex-col gap-1.5">
             <textarea
-                ref={areaRef}
                 value={value}
                 onChange={(e) => {
                     setTouched(true)
@@ -308,10 +249,9 @@ function StatefulTextarea({
                 placeholder={placeholder}
                 rows={rows}
                 className={cn(
-                    "w-full bg-zinc-900 p-4 text-white text-sm outline-none placeholder:text-white/20 transition-all",
-                    inputState === "error" && "focus:ring-4 focus:ring-red-500/10",
-                    inputState === "success" && "focus:ring-4 focus:ring-emerald-500/10",
-                    inputState === "default" && "focus:ring-4 focus:ring-white/5",
+                    "w-full bg-zinc-900 p-4 text-white text-sm outline-none placeholder:text-white/20 transition-all focus:border-white/20 focus:ring-4 focus:ring-white/5 rounded-none border border-white/10",
+                    inputState === "error" && "focus:ring-4 focus:ring-red-500/10 border-red-500/50",
+                    inputState === "success" && "focus:ring-4 focus:ring-emerald-500/10 border-emerald-500/50",
                     className
                 )}
                 {...props}
@@ -353,31 +293,13 @@ function StatefulUsernameInput({
         onValidityChange?.(!validate(value))
     }, [value])
 
-    const borderConfig = {
-        width: 2,
-        color: inputState === "error"
-            ? "rgba(239, 68, 68, 0.7)"
-            : inputState === "success"
-                ? "rgba(16, 185, 129, 0.7)"
-                : focused
-                    ? "rgba(255, 255, 255, 0.4)"
-                    : "rgba(255, 255, 255, 0.05)"
-    }
-
-    const containerRef = useSquircle<HTMLDivElement>({
-        radius: 12,
-        smoothing: 0.85,
-        border: borderConfig
-    })
-
     return (
         <div className="w-full flex flex-col gap-1.5">
             <div 
-                ref={containerRef}
                 className={cn(
-                    "flex h-11 items-center gap-1.5 bg-zinc-900 px-4 transition-all",
-                    inputState === "error" && "focus-within:ring-4 focus-within:ring-red-500/10",
-                    inputState === "success" && "focus-within:ring-4 focus-within:ring-emerald-500/10",
+                    "flex h-11 items-center gap-1.5 bg-zinc-900 px-4 transition-all rounded-none border border-white/10",
+                    inputState === "error" && "focus-within:ring-4 focus-within:ring-red-500/10 border-red-500/50",
+                    inputState === "success" && "focus-within:ring-4 focus-within:ring-emerald-500/10 border-emerald-500/50",
                     inputState === "default" && "focus-within:ring-4 focus-within:ring-white/5"
                 )}
             >
@@ -506,20 +428,11 @@ function SecurityRow({
     destructive?: boolean
     onClick?: () => void
 }) {
-    const rowRef = useSquircle<HTMLDivElement>({
-        radius: 14,
-        smoothing: 0.85,
-        border: {
-            width: 1,
-            color: destructive ? "rgba(239, 68, 68, 0.2)" : "rgba(255, 255, 255, 0.05)"
-        }
-    })
     return (
         <div
-            ref={rowRef}
             className={cn(
-                "flex items-center justify-between gap-4 p-4 transition-all",
-                destructive ? "bg-red-500/[0.02]" : "bg-zinc-900/20"
+                "flex items-center justify-between gap-4 p-4 transition-all rounded-none border border-white/10",
+                destructive ? "bg-red-500/[0.02] border-red-500/20" : "bg-zinc-900/20"
             )}
         >
             <div className="flex items-center gap-4 min-w-0">
@@ -926,7 +839,7 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
             <BackButton onClick={onClose} />
 
             {/* Scrollable Dashboard View */}
-            <div className="flex-1 overflow-y-auto scrollbar-none bg-[#0a0a0a] text-white">
+            <div className="flex-1 overflow-y-auto scrollbar-none bg-transparent text-white">
                 <div className="mx-auto max-w-3xl px-6 sm:px-8 py-12 pb-32">
                     <div className="font-mono text-[10px] text-white/30 uppercase tracking-[0.3em] font-bold">
                         Account · Profile

@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useCallback, useState } from "react"
-import { usePathname, useSearchParams } from "next/navigation"
+import { useLocation } from "@tanstack/react-router"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/components/auth-provider"
 import { initAnalytics, trackEvent, identifyUser } from "@/lib/analytics"
@@ -15,8 +15,9 @@ import { getTabId } from "@/lib/tab-id"
 
 export function GlobalActivityTracker() {
     const { user, isLoading: loading } = useAuth()
-    const pathname = usePathname()
-    const searchParams = useSearchParams()
+    const location = useLocation()
+    const pathname = location.pathname
+    const searchParams = new URLSearchParams(location.search)
     const lastTrackedPath = useRef<string | null>(null)
     const lastTrackedParams = useRef<string>("")
 

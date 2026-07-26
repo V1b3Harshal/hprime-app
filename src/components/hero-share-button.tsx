@@ -3,9 +3,9 @@
 import React, { useState } from "react"
 import { Share2, Check } from "lucide-react"
 import { sileo } from "@/lib/custom-toast"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { encodeShareToken } from "@/lib/obfuscation"
+import { BlueprintFrame } from "@/components/ui/decor-icon"
 
 interface HeroShareButtonProps {
     id: string | number
@@ -21,7 +21,6 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
         e.preventDefault()
         e.stopPropagation()
 
-        // Generate an opaque, dynamically scrambled token for the SPA share link
         const token = encodeShareToken(Number(id), type)
         const shareUrl = `${window.location.origin}/?s=${token}`
         const shareData = {
@@ -30,16 +29,13 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
             url: shareUrl,
         }
 
-        // Check if the user is browsing on a mobile device
         const isMobile = typeof navigator !== "undefined" && 
             /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
 
         try {
-            // Only attempt native Web Share on mobile devices where it behaves predictably
             if (isMobile && navigator.share && navigator.canShare?.(shareData)) {
                 await navigator.share(shareData)
             } else {
-                // For desktop browsers, directly copy to clipboard to bypass clunky OS dialogs
                 await navigator.clipboard.writeText(shareUrl)
                 setCopied(true)
                 sileo.success({
@@ -49,12 +45,10 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
                 setTimeout(() => setCopied(false), 2000)
             }
         } catch (err) {
-            // If the user cancelled/aborted the share sheet, ignore the error
             if ((err as Error).name === 'AbortError') {
                 return
             }
             
-            // Otherwise, fallback gracefully to clipboard copy
             console.warn("Native share failed, falling back to clipboard copy:", err)
             try {
                 await navigator.clipboard.writeText(shareUrl)
@@ -71,21 +65,25 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
     }
 
     return (
-        <Button
-            variant="outline"
-            size="icon"
-            onClick={handleShare}
-            className={cn("relative active:scale-90", className)}
-            title="Share"
-            radius={12}
-            smoothing={0.85}
-        >
-            {copied ? (
-                <Check className="size-5 text-emerald-500 animate-in zoom-in" />
-            ) : (
-                <Share2 className="size-5 text-white/80" />
-            )}
-            <span className="sr-only">Share</span>
-        </Button>
+        <BlueprintFrame offsetPx={14} linesColor="bg-emerald-500/40" className={className}>
+            <button
+                type="button"
+                onClick={handleShare}
+                className={cn(
+                    "relative z-10 h-11 w-11 flex items-center justify-center bg-emerald-950/30 text-emerald-300 cursor-pointer rounded-none outline-none select-none overflow-hidden"
+                )}
+                title="Share"
+            >
+                {/* Subtle static Emerald Mint glow */}
+                <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-14 rounded-full bg-emerald-500/15 blur-xl" />
+
+                {copied ? (
+                    <Check className="size-5 text-emerald-400 animate-in zoom-in" />
+                ) : (
+                    <Share2 className="size-5 text-emerald-300/80" />
+                )}
+                <span className="sr-only">Share</span>
+            </button>
+        </BlueprintFrame>
     )
 }

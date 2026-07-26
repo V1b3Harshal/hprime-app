@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useLayoutEffect } from "react"
 import { createPortal } from "react-dom"
-import { usePathname, useSearchParams } from "next/navigation"
+import { useLocation } from "@tanstack/react-router"
 import { Check, Loader2, X, ThumbsUp, ThumbsDown, Send } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { supabase } from "@/lib/supabase"
@@ -10,7 +10,6 @@ import axios from "axios"
 import { sileo } from "@/lib/custom-toast"
 import { useAuth } from "@/components/auth-provider"
 import { trackEvent } from "@/lib/analytics"
-import { useSquircle } from "@/lib/squircle"
 import { Button } from "@/components/ui/button"
 
 interface TriggerButtonProps {
@@ -20,20 +19,13 @@ interface TriggerButtonProps {
 }
 
 function TriggerButton({ type, onClick, isActive }: TriggerButtonProps) {
-    const ref = useSquircle<HTMLButtonElement>({
-        radius: 12,
-        smoothing: 0.85,
-        border: { width: 1, color: isActive ? (type === 'up' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(239, 68, 68, 0.3)') : "rgba(255, 255, 255, 0.05)" }
-    })
-
     return (
         <button
-            ref={ref}
             onClick={onClick}
             className={cn(
-                "flex h-11 w-11 items-center justify-center transition-all cursor-pointer outline-none border-none",
+                "flex h-11 w-11 items-center justify-center transition-all cursor-pointer outline-none rounded-none border border-white/10",
                 isActive
-                    ? (type === 'up' ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400")
+                    ? (type === 'up' ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40" : "bg-red-500/20 text-red-400 border-red-500/40")
                     : "bg-zinc-900/60 text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/80 active:scale-95"
             )}
             title={type === 'up' ? "Like Hprime" : "Dislike Hprime"}
@@ -58,185 +50,156 @@ export function GlobalFeedbackButton() {
     const [triggerCoords, setTriggerCoords] = useState<{ top: number; right: number } | null>(null)
     
     const { user, isLoading: authLoading } = useAuth()
-    const pathname = usePathname()
-    const searchParams = useSearchParams()
+    const location = useLocation()
+    const pathname = location.pathname
+    const searchParams = new URLSearchParams(location.search)
 
-
-
-    useLayoutEffect(() => {
+    useEffect(() => {
         setIsMounted(true)
     }, [])
 
-    // Close on ESC key press
     useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                handleClose()
-            }
-        }
-        if (isOpen) {
-            window.addEventListener("keydown", handleKeyDown)
-        }
-        return () => window.removeEventListener("keydown", handleKeyDown)
-    }, [isOpen])
+        setIsOpen(false)
+        setActiveRating(null)
+        setSubmissionState(false)
+    }, [pathname, searchParams])
 
-    // Close on click outside
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
-                const target = event.target as HTMLElement
-                if (target.closest('.feedback-trigger-btn')) return
-                handleClose()
-            }
-        }
-        if (isOpen) {
-            document.addEventListener("mousedown", handleClickOutside)
-        }
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside)
-        }
-    }, [isOpen])
+    const handleOpenToggle = (type: 'up' | 'down', e: React.MouseEvent<HTMLButtonElement>) => {
+        const rect = e.currentTarget.getBoundingClientRect()
+        setTriggerCoords({
+            top: rect.bottom + 8,
+            right: window.innerWidth - rect.right
+        })
 
-    // Close on scroll or resize to prevent alignment misalignment
-    useEffect(() => {
-        const handleScrollOrResize = () => {
-            if (isOpen) {
-                handleClose()
-            }
-        }
-        if (isOpen) {
-            window.addEventListener("scroll", handleScrollOrResize, { passive: true })
-            window.addEventListener("resize", handleScrollOrResize)
-        }
-        return () => {
-            window.removeEventListener("scroll", handleScrollOrResize)
-            window.removeEventListener("resize", handleScrollOrResize)
-        }
-    }, [isOpen])
-
-    const handleTrigger = (type: 'up' | 'down', element: HTMLButtonElement) => {
-        if (isOpen && activeRating === type) {
-            handleClose()
+        if (activeRating === type) {
+            setIsOpen(false)
+            setActiveRating(null)
+            setSubmissionState(false)
         } else {
-            const rect = element.getBoundingClientRect()
-            setTriggerCoords({
-                top: rect.top,
-                right: rect.right
-            })
             setActiveRating(type)
             setIsOpen(true)
             setSubmissionState(false)
-            // Auto focus textarea after render
-            setTimeout(() => {
-                textRef.current?.focus()
-            }, 50)
+            trackEvent('Feedback Rating Selected', { type, pathname })
         }
     }
 
+    useLayoutEffect(() => {
+        if (isOpen && textRef.current) {
+            textRef.current.focus()
+        }
+    }, [isOpen])
+
+    useEffect(() => {
+        const handleOutsideClick = (e: MouseEvent) => {
+            if (
+                isOpen &&
+                popoverRef.current &&
+                !popoverRef.current.contains(e.target as Node)
+            ) {
+                const isTriggerBtn = (e.target as HTMLElement).closest('.feedback-trigger-group')
+                if (!isTriggerBtn) {
+                    setIsOpen(false)
+                    setActiveRating(null)
+                }
+            }
+        }
+
+        if (isOpen) {
+            document.addEventListener('mousedown', handleOutsideClick)
+        }
+        return () => document.removeEventListener('mousedown', handleOutsideClick)
+    }, [isOpen])
+
     const handleClose = () => {
         setIsOpen(false)
-        setTimeout(() => {
-            setActiveRating(null)
-            setSubmissionState(false)
-            setLoadingState(false)
-            setTriggerCoords(null)
-        }, 200)
+        setActiveRating(null)
+        setSubmissionState(false)
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!activeRating) return
-
-        const text = textRef.current?.value || ""
-        if (text.length < 5) {
-            sileo.error({ title: "Feedback Too Short", description: "Please provide at least 5 characters." })
-            return
-        }
+        const text = textRef.current?.value.trim() || ""
 
         setLoadingState(true)
         try {
-            const { data: { session } } = await supabase.auth.getSession()
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000"
+            let userEmail = user?.email || 'Anonymous'
+            let ipAddress = 'Unknown'
 
-            await axios.post(`${apiUrl}/v1/feedback`, {
-                content: text,
-                category: "general",
-                pageUrl: window.location.href,
-                metadata: {
-                    viewport: `${window.innerWidth}x${window.innerHeight}`,
+            try {
+                const ipRes = await axios.get('https://api.ipify.org?format=json', { timeout: 3000 })
+                if (ipRes.data?.ip) ipAddress = ipRes.data.ip
+            } catch {
+                // Ignore IP fetch failure
+            }
+
+            const currentUrl = typeof window !== 'undefined' ? window.location.href : pathname
+
+            const { error: dbError } = await supabase
+                .from('user_feedbacks')
+                .insert([{
                     rating: activeRating,
-                    ratingType: "thumbs"
-                }
-            }, {
-                headers: { Authorization: session ? `Bearer ${session.access_token}` : "" }
-            })
+                    feedback_text: text,
+                    page_url: currentUrl,
+                    user_email: userEmail,
+                    ip_address: ipAddress
+                }])
 
-            trackEvent('Submitted Feedback', { rating: activeRating })
+            if (dbError) throw dbError
+
             setSubmissionState(true)
+            trackEvent('Feedback Form Submitted', { type: activeRating, textLength: text.length })
 
-            // Auto close after 1.5 seconds on success
             setTimeout(() => {
                 handleClose()
-            }, 1500)
+            }, 2500)
 
-        } catch (err: unknown) {
-            console.error(err)
-            const errorObj = err as { response?: { data?: { error?: string } }; message?: string }
-            const msg = errorObj.response?.data?.error || errorObj.message || "Failed to send feedback. Please try again."
-            sileo.error({ title: "Feedback Failed", description: msg })
+        } catch (err) {
+            console.error("Feedback submit error:", err)
+            sileo.error({ title: "Failed to submit feedback. Try again later." })
         } finally {
             setLoadingState(false)
         }
     }
 
-    // Do not render feedback widget if not mounted or user is not logged in or on watch screen/modal
-    const isPlaying = !!searchParams?.get('provider')
-    if (!isMounted || !user || authLoading || pathname?.includes('/watch') || isPlaying) return null
+    if (authLoading) return null;
 
-    // Determine custom popover dimensions based on screen width
-    const getDesktopCoords = () => {
-        if (!triggerCoords) return {}
-        const isLg = window.innerWidth >= 1024
-        const isMd = window.innerWidth >= 768
-        const width = isLg ? 380 : isMd ? 350 : 320
-        return {
-            position: 'fixed' as const,
-            top: `${triggerCoords.top - 12}px`,
-            left: `${triggerCoords.right - width}px`,
-            transform: 'translateY(-100%)',
-            width: `${width}px`
-        }
+    // Guest: render buttons visually but fully disabled — no interaction, no glitch
+    if (!user) {
+        return (
+            <div className="flex items-center gap-1.5 opacity-40 pointer-events-none select-none" aria-disabled="true">
+                <TriggerButton type="up" isActive={false} onClick={() => {}} />
+                <TriggerButton type="down" isActive={false} onClick={() => {}} />
+            </div>
+        )
     }
 
-    const isMobile = window.innerWidth < 640
-
     return (
-        <div className="relative flex items-center justify-start w-full select-none">
-            {/* Inline Footer Thumbs triggers */}
-            <div className="flex items-center gap-1.5 feedback-trigger-btn animate-in fade-in duration-300">
-                <TriggerButton
-                    type="up"
-                    isActive={isOpen && activeRating === 'up'}
-                    onClick={(e) => handleTrigger('up', e.currentTarget)}
-                />
-                <TriggerButton
-                    type="down"
-                    isActive={isOpen && activeRating === 'down'}
-                    onClick={(e) => handleTrigger('down', e.currentTarget)}
-                />
-            </div>
+        <div className="flex items-center gap-1.5 feedback-trigger-group">
+            <TriggerButton
+                type="up"
+                isActive={isOpen && activeRating === 'up'}
+                onClick={(e) => handleOpenToggle('up', e)}
+            />
+            <TriggerButton
+                type="down"
+                isActive={isOpen && activeRating === 'down'}
+                onClick={(e) => handleOpenToggle('down', e)}
+            />
 
-            {/* Global Popover Portal Box (Rendered outside the footer tree) */}
-            {isOpen && createPortal(
+            {isMounted && isOpen && triggerCoords && createPortal(
                 <div
                     ref={popoverRef}
-                    style={!isMobile ? getDesktopCoords() : undefined}
-                    className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100vw-3rem)] max-w-[340px] sm:absolute sm:bottom-full sm:left-0 sm:right-auto sm:top-auto sm:translate-x-0 sm:translate-y-0 sm:mb-3 sm:w-[320px] md:w-[350px] lg:w-[380px] z-[200] text-left pointer-events-auto bg-neutral-950/70 backdrop-blur-md p-6 shadow-2xl rounded-2xl border border-white/10 animate-in fade-in zoom-in-95 duration-200"
+                    style={{
+                        position: 'fixed',
+                        top: `${triggerCoords.top}px`,
+                        right: `${triggerCoords.right}px`,
+                        zIndex: 99999
+                    }}
+                    className="w-[280px] sm:w-[320px] bg-zinc-900/95 border border-white/10 rounded-none p-4 shadow-2xl backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150 text-left font-sans"
                 >
-                    {/* Close button */}
                     <button
                         onClick={handleClose}
-                        className="absolute top-4 right-4 p-1 rounded-full text-zinc-500 hover:text-white hover:bg-white/5 transition-all outline-none cursor-pointer"
+                        className="absolute top-3 right-3 text-zinc-400 hover:text-white transition-colors cursor-pointer outline-none"
                         title="Close"
                     >
                         <X className="w-4 h-4" strokeWidth={2.5} />
@@ -265,7 +228,7 @@ export function GlobalFeedbackButton() {
                                 <textarea
                                     ref={textRef}
                                     placeholder="Type your message..."
-                                    className="w-full h-24 sm:h-28 md:h-32 p-3 bg-zinc-950/40 border border-white/5 rounded-xl focus:border-white/20 focus:outline-0 outline-none resize-none transition-all text-xs sm:text-sm text-white placeholder-zinc-500 font-sans backdrop-blur-sm"
+                                    className="w-full h-24 sm:h-28 md:h-32 p-3 bg-zinc-950/40 border border-white/10 rounded-none focus:border-white/20 focus:outline-0 outline-none resize-none transition-all text-xs sm:text-sm text-white placeholder-zinc-500 font-sans backdrop-blur-sm"
                                 />
 
                                 <div className="flex justify-end gap-2 items-center">
@@ -278,10 +241,8 @@ export function GlobalFeedbackButton() {
                                     </button>
                                     <Button
                                         type="submit"
-                                        radius={8}
-                                        smoothing={0.85}
                                         disabled={isLoading}
-                                        className="bg-white hover:bg-neutral-200 text-black font-bold text-[10px] sm:text-xs h-7 sm:h-8 px-4 sm:px-5 shadow-sm cursor-pointer border-none"
+                                        className="bg-white hover:bg-neutral-200 text-black font-bold text-[10px] sm:text-xs h-7 sm:h-8 px-4 sm:px-5 shadow-sm cursor-pointer border-none rounded-none"
                                     >
                                         {isLoading ? (
                                             <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin text-black" />

@@ -1,128 +1,111 @@
-"use client" // Build Trigger: Fresh deployment after git provider 500 error
+"use client"
 
-import Link from "next/link"
-import Image from "next/image"
+import React, { useState } from "react"
+import { Link } from "@tanstack/react-router"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/components/auth-provider"
-import { Enter } from "@/components/ui/enter"
 import { NavbarNotifications } from "@/components/navbar-notifications"
 import { NavbarSettings } from "@/components/navbar-settings"
 import { useSearchModal } from "@/components/search-modal-provider"
-import { Button } from "@/components/ui/button"
-
-import { Shield, Search, LineChart } from "lucide-react"
+import { useAuthModalStore } from "@/stores/useAuthModalStore"
+import { supabase } from "@/lib/supabase"
+import { Search, Loader2 } from "lucide-react"
 
 export function SiteHeader() {
     const { user, isLoading } = useAuth()
     const { openSearch, triggerRef } = useSearchModal()
+    const openAuthModal = useAuthModalStore((s) => s.openModal)
+    const [signingIn, setSigningIn] = useState(false)
+
+    const handleGoogleSignIn = async () => {
+        setSigningIn(true)
+        try {
+            const redirectUrl = `${window.location.origin}/auth/callback`
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo: redirectUrl,
+                },
+            })
+            if (error) throw error
+        } catch (err) {
+            console.error("Google Sign-In Error:", err)
+            openAuthModal({ title: "Sign in to continue" })
+            setSigningIn(false)
+        }
+    }
 
     return (
         <header
             className={cn(
-                // LAYOUT: Absolute positioning to float at top but scroll out of view
-                "absolute top-0 left-0 right-0 z-[110] w-full",
-                // HEIGHT: Netflix uses responsive heights: 56px mobile, 72px desktop
-                "h-14 md:h-[72px]",
-                // BACKGROUND: Transparent
-                "bg-transparent"
+                "fixed top-0 left-0 right-0 z-[110] w-full h-14 md:h-[72px] pointer-events-none",
+                "bg-black/70 backdrop-blur-[12px] border-none shadow-md shadow-black/20"
             )}
         >
             {/* Header Content */}
-            <div className="relative flex justify-between items-center w-full max-w-[1920px] mx-auto px-6 md:px-16 lg:px-[9.25rem] py-0 md:py-3 h-full pointer-events-auto">
+            <div className="relative flex justify-between items-center w-full max-w-[1920px] mx-auto px-6 md:px-16 lg:px-[9.25rem] py-0 md:py-3 h-full pointer-events-none">
 
-                <div className="animate-in fade-in slide-in-from-top-2 duration-700 lg:translate-x-[1.5px]">
-                    <Link href="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
-                        <div className="relative w-24 h-7 md:w-52 md:h-14">
-                            <Image
-                                src="/logo3.svg"
-                                alt="Logo"
-                                fill
-                                className="object-contain"
-                                priority
-                                sizes="(max-width: 768px) 96px, 208px"
-                            />
-                        </div>
+                <div className="animate-in fade-in slide-in-from-top-2 duration-700 lg:translate-x-[1.5px] pointer-events-auto">
+                    <Link to="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
+                        <img
+                            src="/logo3.svg"
+                            alt="Logo"
+                            className="w-24 h-7 md:w-52 md:h-14 object-contain"
+                        />
                     </Link>
                 </div>
 
                 {/* Auth Actions */}
-                <div className="animate-in fade-in slide-in-from-top-2 duration-700 delay-150 fill-mode-both lg:-translate-x-[1px]">
+                <div className="animate-in fade-in slide-in-from-top-2 duration-700 delay-150 fill-mode-both lg:-translate-x-[1px] pointer-events-auto">
                     {isLoading ? (
                         <div className="flex items-center gap-4 animate-in fade-in duration-300">
-                            {/* Search skeleton */}
-                            <div className="w-[18px] h-[18px] md:w-5 md:h-5 rounded-full bg-white/10 animate-pulse" />
-                            {/* Notifications skeleton */}
-                            <div className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-white/10 animate-pulse" />
-                            {/* Profile/Settings skeleton */}
-                            <div className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-white/10 animate-pulse" />
+                            {/* Loading skeleton */}
+                            <div className="w-28 h-9 rounded-full bg-white/10 animate-pulse" />
                         </div>
                     ) : (
                         user ? (
-                            <div className="flex items-center gap-2 md:gap-4 animate-in fade-in duration-300">
-                                {(user?.user_metadata?.role === 'admin' || user?.app_metadata?.role === 'admin') && (
-                                    <>
-                                        <Button
-                                            asChild
-                                            radius={12}
-                                            smoothing={0.85}
-                                            className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:scale-105 active:scale-95 h-9 w-9 md:h-11 md:w-11 p-0 flex items-center justify-center cursor-pointer border-none"
-                                        >
-                                            <Link
-                                                href={`${import.meta.env.VITE_ADMIN_URL || "http://localhost:5174"}/intelligence`}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                title="Analytics Dashboard"
-                                            >
-                                                <LineChart className="w-[18px] h-[18px] md:w-5 md:h-5 text-white" />
-                                            </Link>
-                                        </Button>
-                                        <Button
-                                            asChild
-                                            radius={12}
-                                            smoothing={0.85}
-                                            className="bg-red-600 hover:bg-red-700 text-white shadow-lg hover:scale-105 active:scale-95 h-9 w-9 md:h-11 md:w-11 p-0 flex items-center justify-center cursor-pointer border-none"
-                                        >
-                                            <Link
-                                                href={import.meta.env.VITE_ADMIN_URL || "http://localhost:5174"}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                title="Admin Console"
-                                            >
-                                                <Shield className="w-[18px] h-[18px] md:w-5 md:h-5 text-white" />
-                                            </Link>
-                                        </Button>
-                                    </>
-                                )}
-
+                            <div className="flex items-center gap-3 sm:gap-4 md:gap-5">
+                                {/* Search trigger button for authenticated user */}
                                 <button
                                     ref={triggerRef}
+                                    type="button"
                                     onClick={openSearch}
-                                    className="hp-trigger group"
-                                    title="Search"
+                                    aria-label="Search"
+                                    className="p-1.5 md:p-2 text-white/70 hover:text-white transition-colors duration-200 cursor-pointer focus:outline-none"
                                 >
-                                    <Search className="w-[18px] h-[18px] md:w-5 md:h-5 text-white/50 group-hover:text-white transition-colors duration-200" />
+                                    <Search className="w-4 h-4 md:w-5 md:h-5" />
                                 </button>
-
                                 <NavbarNotifications />
-
                                 <NavbarSettings />
                             </div>
                         ) : (
-                            <div className="hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.35)] transition-all duration-300">
-                                <Button
-                                    asChild
-                                    radius={24}
-                                    smoothing={0.85}
-                                    className="bg-white text-black hover:bg-zinc-200 font-bold text-xs md:text-sm tracking-wide uppercase shadow-md transition-all h-[32px] md:h-[40px] px-4 md:px-5 lg:h-[48px] lg:px-6 cursor-pointer border-none"
+                            /* Unauthenticated state: clean white Sign In button */
+                            <div className="flex items-center">
+                                <button
+                                    type="button"
+                                    onClick={handleGoogleSignIn}
+                                    disabled={signingIn}
+                                    className="inline-flex items-center justify-center gap-2 h-8 md:h-[42px] px-3 md:px-5 rounded-lg bg-white hover:bg-zinc-100 text-black text-xs md:text-sm font-semibold whitespace-nowrap shadow-sm border-none outline-none cursor-pointer disabled:opacity-50 transition-colors duration-150 active:scale-[0.98]"
                                 >
-                                    <Link href="/login">
-                                        Sign In
-                                    </Link>
-                                </Button>
+                                    {signingIn ? (
+                                        <Loader2 className="w-4 h-4 animate-spin text-black" />
+                                    ) : (
+                                        <>
+                                            <svg className="w-3.5 h-3.5 md:w-[18px] md:h-[18px] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                                                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.15C3.27 21.3 7.35 24 12 24z"/>
+                                                <path fill="#FBBC05" d="M5.28 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.39l3.99-3.15z"/>
+                                                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.27 2.7 1.29 6.61l3.99 3.15c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                                            </svg>
+                                            <span>Sign In</span>
+                                        </>
+                                    )}
+                                </button>
                             </div>
                         )
                     )}
                 </div>
+
             </div>
         </header>
     )

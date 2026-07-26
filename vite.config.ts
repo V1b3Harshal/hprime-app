@@ -31,10 +31,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
-      'next/image': path.resolve(__dirname, './src/components/ui/ImageShim'),
-      'next/link': path.resolve(__dirname, './src/components/ui/LinkShim'),
-      'next/navigation': path.resolve(__dirname, './src/components/ui/NavigationShim'),
-      'next/dynamic': path.resolve(__dirname, './src/components/ui/DynamicShim'),
     },
   },
   define: {

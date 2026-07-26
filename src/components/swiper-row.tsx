@@ -10,6 +10,7 @@ import { MovieMetadata } from "@/types/movie"
 import { useMediaModal } from "@/components/media-modal-provider"
 import { haptics } from "@/lib/haptics"
 import { trackEvent } from "@/lib/analytics"
+import { BlueprintFrame } from "@/components/ui/decor-icon"
 
 interface SwiperRowProps {
     title: string
@@ -21,6 +22,29 @@ interface SwiperRowProps {
     onItemClick?: (item: TVShow | Movie) => void
     noPadding?: boolean
     isPriorityRow?: boolean
+}
+
+function getBrandGlow(title: string): string {
+    const lower = title.toLowerCase()
+    if (lower.includes("netflix")) {
+        return "from-red-600/20 via-red-950/10 to-transparent"
+    }
+    if (lower.includes("amazon") || lower.includes("prime")) {
+        return "from-cyan-500/20 via-blue-950/10 to-transparent"
+    }
+    if (lower.includes("apple")) {
+        return "from-sky-300/18 via-indigo-950/10 to-transparent"
+    }
+    if (lower.includes("hbo") || lower.includes("max")) {
+        return "from-purple-600/20 via-violet-950/10 to-transparent"
+    }
+    if (lower.includes("disney")) {
+        return "from-blue-600/20 via-blue-950/10 to-transparent"
+    }
+    if (lower.includes("trending") || lower.includes("top 10") || lower.includes("popular")) {
+        return "from-amber-500/20 via-orange-950/10 to-transparent"
+    }
+    return "from-white/[0.04] via-zinc-900/10 to-transparent"
 }
 
 export function SwiperRow({ title, items, type = "movie", className, isLoading, limit = 100, onItemClick, noPadding = false, isPriorityRow = false }: SwiperRowProps) {
@@ -71,53 +95,64 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
     if (!items || items.length === 0) return null
 
     const displayItems = items.slice(0, limit);
+    const brandGlowClass = getBrandGlow(title);
 
     return (
-        <div className={cn("w-full mx-auto flex flex-col gap-1.5 md:gap-2 group/slider", className)}>
-            {/* Title - Fluid H2 */}
-            <div className={cn(
-                "w-full max-w-[1920px] mx-auto", 
-                !noPadding ? "px-6 md:px-16 lg:px-[9.25rem]" : "px-[1.75rem] md:px-[2.25rem] lg:px-[2.5rem]"
-            )}>
-                <h2 className="text-white flex items-center gap-3 group/title cursor-pointer w-fit leading-tight mb-0.5 text-base md:text-lg lg:text-xl font-semibold tracking-wide font-sans">
-                    {title}
-                </h2>
-            </div>
+        <div className={cn(
+            "w-full max-w-[1920px] mx-auto my-0",
+            !noPadding ? "px-6 md:px-16 lg:px-[9.25rem]" : "px-4 md:px-8"
+        )}>
+            <BlueprintFrame showDecorIcons={true} hideBottomLine={true} hideBottomCorners={true} offsetPx={14} className="w-full">
+                <div className={cn("relative w-full flex flex-col gap-1.5 md:gap-2 py-1.5 md:py-2 group/slider overflow-hidden rounded-xl", className)}>
+                    {/* Ambient Brand Glow Background */}
+                    <div
+                        className={cn(
+                            "absolute inset-0 pointer-events-none bg-gradient-to-r opacity-90 group-hover/slider:opacity-100 transition-opacity duration-700 z-0",
+                            brandGlowClass
+                        )}
+                        style={{
+                            maskImage: 'radial-gradient(ellipse 85% 80% at 18% 35%, black 0%, transparent 100%)',
+                            WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 18% 35%, black 0%, transparent 100%)',
+                        }}
+                    />
+                    {/* Title - Fluid H2 */}
+                    <div className="w-full px-3 md:px-5 relative z-10">
+                        <h2 className="text-white flex items-center gap-3 group/title cursor-pointer w-fit leading-tight text-base md:text-lg lg:text-xl font-semibold tracking-wide font-sans">
+                            {title}
+                        </h2>
+                    </div>
 
-            {/* Slider Container */}
-            <div className="relative w-full font-sans max-w-[1920px] mx-auto">
-                <style dangerouslySetInnerHTML={{ __html: `
-                    .swiper-mask {
-                        --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.0rem, rgba(0, 0, 0, 1) 2.5rem;
-                        --right-mask: rgba(0, 0, 0, 1) calc(100% - 2.5rem), rgba(0, 0, 0, 0) calc(100% - 1.0rem), rgba(0, 0, 0, 0) 100%;
-                        -webkit-mask-image: linear-gradient(to right, var(--left-mask), var(--right-mask));
-                        mask-image: linear-gradient(to right, var(--left-mask), var(--right-mask));
-                    }
-                    .swiper-mask.is-beginning {
-                        --left-mask: rgba(0, 0, 0, 1) 0px;
-                    }
-                    .swiper-mask.is-end {
-                        --right-mask: rgba(0, 0, 0, 1) 100%;
-                    }
-                    @media (min-width: 768px) {
-                        .swiper-mask {
-                            --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.5rem, rgba(0, 0, 0, 1) 3.6rem;
-                            --right-mask: rgba(0, 0, 0, 1) calc(100% - 3.6rem), rgba(0, 0, 0, 0) calc(100% - 1.5rem), rgba(0, 0, 0, 0) 100%;
-                        }
-                    }
-                    @media (min-width: 1024px) {
-                        .swiper-mask {
-                            --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.75rem, rgba(0, 0, 0, 1) 4.5rem;
-                            --right-mask: rgba(0, 0, 0, 1) calc(100% - 4.5rem), rgba(0, 0, 0, 0) calc(100% - 1.75rem), rgba(0, 0, 0, 0) 100%;
-                        }
-                    }
-                `}} />
-                
-                {/* Viewport container: aligned exactly with the page layout margins */}
-                <div className={cn(
-                    "mx-auto w-full relative overflow-hidden",
-                    !noPadding ? "max-w-[calc(100%-3rem)] md:max-w-[calc(100%-8rem)] lg:max-w-[calc(100%-18.5rem)]" : "max-w-full"
-                )}>
+                    {/* Slider Container */}
+                    <div className="relative w-full font-sans z-10">
+                        <style dangerouslySetInnerHTML={{ __html: `
+                            .swiper-mask {
+                                --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.0rem, rgba(0, 0, 0, 1) 2.5rem;
+                                --right-mask: rgba(0, 0, 0, 1) calc(100% - 2.5rem), rgba(0, 0, 0, 0) calc(100% - 1.0rem), rgba(0, 0, 0, 0) 100%;
+                                -webkit-mask-image: linear-gradient(to right, var(--left-mask), var(--right-mask));
+                                mask-image: linear-gradient(to right, var(--left-mask), var(--right-mask));
+                            }
+                            .swiper-mask.is-beginning {
+                                --left-mask: rgba(0, 0, 0, 1) 0px;
+                            }
+                            .swiper-mask.is-end {
+                                --right-mask: rgba(0, 0, 0, 1) 100%;
+                            }
+                            @media (min-width: 768px) {
+                                .swiper-mask {
+                                    --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.5rem, rgba(0, 0, 0, 1) 3.6rem;
+                                    --right-mask: rgba(0, 0, 0, 1) calc(100% - 3.6rem), rgba(0, 0, 0, 0) calc(100% - 1.5rem), rgba(0, 0, 0, 0) 100%;
+                                }
+                            }
+                            @media (min-width: 1024px) {
+                                .swiper-mask {
+                                    --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.75rem, rgba(0, 0, 0, 1) 4.5rem;
+                                    --right-mask: rgba(0, 0, 0, 1) calc(100% - 4.5rem), rgba(0, 0, 0, 0) calc(100% - 1.75rem), rgba(0, 0, 0, 0) 100%;
+                                }
+                            }
+                        `}} />
+                        
+                        {/* Viewport container */}
+                        <div className="mx-auto w-full relative overflow-hidden">
                     {/* Native Snap Horizontal Scroll List */}
                     <div
                         ref={containerRef}
@@ -189,16 +224,18 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
                             isBeginning ? "opacity-0" : "opacity-100"
                         )}
                     >
-                        <button
-                            onClick={() => scroll("left")}
-                            className="flex w-[1.25rem] md:w-[1.5rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-[0.35rem] md:rounded-[0.5rem] bg-zinc-900/90 hover:bg-zinc-800 text-white/70 hover:text-white items-center justify-center transition-all pointer-events-auto cursor-pointer border-none shadow-md"
-                            disabled={isBeginning}
-                            aria-label="Previous"
-                        >
-                            <svg height="18" width="18" className="block md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path clipRule="evenodd" d="m8.414 12 7.293 7.293-1.414 1.414-8-8a1 1 0 0 1 0-1.414l8-8 1.414 1.414z" fill="currentColor" fillRule="evenodd" />
-                            </svg>
-                        </button>
+                        <BlueprintFrame offsetPx={10} showDecorIcons={true}>
+                            <button
+                                onClick={() => scroll("left")}
+                                className="flex w-[1.25rem] md:w-[1.5rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-none bg-zinc-950/80 text-white/80 items-center justify-center pointer-events-auto cursor-pointer border-none outline-none select-none"
+                                disabled={isBeginning}
+                                aria-label="Previous"
+                            >
+                                <svg height="18" width="18" className="block md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path clipRule="evenodd" d="m8.414 12 7.293 7.293-1.414 1.414-8-8a1 1 0 0 1 0-1.414l8-8 1.414 1.414z" fill="currentColor" fillRule="evenodd" />
+                                </svg>
+                            </button>
+                        </BlueprintFrame>
                     </div>
 
                     {/* Right Navigation Button & Mask Overlay */}
@@ -214,19 +251,23 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
                             isEnd ? "opacity-0" : "opacity-100"
                         )}
                     >
-                        <button
-                            onClick={() => scroll("right")}
-                            className="flex w-[1.25rem] md:w-[1.5rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-[0.35rem] md:rounded-[0.5rem] bg-zinc-900/90 hover:bg-zinc-800 text-white/70 hover:text-white items-center justify-center transition-all pointer-events-auto cursor-pointer border-none shadow-md"
-                            disabled={isEnd}
-                            aria-label="Next"
-                        >
-                            <svg height="18" width="18" className="block md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path clipRule="evenodd" d="m15.586 12-7.293 7.293 1.414 1.414 8-8a1 1 0 0 0 0-1.414l-8-8-1.414 1.414z" fill="currentColor" fillRule="evenodd" />
-                            </svg>
-                        </button>
+                        <BlueprintFrame offsetPx={10} showDecorIcons={true}>
+                            <button
+                                onClick={() => scroll("right")}
+                                className="flex w-[1.25rem] md:w-[1.5rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-none bg-zinc-950/80 text-white/80 items-center justify-center pointer-events-auto cursor-pointer border-none outline-none select-none"
+                                disabled={isEnd}
+                                aria-label="Next"
+                            >
+                                <svg height="18" width="18" className="block md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path clipRule="evenodd" d="m15.586 12-7.293 7.293 1.414 1.414 8-8a1 1 0 0 0 0-1.414l-8-8-1.414 1.414z" fill="currentColor" fillRule="evenodd" />
+                                </svg>
+                            </button>
+                        </BlueprintFrame>
+                    </div>
                     </div>
                 </div>
             </div>
-        </div>
-    )
+        </BlueprintFrame>
+    </div>
+)
 }

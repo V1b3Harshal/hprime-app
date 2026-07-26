@@ -3,9 +3,9 @@
 import React, { useState } from "react"
 import { Bookmark, Loader2 } from "lucide-react"
 import { useUserContent } from "@/hooks/use-user-content"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { haptics } from "@/lib/haptics"
+import { BlueprintFrame } from "@/components/ui/decor-icon"
 
 interface HeroMyListButtonProps {
     id: string | number
@@ -34,24 +34,28 @@ export function HeroMyListButton({ id, type, title, posterPath, className }: Her
     }
 
     return (
-        <Button
-            variant="outline"
-            size="icon"
-            onClick={handleToggle}
-            disabled={isMutating}
-            className={cn("relative active:scale-90", className)}
-            title={active ? "Remove from My List" : "Add to My List"}
-            radius={12}
-            smoothing={0.85}
-        >
-            {isMutating ? (
-                <Loader2 className="size-5 text-white animate-spin opacity-45" />
-            ) : active ? (
-                <Bookmark className="size-5 fill-blue-600 text-blue-600" />
-            ) : (
-                <Bookmark className="size-5 text-white/80" />
-            )}
-            <span className="sr-only">Bookmark</span>
-        </Button>
+        <BlueprintFrame offsetPx={14} linesColor="bg-blue-500/40" className={className}>
+            <button
+                type="button"
+                onClick={handleToggle}
+                disabled={isMutating}
+                className={cn(
+                    "relative z-10 h-11 w-11 flex items-center justify-center bg-blue-950/30 text-blue-300 cursor-pointer rounded-none outline-none select-none overflow-hidden"
+                )}
+                title={active ? "Remove from My List" : "Add to My List"}
+            >
+                {/* Subtle static Electric Cyan glow */}
+                <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-14 rounded-full bg-cyan-500/15 blur-xl" />
+
+                {isMutating ? (
+                    <Loader2 className="size-5 text-blue-400 animate-spin opacity-60" />
+                ) : active ? (
+                    <Bookmark className="size-5 fill-blue-500 text-blue-400" />
+                ) : (
+                    <Bookmark className="size-5 text-blue-300/80" />
+                )}
+                <span className="sr-only">Bookmark</span>
+            </button>
+        </BlueprintFrame>
     )
 }

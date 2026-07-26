@@ -31,26 +31,13 @@ export function UserContentRows() {
   const hasCW = user && (loadingCW || continueWatching.length > 0)
   const hasMyList = user && (loadingMyList || myList.length > 0)
 
-  // Guest or no content fallback: show Popular Picks & Trending row to keep user engaged!
+  // Guest or no user content: return null to avoid rendering duplicate trending rows at the bottom
   if (!user || (!hasCW && !hasMyList)) {
-    return (
-      <div className="flex flex-col gap-4 mt-6">
-        <ConfigRow
-          config={{
-            id: 'guest_trending_fallback',
-            title: '🔥 Popular Picks & Trending',
-            endpoint: '/trending/all/day',
-            params: {},
-            isLarge: false,
-            type: 'all'
-          }}
-        />
-      </div>
-    )
+    return null
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-1 md:gap-1.5">
       {/* Continue Watching */}
       {loadingCW ? (
         <RowSkeleton />

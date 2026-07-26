@@ -10,15 +10,15 @@ interface AuthModalState {
 
 export const useAuthModalStore = create<AuthModalState>((set) => ({
   isOpen: false,
-  title: 'Sign in to start watching',
-  description: 'Connect with 1-click social login to access high-quality streams and custom watchlists.',
+  title: 'Sign in to continue',
+  description: 'Sign in to sync your progress, save your watchlist, and continue watching seamlessly across your devices.',
   openModal: (options) =>
     set({
       isOpen: true,
-      title: options?.title ?? 'Sign in to start watching',
+      title: options?.title ?? 'Sign in to continue',
       description:
         options?.description ??
-        'Connect with 1-click social login to access high-quality streams and custom watchlists.',
+        'Sign in to sync your progress, save your watchlist, and continue watching seamlessly across your devices.',
     }),
   closeModal: () => set({ isOpen: false }),
 }))

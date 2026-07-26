@@ -1,9 +1,7 @@
 import React from "react"
-import Image from "next/image"
 import { Play } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { formatShortDate } from "@/lib/date-utils"
-import { useSquircle } from "@/lib/squircle"
 
 export interface EpisodeCardProps {
     episode: any
@@ -15,15 +13,6 @@ export interface EpisodeCardProps {
 }
 
 export function EpisodeCard({ episode, released, episodeThumb, isLastWatched, historyItem, onClick }: EpisodeCardProps) {
-    const cardRef = useSquircle<HTMLDivElement>({
-        radius: 16,
-        smoothing: 0.85,
-        border: {
-            width: 2,
-            color: isLastWatched ? "rgba(229, 9, 20, 0.9)" : "rgba(255, 255, 255, 0.08)"
-        }
-    })
-
     return (
         <div
             onClick={onClick}
@@ -34,69 +23,65 @@ export function EpisodeCard({ episode, released, episodeThumb, isLastWatched, hi
         >
             {/* Episode Thumbnail Wrapper */}
             <div 
-                ref={cardRef} 
-                className="relative w-full aspect-video shrink-0 bg-[#161616] overflow-hidden"
+                className={cn(
+                    "relative w-full aspect-video shrink-0 bg-[#161616] overflow-hidden rounded-none border",
+                    isLastWatched ? "border-red-600" : "border-white/10"
+                )}
             >
                 {episodeThumb ? (
-                    <Image
+                    <img
                         src={episodeThumb}
-                        alt={episode.name}
-                        fill
-                        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                        className="object-cover select-none pointer-events-none"
-                        unoptimized
+                        alt={episode.name || `Episode ${episode.episodeNumber}`}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                 ) : (
-                    <div className="absolute inset-0 flex items-center justify-center bg-[#161616] text-white/20 text-xs font-semibold">
-                        No Thumbnail
+                    <div className="absolute inset-0 bg-[#1e1e1e] flex items-center justify-center">
+                        <span className="text-zinc-600 text-2xl font-bold font-sans">E{episode.episodeNumber}</span>
                     </div>
                 )}
 
-                {isLastWatched && (
-                    <div className="absolute top-2 left-2 z-30 bg-red-600/90 text-white px-2.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-widest shadow-lg shadow-red-600/20 backdrop-blur-sm">
-                        Resume
-                    </div>
-                )}
-
-                {isLastWatched && (
-                    <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20 z-10 mx-[4px] mb-[4px] rounded-full overflow-hidden">
-                        <div
-                            className="h-full bg-red-600"
-                            style={{ width: `${Math.max(historyItem?.completion_percentage ?? 0, 8)}%` }}
-                        />
-                    </div>
-                )}
-
-                {episode.runtime && (
-                    <div className="absolute bottom-2 right-2 z-30 bg-black/80 px-1.5 py-0.5 rounded text-[9px] font-bold text-white backdrop-blur-sm border border-white/10">
-                        {episode.runtime}m
-                    </div>
-                )}
-
-                {!released && (
-                    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/60 text-[10px] font-bold text-orange-500 uppercase tracking-widest backdrop-blur-sm">
-                        Upcoming
-                    </div>
-                )}
-
+                {/* Hover Play Button Overlay */}
                 {released && (
-                    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <Play className="w-8 h-8 text-white fill-white drop-shadow-lg" />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-10">
+                        <div className="w-12 h-12 rounded-full bg-red-650 flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+                            <Play className="w-5 h-5 text-white fill-white ml-0.5" />
+                        </div>
+                    </div>
+                )}
+
+                {/* Continue Watching / Last Watched Badge */}
+                {isLastWatched && (
+                    <div className="absolute top-2 left-2 z-10 bg-red-650 text-white text-[10px] font-bold px-2 py-0.5 rounded-none uppercase tracking-wider shadow">
+                        Resume S{historyItem?.seasonNumber} E{historyItem?.episodeNumber}
                     </div>
                 )}
             </div>
 
-            {/* Episode Text Content */}
-            <div className="flex flex-col items-start min-w-0 px-1 mt-1 text-left">
-                <h4 className={cn(
-                    "font-bold text-xs sm:text-sm md:text-base line-clamp-1 transition-colors drop-shadow-sm tracking-wide text-left w-full",
-                    isLastWatched ? "text-red-500" : "text-white group-hover:text-white"
-                )}>
-                    {episode.episodeNumber}. {episode.name}
+            {/* Episode Meta Info */}
+            <div className="flex flex-col gap-1 px-0.5">
+                <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-red-650 font-sans tracking-wide">
+                        E{episode.episodeNumber}
+                    </span>
+                    {episode.runtime && (
+                        <span className="text-[11px] text-zinc-400 font-sans">
+                            {episode.runtime}m
+                        </span>
+                    )}
+                </div>
+
+                <h4 className="text-sm font-bold text-white font-sans line-clamp-1 group-hover:text-red-500 transition-colors">
+                    {episode.name || `Episode ${episode.episodeNumber}`}
                 </h4>
 
+                {episode.overview && (
+                    <p className="text-xs text-zinc-400 font-sans line-clamp-2 leading-normal mt-0.5">
+                        {episode.overview}
+                    </p>
+                )}
+
                 {episode.airDate && (
-                    <span className="text-[10px] sm:text-xs md:text-sm text-white/60 font-medium tracking-wide">
+                    <span className="text-[11px] text-zinc-500 font-sans mt-1">
                         {formatShortDate(episode.airDate)}
                     </span>
                 )}
@@ -106,18 +91,21 @@ export function EpisodeCard({ episode, released, episodeThumb, isLastWatched, hi
 }
 
 export function EpisodeSkeletonCard() {
-    const cardRef = useSquircle<HTMLDivElement>({
-        radius: 16,
-        smoothing: 0.85,
-        border: { width: 2, color: "rgba(255, 255, 255, 0.05)" }
-    })
-
     return (
-        <div className="flex-shrink-0 w-[calc((100%-1rem)/2.5)] md:w-[calc((100%-2.25rem)/4)] lg:w-[calc((100%-4rem)/5)] px-1 select-none">
-            <div ref={cardRef} className="w-full aspect-video shrink-0 bg-zinc-850 animate-pulse overflow-hidden" />
-            <div className="flex flex-col items-center space-y-2 px-1 mt-3">
-                <div className="w-3/4 h-4 md:h-5 bg-[#1e1e1e] rounded animate-pulse" />
-                <div className="w-1/2 h-3 bg-[#1e1e1e] rounded animate-pulse" />
+        <div className="w-full flex flex-col gap-2.5 select-none">
+            {/* 16:9 Video Thumbnail Frame with Squircle Border */}
+            <div className="relative w-full aspect-video rounded-[14px] sm:rounded-[18px] border border-white/10 bg-zinc-900/90 overflow-hidden shadow-lg flex items-center justify-center skeleton-box">
+                {/* Play Button Icon Placeholder */}
+                <div className="w-10 h-10 rounded-full bg-white/15 border border-white/10 skeleton-box" />
+                
+                {/* Episode Badge Placeholder */}
+                <div className="absolute top-2.5 left-2.5 w-14 h-5 rounded-md bg-white/15 border border-white/5 skeleton-box" />
+            </div>
+
+            {/* Episode Title & Metadata Text Lines */}
+            <div className="flex flex-col gap-1.5 px-1">
+                <div className="w-4/5 h-4 bg-zinc-800 rounded-sm skeleton-box" />
+                <div className="w-1/2 h-3 bg-zinc-800/70 rounded-sm skeleton-box" />
             </div>
         </div>
     )

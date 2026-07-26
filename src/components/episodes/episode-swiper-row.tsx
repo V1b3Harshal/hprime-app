@@ -1,12 +1,12 @@
 "use client"
 
 import React, { useRef, useState, useEffect, useCallback } from "react"
-import Image from "next/image"
 import { Play } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getTmdbImage } from "@/lib/image-utils"
 import { formatShortDate } from "@/lib/date-utils"
 import { haptics } from "@/lib/haptics"
+import { BlueprintFrame } from "@/components/ui/decor-icon"
 
 interface EpisodeSwiperRowProps {
     title: string
@@ -165,8 +165,15 @@ export function EpisodeSwiperRow({
                                 )
                             })
                         ) : (
-                            <div className="w-full text-center py-10 px-8 text-white/40 text-xs bg-black/40 backdrop-blur-md rounded-xl border border-white/10 mx-[5vw]">
-                                No episodes available for this season.
+                            <div className="w-full flex items-center gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem] opacity-40 py-2">
+                                {[...Array(3)].map((_, i) => (
+                                    <div
+                                        key={i}
+                                        className="flex-shrink-0 w-[calc((100%-0.125rem)/1.125)] max-w-[18.66rem] md:w-[calc((100%-0.875rem)/1.875)] md:max-w-[23.33rem] lg:w-[calc((100%-1.625rem)/2.625)] lg:max-w-[30rem] aspect-video rounded-[14px] sm:rounded-[18px] border border-white/10 bg-zinc-900/60 flex items-center justify-center text-white/40 text-xs font-medium"
+                                    >
+                                        {i === 0 ? "No episodes available" : ""}
+                                    </div>
+                                ))}
                             </div>
                         )}
                     </div>
@@ -184,16 +191,18 @@ export function EpisodeSwiperRow({
                             isBeginning ? "opacity-0" : "opacity-100"
                         )}
                     >
-                        <button
-                            onClick={() => scroll("left")}
-                            className="flex w-[1.25rem] md:w-[1.5rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-[0.35rem] md:rounded-[0.5rem] bg-zinc-900/90 hover:bg-zinc-800 text-white/70 hover:text-white items-center justify-center transition-all pointer-events-auto cursor-pointer border-none shadow-md"
-                            disabled={isBeginning}
-                            aria-label="Previous episodes"
-                        >
-                            <svg height="18" width="18" className="block md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path clipRule="evenodd" d="m8.414 12 7.293 7.293-1.414 1.414-8-8a1 1 0 0 1 0-1.414l8-8 1.414 1.414z" fill="currentColor" fillRule="evenodd" />
-                            </svg>
-                        </button>
+                        <BlueprintFrame offsetPx={10} showDecorIcons={true}>
+                            <button
+                                onClick={() => scroll("left")}
+                                className="flex w-[1.25rem] md:w-[1.5rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-none bg-zinc-950/80 text-white/80 items-center justify-center pointer-events-auto cursor-pointer border-none outline-none select-none"
+                                disabled={isBeginning}
+                                aria-label="Previous episodes"
+                            >
+                                <svg height="18" width="18" className="block md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path clipRule="evenodd" d="m8.414 12 7.293 7.293-1.414 1.414-8-8a1 1 0 0 1 0-1.414l8-8 1.414 1.414z" fill="currentColor" fillRule="evenodd" />
+                                </svg>
+                            </button>
+                        </BlueprintFrame>
                     </div>
 
                     {/* Right Navigation Button & Mask Overlay */}
@@ -209,16 +218,18 @@ export function EpisodeSwiperRow({
                             isEnd ? "opacity-0" : "opacity-100"
                         )}
                     >
-                        <button
-                            onClick={() => scroll("right")}
-                            className="flex w-[1.25rem] md:w-[1.5rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-[0.35rem] md:rounded-[0.5rem] bg-zinc-900/90 hover:bg-zinc-800 text-white/70 hover:text-white items-center justify-center transition-all pointer-events-auto cursor-pointer border-none shadow-md"
-                            disabled={isEnd}
-                            aria-label="Next episodes"
-                        >
-                            <svg height="18" width="18" className="block md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path clipRule="evenodd" d="m15.586 12-7.293 7.293 1.414 1.414 8-8a1 1 0 0 0 0-1.414l-8-8-1.414 1.414z" fill="currentColor" fillRule="evenodd" />
-                            </svg>
-                        </button>
+                        <BlueprintFrame offsetPx={10} showDecorIcons={true}>
+                            <button
+                                onClick={() => scroll("right")}
+                                className="flex w-[1.25rem] md:w-[1.5rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-none bg-zinc-950/80 text-white/80 items-center justify-center pointer-events-auto cursor-pointer border-none outline-none select-none"
+                                disabled={isEnd}
+                                aria-label="Next episodes"
+                            >
+                                <svg height="18" width="18" className="block md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path clipRule="evenodd" d="m15.586 12-7.293 7.293 1.414 1.414 8-8a1 1 0 0 0 0-1.414l-8-8-1.414 1.414z" fill="currentColor" fillRule="evenodd" />
+                                </svg>
+                            </button>
+                        </BlueprintFrame>
                     </div>
                 </div>
             </div>
@@ -396,7 +407,7 @@ function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeaso
 
 function EpisodeSkeletonCard() {
     return (
-        <div className="relative w-full aspect-video transition-all duration-300">
+        <div className="relative w-full aspect-video transition-all duration-300 skeleton-box rounded-[14px] sm:rounded-[18px]">
             {/* Mobile SVG Skeleton */}
             <svg viewBox="0 0 299 168" className="block md:hidden w-full h-full select-none pointer-events-none absolute inset-0">
                 <defs>
@@ -404,10 +415,10 @@ function EpisodeSkeletonCard() {
                         <path d="M 269.4 0 c 12.77 0 19.15 0 23.51 3.43 a 16 16 0 0 1 2.66 2.66 c 3.43 4.36 3.43 10.74 3.43 23.51 L 299 138.4 c 0 12.77 0 19.15 -3.43 23.51 a 16 16 0 0 1 -2.66 2.66 c -4.36 3.43 -10.74 3.43 -23.51 3.43 L 29.6 168 c -12.77 0 -19.15 0 -23.51 -3.43 a 16 16 0 0 1 -2.66 -2.66 c -3.43 -4.36 -3.43 -10.74 -3.43 -23.51 L 0 29.6 c 0 -12.77 0 -19.15 3.43 -23.51 a 16 16 0 0 1 2.66 -2.66 c 4.36 -3.43 10.74 -3.43 23.51 -3.43 Z" />
                     </clipPath>
                 </defs>
-                <rect width="299" height="168" fill="#1f1f1f" clipPath="url(#skeleton-clip-mobile)" className="animate-pulse" />
+                <rect width="299" height="168" fill="#18181b" clipPath="url(#skeleton-clip-mobile)" />
                 <path
                     fill="none"
-                    stroke="rgba(255, 255, 255, 0.05)"
+                    stroke="rgba(255, 255, 255, 0.08)"
                     strokeWidth="4" 
                     d="M 269.4 0 c 12.77 0 19.15 0 23.51 3.43 a 16 16 0 0 1 2.66 2.66 c 3.43 4.36 3.43 10.74 3.43 23.51 L 299 138.4 c 0 12.77 0 19.15 -3.43 23.51 a 16 16 0 0 1 -2.66 2.66 c -4.36 3.43 -10.74 3.43 -23.51 3.43 L 29.6 168 c -12.77 0 -19.15 0 -23.51 -3.43 a 16 16 0 0 1 -2.66 -2.66 c -3.43 -4.36 -3.43 -10.74 -3.43 -23.51 L 0 29.6 c 0 -12.77 0 -19.15 3.43 -23.51 a 16 16 0 0 1 2.66 -2.66 c 4.36 -3.43 10.74 -3.43 23.51 -3.43 Z"
                     vectorEffect="non-scaling-stroke"
@@ -421,10 +432,10 @@ function EpisodeSkeletonCard() {
                         <path d="M 361 0 c 15.96 0 23.94 0 29.38 4.29 a 20 20 0 0 1 3.32 3.32 c 4.29 5.45 4.29 13.42 4.29 29.38 L 398 187 c 0 15.96 0 23.94 -4.29 29.38 a 20 20 0 0 1 -3.32 3.32 c -5.45 4.29 -13.42 4.29 -29.38 4.29 L 37 224 c -15.96 0 -23.94 0 -29.38 -4.29 a 20 20 0 0 1 -3.32 -3.32 c -4.29 -5.45 -4.29 -13.42 -4.29 -29.38 L 0 37 c 0 -15.96 0 -23.94 4.29 -29.38 a 20 20 0 0 1 3.32 -3.32 c 5.45 -4.29 13.42 -4.29 29.38 -4.29 Z" />
                     </clipPath>
                 </defs>
-                <rect width="398" height="224" fill="#1f1f1f" clipPath="url(#skeleton-clip-tablet)" className="animate-pulse" />
+                <rect width="398" height="224" fill="#18181b" clipPath="url(#skeleton-clip-tablet)" />
                 <path
                     fill="none"
-                    stroke="rgba(255, 255, 255, 0.05)"
+                    stroke="rgba(255, 255, 255, 0.08)"
                     strokeWidth="4" 
                     d="M 361 0 c 15.96 0 23.94 0 29.38 4.29 a 20 20 0 0 1 3.32 3.32 c 4.29 5.45 4.29 13.42 4.29 29.38 L 398 187 c 0 15.96 0 23.94 -4.29 29.38 a 20 20 0 0 1 -3.32 3.32 c -5.45 4.29 -13.42 4.29 -29.38 4.29 L 37 224 c -15.96 0 -23.94 0 -29.38 -4.29 a 20 20 0 0 1 -3.32 -3.32 c -4.29 -5.45 -4.29 -13.42 -4.29 -29.38 L 0 37 c 0 -15.96 0 -23.94 4.29 -29.38 a 20 20 0 0 1 3.32 -3.32 c 5.45 -4.29 13.42 -4.29 29.38 -4.29 Z"
                     vectorEffect="non-scaling-stroke"
@@ -438,15 +449,24 @@ function EpisodeSkeletonCard() {
                         <path d="M 449.9 0 c 20.74 0 31.12 0 38.2 5.58 a 26 26 0 0 1 4.32 4.32 c 5.58 7.08 5.58 17.45 5.58 38.2 L 498 231.9 c 0 20.74 0 31.12 -5.58 38.2 a 26 26 0 0 1 -4.32 4.32 c -7.08 5.58 -17.45 5.58 -38.2 5.58 L 48.1 280 c -20.74 0 -31.12 0 -38.2 -5.58 a 26 26 0 0 1 -4.32 -4.32 c -5.58 -7.08 -5.58 -17.45 -5.58 -38.2 L 0 48.1 c 0 -20.74 0 -31.12 5.58 -38.2 a 26 26 0 0 1 4.32 -4.32 c 7.08 -5.58 17.45 -5.58 38.2 -5.58 Z" />
                     </clipPath>
                 </defs>
-                <rect width="498" height="280" fill="#1f1f1f" clipPath="url(#skeleton-clip-desktop)" className="animate-pulse" />
+                <rect width="498" height="280" fill="#18181b" clipPath="url(#skeleton-clip-desktop)" />
                 <path
                     fill="none"
-                    stroke="rgba(255, 255, 255, 0.05)"
+                    stroke="rgba(255, 255, 255, 0.08)"
                     strokeWidth="4" 
                     d="M 449.9 0 c 20.74 0 31.12 0 38.2 5.58 a 26 26 0 0 1 4.32 4.32 c 5.58 7.08 5.58 17.45 5.58 38.2 L 498 231.9 c 0 20.74 0 31.12 -5.58 38.2 a 26 26 0 0 1 -4.32 4.32 c -7.08 5.58 -17.45 5.58 -38.2 5.58 L 48.1 280 c -20.74 0 -31.12 0 -38.2 -5.58 a 26 26 0 0 1 -4.32 -4.32 c -5.58 -7.08 -5.58 -17.45 -5.58 -38.2 L 0 48.1 c 0 -20.74 0 -31.12 5.58 -38.2 a 26 26 0 0 1 4.32 -4.32 c 7.08 -5.58 17.45 -5.58 38.2 -5.58 Z"
                     vectorEffect="non-scaling-stroke"
                 />
             </svg>
+
+            {/* Info Overlay Skeleton Placeholder (Matches live title + date placement with shimmer) */}
+            <div className="absolute bottom-5 left-4 right-8 z-30 flex flex-col gap-1.5 text-left pointer-events-none">
+                <div className="w-[75%] h-4 bg-white/20 rounded skeleton-box" />
+                <div className="w-[45%] h-3 bg-white/15 rounded skeleton-box" />
+            </div>
+
+            {/* Runtime Overlay Skeleton Placeholder (Matches live top-right placement with shimmer) */}
+            <div className="absolute top-3 right-3 z-30 w-10 h-3.5 bg-white/20 rounded skeleton-box" />
         </div>
     )
 }
