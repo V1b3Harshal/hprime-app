@@ -99,6 +99,17 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
         const idParam = params.get('id')
         const typeParam = params.get('type')
         const tokenParam = params.get('s')
+        const hasSavedMedia = Boolean(sessionStorage.getItem('hprime_open_media'))
+
+        const hasInitialMedia = Boolean((idParam && typeParam) || tokenParam || hasSavedMedia)
+
+        if (hasInitialMedia) {
+            // Re-anchor browser history at React App Home so Back button lands inside React App, not Landing Page
+            window.history.replaceState({ hprimeAppHome: true }, document.title, window.location.pathname)
+            window.history.pushState({ hprimePanel: 'media-detail' }, document.title, window.location.pathname)
+        } else if (window.location.search) {
+            window.history.replaceState({ hprimeAppHome: true }, document.title, window.location.pathname)
+        }
 
         if (idParam && typeParam && (typeParam === 'movie' || typeParam === 'tv')) {
             setHistoryStack([{ panel: 'media-detail', payload: { mediaId: Number(idParam), mediaType: typeParam as 'movie' | 'tv' } }])
@@ -109,22 +120,18 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
                     setHistoryStack([{ panel: 'media-detail', payload: { mediaId: decoded.id, mediaType: decoded.type } }])
                 }
             })
-            try {
-                const saved = sessionStorage.getItem('hprime_open_media')
-                if (saved) {
-                    sessionStorage.removeItem('hprime_open_media')
-                    const parsed = JSON.parse(saved)
-                    if (parsed && parsed.id && parsed.type) {
-                        setHistoryStack([{ panel: 'media-detail', payload: { mediaId: Number(parsed.id), mediaType: parsed.type } }])
-                    }
+        }
+        
+        try {
+            const saved = sessionStorage.getItem('hprime_open_media')
+            if (saved) {
+                sessionStorage.removeItem('hprime_open_media')
+                const parsed = JSON.parse(saved)
+                if (parsed && parsed.id && parsed.type) {
+                    setHistoryStack([{ panel: 'media-detail', payload: { mediaId: Number(parsed.id), mediaType: parsed.type } }])
                 }
-            } catch {}
-        }
-
-        // Clean URL bar: strip all query parameters after initial parsing
-        if (window.location.search) {
-            window.history.replaceState({}, document.title, window.location.pathname)
-        }
+            }
+        } catch {}
     }, [])
 
     // Hardware / Browser Back button integration (Android / iOS / Desktop)
