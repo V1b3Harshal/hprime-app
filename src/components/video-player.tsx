@@ -317,8 +317,12 @@ export function VideoPlayer({
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {
             if (event.data?.source === 'hprime_player_shield' && event.data?.type === 'HPRIME_FULLSCREEN_TOGGLE') {
-                if (event.data.isFullscreen && containerRef.current && !document.fullscreenElement) {
-                    containerRef.current.requestFullscreen().catch(() => {});
+                if (containerRef.current) {
+                    if (event.data.isFullscreen && !document.fullscreenElement) {
+                        containerRef.current.requestFullscreen().catch(() => {});
+                    } else if (!event.data.isFullscreen && document.fullscreenElement) {
+                        document.exitFullscreen().catch(() => {});
+                    }
                 }
             }
 
