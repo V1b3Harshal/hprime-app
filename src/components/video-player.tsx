@@ -483,7 +483,7 @@ export function VideoPlayer({
   <iframe 
     id="inner-player"
     src="${streamUrl}" 
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; web-share; fullscreen *"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; share; fullscreen *"
     allowfullscreen
     referrerpolicy="no-referrer-when-downgrade"
   ></iframe>
@@ -614,7 +614,7 @@ export function VideoPlayer({
                 key={`${refreshKey}-${provider}`}
                 src={finalUrl}
                 className="absolute inset-0 w-full h-full [&:fullscreen]:w-screen [&:fullscreen]:h-screen"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; web-share; fullscreen *"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; share; fullscreen *"
                 loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"
             />
