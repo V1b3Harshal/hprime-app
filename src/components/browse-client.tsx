@@ -69,7 +69,7 @@ export default function BrowseClient({
   return (
     <ContentPageLayout
       backgroundImage={featuredItem?.backdropPath}
-      hero={featuredItem ? <HeroHeader media={featuredItem} type={featuredItem.type || 'movie'} /> : undefined}
+      hero={<HeroHeader media={featuredItem} type={featuredItem?.type || 'movie'} isLoading={!featuredItem} />}
     >
       <div className="space-y-0">
         {heroRow && (
