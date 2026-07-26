@@ -40,9 +40,22 @@ function writeCache(config: InternalAxiosRequestConfig, data: unknown) {
     }
 }
 
+export const getApiBaseUrl = () => {
+    const envUrl = process.env.NEXT_PUBLIC_API_URL || '';
+    if (envUrl && !envUrl.includes('localhost')) {
+        return envUrl;
+    }
+    if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
+        return 'https://api.hprime.xyz';
+    }
+    return envUrl || 'http://localhost:3000';
+};
+
+export const API_BASE_URL = getApiBaseUrl();
+
 // Create Axios instance for the main backend
 export const api = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_URL,
+    baseURL: API_BASE_URL,
     timeout: 60000,
 });
 

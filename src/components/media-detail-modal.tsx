@@ -6,7 +6,7 @@ import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Video as Youtube, User
 import { trackEvent } from "@/lib/analytics"
 import { PlayerTourBeacon, TourStep } from "@/components/ui/player-tour-beacon"
 
-import { api } from "@/lib/api"
+import { api, API_BASE_URL } from "@/lib/api"
 import axios from 'axios'
 import { getTmdbImage } from "@/lib/image-utils"
 import { cn } from "@/lib/utils"
@@ -391,7 +391,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                 const token = (await supabase.auth.getSession()).data.session?.access_token
                 if (!token) { setChecking(false); return }
 
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/user/concurrency?tabId=${tabId}`, {
+                const res = await fetch(`${API_BASE_URL}/v1/user/concurrency?tabId=${tabId}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 })
                 const data = await res.json()
@@ -642,7 +642,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         try {
             const token = (await supabase.auth.getSession()).data.session?.access_token
             if (!token) return
-            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/user/revoke-others`, {
+            await fetch(`${API_BASE_URL}/v1/user/revoke-others`, {
                 method: 'POST',
                 headers: { 'Authorization': `Bearer ${token}` }
             })

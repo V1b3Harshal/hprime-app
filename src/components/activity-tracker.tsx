@@ -3,6 +3,7 @@
 import { useEffect, useRef, useCallback, useState } from "react"
 import { useLocation } from "@tanstack/react-router"
 import { supabase } from "@/lib/supabase"
+import { api, API_BASE_URL } from "@/lib/api"
 import { useAuth } from "@/components/auth-provider"
 import { initAnalytics, trackEvent, identifyUser } from "@/lib/analytics"
 
@@ -57,7 +58,7 @@ export function GlobalActivityTracker() {
             const token = (await supabase.auth.getSession()).data.session?.access_token
             if (!token) return
 
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/user/sync-session`, {
+            const response = await fetch(`${API_BASE_URL}/v1/user/sync-session`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
                 body: JSON.stringify({

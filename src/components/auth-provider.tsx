@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase"
 import { useNavigate, useLocation } from "@tanstack/react-router"
 import { sileo } from "@/lib/custom-toast"
 import { useUserStore } from "@/stores/useUserStore"
-import { api } from "@/lib/api"
+import { api, API_BASE_URL } from "@/lib/api"
 
 type AuthContextType = {
     user: User | null
@@ -224,7 +224,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const { data: { session: curSession } } = await supabase.auth.getSession()
             if (curSession?.access_token) {
                 try {
-                    await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/v1/auth/logout`, {
+                    await fetch(`${API_BASE_URL}/v1/auth/logout`, {
                         method: 'POST',
                         headers: {
                             'Authorization': `Bearer ${curSession.access_token}`
