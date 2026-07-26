@@ -144,7 +144,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                                                 e.preventDefault()
                                                 modal.openModal(media.id, type === 'tv' ? 'tv' : 'movie')
                                             }}
-                                            className="relative z-10 h-10 sm:h-11 px-4 sm:px-6 flex items-center justify-center gap-2 bg-red-950/30 text-red-100 font-semibold rounded-none outline-none select-none cursor-pointer overflow-hidden"
+                                            className="relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2 bg-red-950/30 text-red-100 font-semibold rounded-none outline-none select-none cursor-pointer overflow-hidden"
                                         >
                                             <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-20 rounded-full bg-red-500/15 blur-xl" />
                                             <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-red-500 text-red-500" />

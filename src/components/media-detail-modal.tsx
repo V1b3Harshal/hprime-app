@@ -468,6 +468,22 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         setIsLoadingSeason(mediaType === "tv")
     }, [isOpen, mediaId, mediaType])
 
+    // Sync Video Player with Android / Mobile Hardware Back Button
+    useEffect(() => {
+        const isPlayerActive = isPlaying || playingEpisode !== null
+        if (!isPlayerActive || typeof window === 'undefined') return
+
+        window.history.pushState({ hprimeVideoPlayer: true }, '')
+
+        const handlePopState = () => {
+            setIsPlaying(false)
+            setPlayingEpisode(null)
+        }
+
+        window.addEventListener('popstate', handlePopState)
+        return () => window.removeEventListener('popstate', handlePopState)
+    }, [isPlaying, playingEpisode])
+
     // Fetch full supplementary media details (genres, runtime, cast, crew, creators)
     useEffect(() => {
         if (!isOpen || !mediaId || !mediaType) return

@@ -127,8 +127,31 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
         }
     }, [])
 
+    // Hardware / Browser Back button integration (Android / iOS / Desktop)
+    useEffect(() => {
+        if (typeof window === 'undefined') return
+
+        const handlePopState = (e: PopStateEvent) => {
+            // Check if popping video player state first
+            if (e.state && e.state.hprimeVideoPlayer) return
+
+            setHistoryStack(prev => {
+                if (prev.length > 0) {
+                    return prev.slice(0, prev.length - 1)
+                }
+                return prev
+            })
+        }
+
+        window.addEventListener('popstate', handlePopState)
+        return () => window.removeEventListener('popstate', handlePopState)
+    }, [])
+
     const openPanel = useCallback((panel: PanelType, payload?: PanelPayload | null) => {
         if (!panel) return
+        if (typeof window !== 'undefined') {
+            window.history.pushState({ hprimePanel: panel }, '')
+        }
         setHistoryStack(prev => {
             // Search, Notifications, Settings menus open independently with an independent close action
             if (panel !== 'media-detail') {
@@ -146,17 +169,27 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
     }, [])
 
     const goBack = useCallback(() => {
-        setHistoryStack(prev => {
-            if (prev.length <= 1) return []
-            return prev.slice(0, prev.length - 1)
-        })
+        if (typeof window !== 'undefined' && window.history.state?.hprimePanel) {
+            window.history.back()
+        } else {
+            setHistoryStack(prev => {
+                if (prev.length <= 1) return []
+                return prev.slice(0, prev.length - 1)
+            })
+        }
     }, [])
 
     const closePanel = useCallback(() => {
+        if (typeof window !== 'undefined' && window.history.state?.hprimePanel) {
+            window.history.back()
+        }
         setHistoryStack([])
     }, [])
 
     const closeAllPanels = useCallback(() => {
+        if (typeof window !== 'undefined' && window.history.state?.hprimePanel) {
+            window.history.back()
+        }
         setHistoryStack([])
     }, [])
 

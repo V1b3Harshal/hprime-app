@@ -184,7 +184,7 @@ export function EpisodeSwiperRow({
                             "absolute z-30",
                             "top-2 bottom-[1.25rem] md:top-2 md:bottom-[2rem]",
                             "left-0",
-                            "w-[1.75rem] md:w-[2.25rem] lg:w-[2.5rem]",
+                            "w-[2.25rem] md:w-[2.75rem] lg:w-[3.25rem]",
                             "bg-transparent",
                             "flex items-center justify-start pl-1 md:pl-2",
                             "transition-opacity duration-300 ease-in-out pointer-events-none",
@@ -194,11 +194,11 @@ export function EpisodeSwiperRow({
                         <BlueprintFrame offsetPx={10} showDecorIcons={true}>
                             <button
                                 onClick={() => scroll("left")}
-                                className="flex w-[1.25rem] md:w-[1.5rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-none bg-zinc-950/80 text-white/80 items-center justify-center pointer-events-auto cursor-pointer border-none outline-none select-none"
+                                className="flex w-[1.75rem] md:w-[2.25rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-none bg-zinc-950/80 text-white/80 items-center justify-center pointer-events-auto cursor-pointer border-none outline-none select-none"
                                 disabled={isBeginning}
                                 aria-label="Previous episodes"
                             >
-                                <svg height="18" width="18" className="block md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <svg className="w-5 h-5 md:w-7 md:h-7 block" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                     <path clipRule="evenodd" d="m8.414 12 7.293 7.293-1.414 1.414-8-8a1 1 0 0 1 0-1.414l8-8 1.414 1.414z" fill="currentColor" fillRule="evenodd" />
                                 </svg>
                             </button>
@@ -211,7 +211,7 @@ export function EpisodeSwiperRow({
                             "absolute z-30",
                             "top-2 bottom-[1.25rem] md:top-2 md:bottom-[2rem]",
                             "right-0",
-                            "w-[1.75rem] md:w-[2.25rem] lg:w-[2.5rem]",
+                            "w-[2.25rem] md:w-[2.75rem] lg:w-[3.25rem]",
                             "bg-transparent",
                             "flex items-center justify-end pr-1 md:pr-2",
                             "transition-opacity duration-300 ease-in-out pointer-events-none",
@@ -221,11 +221,11 @@ export function EpisodeSwiperRow({
                         <BlueprintFrame offsetPx={10} showDecorIcons={true}>
                             <button
                                 onClick={() => scroll("right")}
-                                className="flex w-[1.25rem] md:w-[1.5rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-none bg-zinc-950/80 text-white/80 items-center justify-center pointer-events-auto cursor-pointer border-none outline-none select-none"
+                                className="flex w-[1.75rem] md:w-[2.25rem] h-[6.5rem] md:h-[7.5rem] max-h-full rounded-none bg-zinc-950/80 text-white/80 items-center justify-center pointer-events-auto cursor-pointer border-none outline-none select-none"
                                 disabled={isEnd}
                                 aria-label="Next episodes"
                             >
-                                <svg height="18" width="18" className="block md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <svg className="w-5 h-5 md:w-7 md:h-7 block" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                     <path clipRule="evenodd" d="m15.586 12-7.293 7.293 1.414 1.414 8-8a1 1 0 0 0 0-1.414l-8-8-1.414 1.414z" fill="currentColor" fillRule="evenodd" />
                                 </svg>
                             </button>
