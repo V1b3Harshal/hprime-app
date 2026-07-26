@@ -11,25 +11,42 @@ export const authCallbackRoute = createRoute({
 
 function AuthCallbackComponent() {
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session || event === 'SIGNED_IN') {
-        window.location.href = '/'
-      }
-    })
+    let isMounted = true
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        window.location.href = '/'
-      }
-    })
+    const handleCallback = async () => {
+      try {
+        const searchParams = new URLSearchParams(window.location.search)
+        const code = searchParams.get('code')
 
-    // Safety timeout in case no session exists
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code)
+          if (error) console.error('[AuthCallback] Code exchange error:', error)
+        } else {
+          const { data: { session } } = await supabase.auth.getSession()
+          if (!session) {
+            console.warn('[AuthCallback] No session or code found in URL')
+          }
+        }
+      } catch (err) {
+        console.error('[AuthCallback] Callback handling error:', err)
+      } finally {
+        if (isMounted) {
+          window.location.href = '/'
+        }
+      }
+    }
+
+    handleCallback()
+
+    // Safety timeout in case window navigation takes time
     const timer = setTimeout(() => {
-      window.location.href = '/'
+      if (isMounted) {
+        window.location.href = '/'
+      }
     }, 2500)
 
     return () => {
-      subscription.unsubscribe()
+      isMounted = false
       clearTimeout(timer)
     }
   }, [])
