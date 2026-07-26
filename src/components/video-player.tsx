@@ -243,6 +243,8 @@ export function VideoPlayer({
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [sessionId, setSessionId] = useState<string | null>(null)
+    const [isFullscreen, setIsFullscreen] = useState(false)
+    const [showHud, setShowHud] = useState(false)
     const containerRef = useRef<HTMLDivElement>(null)
 
     // Consolidated State Reference to prevent stale closure bugs & memory leaks
@@ -588,17 +590,24 @@ export function VideoPlayer({
         };
     }, [embedUrl, tmdbId, type, season, episode, provider]);
 
-    // Handle Screen Orientation upon Fullscreen exit
+    // Handle Screen Orientation & HPRIME HUD upon Fullscreen state change
     useEffect(() => {
+        let hudTimer: ReturnType<typeof setTimeout>;
         const handleFullscreenChange = () => {
-            const isFullscreen = !!(
+            const active = !!(
                 document.fullscreenElement ||
                 (document as any).webkitFullscreenElement ||
                 (document as any).mozFullScreenElement ||
                 (document as any).msFullscreenElement
             );
+            setIsFullscreen(active);
 
-            if (!isFullscreen) {
+            if (active) {
+                setShowHud(true);
+                clearTimeout(hudTimer);
+                hudTimer = setTimeout(() => setShowHud(false), 3500);
+            } else {
+                setShowHud(false);
                 try {
                     if (window.screen && window.screen.orientation) {
                         window.screen.orientation.unlock();
@@ -616,6 +625,7 @@ export function VideoPlayer({
         events.forEach(event => document.addEventListener(event, handleFullscreenChange));
 
         return () => {
+            clearTimeout(hudTimer);
             events.forEach(event => document.removeEventListener(event, handleFullscreenChange));
         };
     }, []);
@@ -644,6 +654,19 @@ export function VideoPlayer({
 
     return (
         <div ref={containerRef} className="group relative aspect-video w-full rounded-lg bg-black border border-white/10 shadow-2xl transform-gpu [&:fullscreen]:rounded-none [&:fullscreen]:border-0" style={{ contain: 'strict' }}>
+            {isFullscreen && showHud && (
+                <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-500 animate-in fade-in slide-in-from-top-4">
+                    <div className="flex items-center gap-2.5 rounded-full bg-black/85 backdrop-blur-md px-4 py-2 text-xs font-semibold text-white shadow-2xl border border-red-500/40">
+                        <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                        </span>
+                        <span className="tracking-wide uppercase">HPRIME Fullscreen</span>
+                        <span className="text-white/40">•</span>
+                        <span className="text-white/70 font-normal">Press ESC or tap to exit</span>
+                    </div>
+                </div>
+            )}
             <iframe
                 key={`${refreshKey}-${provider}`}
                 src={finalUrl}
