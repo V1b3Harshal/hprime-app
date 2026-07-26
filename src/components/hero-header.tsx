@@ -49,7 +49,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
 
         fetchLogo()
         return () => { isMounted = false }
-    }, [media.id, type])
+    }, [media?.id, type])
 
     if (isLoading || !media) return <HeroSkeleton />
 
