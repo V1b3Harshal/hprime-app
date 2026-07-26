@@ -211,6 +211,11 @@ api.interceptors.response.use(
 
         if (axiosError.response?.status === 401 && !isLogoutRequest) {
             console.warn('[API] Received 401 Unauthorized from backend endpoint:', axiosError.config?.url)
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('hprime:session_superseded', {
+                    detail: { reason: (axiosError.response?.data as Record<string, unknown>)?.message || 'Logged in from another device' }
+                }))
+            }
         }
 
         const isBanned = axiosError.response?.status === 403 && (axiosError.response?.data as Record<string, unknown>)?.code === 'ACCOUNT_BANNED';

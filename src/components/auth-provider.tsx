@@ -1,11 +1,12 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useState, useRef } from "react"
 import { Session, User } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 import { useNavigate, useLocation } from "@tanstack/react-router"
 import { sileo } from "@/lib/custom-toast"
 import { useUserStore } from "@/stores/useUserStore"
+import { api } from "@/lib/api"
 
 type AuthContextType = {
     user: User | null
@@ -26,6 +27,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const navigate = useNavigate()
     const location = useLocation()
     const { setSession: setStoreSession, setLoading: setStoreLoading, logout: storeLogout } = useUserStore()
+    const isHandlingSuperseded = useRef(false)
 
     // Helper to synchronize local React state + Zustand store in one atomic call
     const updateLocalAuthState = (newSession: Session | null) => {
@@ -34,6 +36,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsLoading(false)
         setStoreSession(newSession)
         setStoreLoading(false)
+    }
+
+    // Handles single active device logout when superseded by another device
+    const handleSessionSuperseded = (reason?: string) => {
+        if (isHandlingSuperseded.current) return
+        isHandlingSuperseded.current = true
+
+        storeLogout()
+        updateLocalAuthState(null)
+        if (typeof window !== 'undefined') {
+            localStorage.removeItem('password_recovery_mode')
+        }
+
+        sileo.error({
+            title: "Signed Out",
+            description: reason || "Your account was logged in from another device."
+        })
+
+        supabase.auth.signOut().finally(() => {
+            navigate({ to: '/' })
+            setTimeout(() => {
+                isHandlingSuperseded.current = false
+            }, 2000)
+        })
     }
 
     useEffect(() => {
@@ -116,6 +142,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
         }
 
+        // 4. Handle 401 SESSION_SUPERSEDED custom event from api.ts
+        const handleSupersededEvent = (e: Event) => {
+            const customEvt = e as CustomEvent<{ reason?: string }>
+            handleSessionSuperseded(customEvt.detail?.reason)
+        }
+        window.addEventListener('hprime:session_superseded', handleSupersededEvent)
+
         // Fallback for multi-tab storage listener
         const handleStorageChange = (e: StorageEvent) => {
             if (e.key === 'supabase.auth.token' || e.key?.includes('auth-token')) {
@@ -129,9 +162,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return () => {
             subscription.unsubscribe()
             window.removeEventListener('storage', handleStorageChange)
+            window.removeEventListener('hprime:session_superseded', handleSupersededEvent)
             if (broadcastChannel) broadcastChannel.close()
         }
     }, [navigate, setStoreLoading, setStoreSession, storeLogout])
+
+    // Periodic & Visibility-Based Session Heartbeat Check (Detects when user logs in on Device B)
+    useEffect(() => {
+        if (!session?.access_token) return
+
+        const checkSessionActiveStatus = async () => {
+            try {
+                // Lightweight ping to backend auth-protected endpoint
+                await api.get('/v1/user/watchlist', { _skipCache: true })
+            } catch (err: any) {
+                if (err?.response?.status === 401) {
+                    handleSessionSuperseded("Your account was logged in from another device.")
+                }
+            }
+        }
+
+        // Check on window focus / tab visibility change
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                checkSessionActiveStatus()
+            }
+        }
+
+        // Periodic heartbeat every 25 seconds
+        const heartbeatInterval = setInterval(checkSessionActiveStatus, 25000)
+        window.addEventListener('visibilitychange', handleVisibilityChange)
+
+        return () => {
+            clearInterval(heartbeatInterval)
+            window.removeEventListener('visibilitychange', handleVisibilityChange)
+        }
+    }, [session?.access_token])
 
     // Global Password Recovery Guard
     useEffect(() => {
