@@ -153,7 +153,11 @@ export function getProviderUrl(
         if (initialProgress > 0) url += `&startAt=${initialProgress}`;
         return url;
     }
-    if (p.includes('vidsrc.pro') || p.includes('vidsrcpro')) {
+    if (p.includes('111movies')) {
+        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
+        return `https://111movies.net${embedPath}?cb=${cb}`;
+    }
+    if (p.includes('vidpro') || p.includes('vidsrc.pro') || p.includes('vidsrcpro')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
         return `https://vidsrc.pro${embedPath}?cb=${cb}`;
     }
@@ -185,11 +189,15 @@ export function getProviderUrl(
         if (initialProgress > 0) url += `&progress=${initialProgress}`;
         return url;
     }
-    if (p.includes('vidnest')) {
+    if (p.includes('vidcore') || p.includes('vidnest')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
         let url = `https://vidnest.fun${embedPath}?cb=${cb}`;
         if (initialProgress > 0) url += `&startAt=${initialProgress}&progress=${initialProgress}`;
         return url;
+    }
+    if (p.includes('vidzee')) {
+        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
+        return `https://player.vidzee.wtf${embedPath}?cb=${cb}`;
     }
     if (p.includes('smashy')) {
         const embedPath = isTv ? `/tv/${tmdbId}?s=${s}&e=${e}` : `/movie/${tmdbId}`;
