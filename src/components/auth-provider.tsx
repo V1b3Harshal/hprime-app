@@ -80,41 +80,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
         )
 
-        // 2. INSTANT EXPIRATION ON OFFLINE
-        const handleOffline = async () => {
-            console.warn("Network offline. Terminating session for security.")
-            const { data: { session } } = await supabase.auth.getSession()
-            if (session?.access_token) {
-                try {
-                    fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/user/sync-session`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${session.access_token}`
-                        },
-                        keepalive: true,
-                        body: JSON.stringify({
-                            action_type: 'OFFLINE',
-                            description: 'User went offline (Network/Tab Close)',
-                            metadata: { reason: 'network_offline_or_unload' }
-                        })
-                    }).catch(() => { })
-
-                    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/auth/logout`, {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${session.access_token}` },
-                        keepalive: true
-                    })
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                } catch (e) { }
-            }
-            await supabase.auth.signOut()
-            navigate({ to: '/' })
-        }
-
         const handleUnload = () => {
-            // Best effort to capture tab close
-            // We use standard local storage / session token without react state here
+            // Best effort to sync session state on tab close
             supabase.auth.getSession().then(({ data: { session } }) => {
                 if (session?.access_token) {
                     fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/user/sync-session`, {
@@ -134,12 +101,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             })
         }
 
-        window.addEventListener('offline', handleOffline)
         window.addEventListener('beforeunload', handleUnload)
 
         return () => {
             subscription.unsubscribe()
-            window.removeEventListener('offline', handleOffline)
             window.removeEventListener('beforeunload', handleUnload)
         }
     }, [])
