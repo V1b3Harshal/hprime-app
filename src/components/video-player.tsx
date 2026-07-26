@@ -140,17 +140,19 @@ export function getProviderUrl(
     const s = season || 1;
     const e = episode || 1;
 
+    const progressInt = Math.floor(initialProgress || 0);
+
     if (p.includes('peachify')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
         let url = `https://peachify.top${embedPath}?cb=${cb}&autoPlay=true&accent=e50914&cast=hide&pip=hide`;
-        if (initialProgress > 0) url += `&startAt=${initialProgress}&progress=${initialProgress}`;
+        if (progressInt > 0) url += `&startAt=${progressInt}&progress=${progressInt}`;
         return url;
     }
     if (p.includes('vidlink')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
         let url = `https://vidlink.pro${embedPath}?cb=${cb}&autoplay=true&primaryColor=e50914&secondaryColor=170000&iconColor=e50914&icons=default&title=false&poster=true&player=jw`;
         if (isTv) url += `&nextbutton=true`;
-        if (initialProgress > 0) url += `&startAt=${initialProgress}`;
+        if (progressInt > 0) url += `&startAt=${progressInt}`;
         return url;
     }
     if (p.includes('111movies')) {
@@ -175,25 +177,31 @@ export function getProviderUrl(
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
         let url = `https://www.vidking.net${embedPath}?cb=${cb}&autoPlay=true&color=e50914`;
         if (isTv) url += `&nextEpisode=true&episodeSelector=true`;
-        if (initialProgress > 0) url += `&progress=${initialProgress}`;
+        if (progressInt > 0) url += `&progress=${progressInt}`;
         return url;
     }
     if (p.includes('videasy')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
         let url = `https://player.videasy.net${embedPath}?cb=${cb}&color=e50914&overlay=true`;
         if (isTv) url += `&nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true`;
-        if (initialProgress > 0) url += `&progress=${initialProgress}`;
+        if (progressInt > 0) url += `&progress=${progressInt}`;
         return url;
     }
     if (p.includes('vidcore') || p.includes('vidnest')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
         let url = `https://vidnest.fun${embedPath}?cb=${cb}`;
-        if (initialProgress > 0) url += `&startAt=${initialProgress}&progress=${initialProgress}`;
+        if (progressInt > 0) url += `&startAt=${progressInt}&progress=${progressInt}`;
         return url;
     }
     if (p.includes('vidzee')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
         return `https://player.vidzee.wtf${embedPath}?cb=${cb}`;
+    }
+    if (p.includes('vidrock')) {
+        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
+        let url = `https://vidrock.ru${embedPath}?cb=${cb}&autoplay=true&autonext=true&theme=e50914`;
+        if (progressInt > 0) url += `&progress=${progressInt}`;
+        return url;
     }
     if (p.includes('smashy')) {
         const embedPath = isTv ? `/tv/${tmdbId}?s=${s}&e=${e}` : `/movie/${tmdbId}`;
