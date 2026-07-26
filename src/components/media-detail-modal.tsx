@@ -2,8 +2,9 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useMemo } from "react"
-import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Video as Youtube, Users, Clapperboard, PenTool, ArrowLeft, RefreshCw, AlertTriangle, PlayCircle, XCircle, Info, Download, Zap, Server, Crown, Link, Sparkles, Rocket, Flame, Activity, Globe } from "lucide-react"
+import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Video as Youtube, Users, Clapperboard, PenTool, ArrowLeft, RefreshCw, AlertTriangle, PlayCircle, XCircle, Info, Download, Zap, Server, Crown, Link, Sparkles, Rocket, Flame, Activity, Globe, HelpCircle } from "lucide-react"
 import { trackEvent } from "@/lib/analytics"
+import { PlayerTourBeacon, TourStep } from "@/components/ui/player-tour-beacon"
 
 import { api } from "@/lib/api"
 import axios from 'axios'
@@ -103,6 +104,21 @@ const PROVIDERS = [
         badge: 'Alt',
         icon: Globe,
     },
+]
+
+const PLAYER_TOUR_STEPS: TourStep[] = [
+    {
+        id: "provider_selector",
+        title: "Switch Streaming Server",
+        body: "If the stream is buffering or failing to load, tap here to switch to another server provider.",
+        align: "bottom"
+    },
+    {
+        id: "fix_stream",
+        title: "Fix Stream Helper",
+        body: "Click 'Fix Stream' anytime to clear cache, refresh sources, or force reload the stream.",
+        align: "bottom"
+    }
 ]
 
 export interface Genre {
@@ -230,6 +246,53 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const [isResolvingDownload, setIsResolvingDownload] = useState(false)
     const providerDropdownRef = useRef<HTMLDivElement>(null)
     const providerInfoRef = useRef<HTMLDivElement>(null)
+
+    // Video Player Guided Tour State
+    const [tourStepIndex, setTourStepIndex] = useState<number | null>(null)
+
+    useEffect(() => {
+        if (isPlaying) {
+            const tourSeen = localStorage.getItem("hprime_player_tour_seen")
+            if (!tourSeen) {
+                setTourStepIndex(0)
+            }
+        } else {
+            setTourStepIndex(null)
+        }
+    }, [isPlaying])
+
+    useEffect(() => {
+        if (tourStepIndex === null) return
+        const timer = setTimeout(() => {
+            if (tourStepIndex + 1 < PLAYER_TOUR_STEPS.length) {
+                setTourStepIndex(tourStepIndex + 1)
+            } else {
+                handleCompleteTour()
+            }
+        }, 10000)
+        return () => clearTimeout(timer)
+    }, [tourStepIndex])
+
+    const handleGotIt = () => {
+        haptics.medium()
+        if (tourStepIndex !== null && tourStepIndex + 1 < PLAYER_TOUR_STEPS.length) {
+            setTourStepIndex(tourStepIndex + 1)
+        } else {
+            handleCompleteTour()
+        }
+    }
+
+    const handleCompleteTour = () => {
+        setTourStepIndex(null)
+        localStorage.setItem("hprime_player_tour_seen", "true")
+    }
+
+    const handleReplayTour = () => {
+        haptics.medium()
+        setShowProviderDropdown(false)
+        setShowProviderInfo(false)
+        setTourStepIndex(0)
+    }
 
     // Concurrency control states
     const [checking, setChecking] = useState(true)
@@ -704,6 +767,18 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                     
                                     {/* Provider Dropdown */}
                                     <div className="relative" ref={providerDropdownRef}>
+                                        {tourStepIndex !== null && (
+                                            <PlayerTourBeacon
+                                                currentStepIndex={tourStepIndex}
+                                                stepId="provider_selector"
+                                                step={PLAYER_TOUR_STEPS[0]}
+                                                totalSteps={PLAYER_TOUR_STEPS.length}
+                                                onGotIt={handleGotIt}
+                                                onSkipAll={handleCompleteTour}
+                                                className="-bottom-1 left-2"
+                                            />
+                                        )}
+
                                         <button
                                             onClick={() => { 
                                                 haptics.medium()
@@ -780,6 +855,18 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
                                     {/* Fix Stream + Info */}
                                     <div className="relative" ref={providerInfoRef}>
+                                        {tourStepIndex !== null && (
+                                            <PlayerTourBeacon
+                                                currentStepIndex={tourStepIndex}
+                                                stepId="fix_stream"
+                                                step={PLAYER_TOUR_STEPS[1]}
+                                                totalSteps={PLAYER_TOUR_STEPS.length}
+                                                onGotIt={handleGotIt}
+                                                onSkipAll={handleCompleteTour}
+                                                className="-bottom-1 left-2"
+                                            />
+                                        )}
+
                                         <div className="flex items-center rounded-full border border-white/10 bg-black/40 overflow-hidden">
                                             <button
                                                 onClick={handleFixStream}
@@ -801,8 +888,16 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                     setShowProviderDropdown(false) 
                                                 }}
                                                 className="flex items-center justify-center w-7 h-8 border-l border-white/10 text-white/30 hover:text-white/70 transition-colors"
+                                                title="Stream Support Info"
                                             >
                                                 <Info className="w-3 h-3" />
+                                            </button>
+                                            <button
+                                                onClick={handleReplayTour}
+                                                className="flex items-center justify-center w-7 h-8 border-l border-white/10 text-white/30 hover:text-white/80 transition-colors"
+                                                title="Replay Video Player Tour Hints"
+                                            >
+                                                <HelpCircle className="w-3 h-3" />
                                             </button>
                                         </div>
 
