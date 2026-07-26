@@ -146,10 +146,13 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
             } catch {}
 
             if (active.panel === 'media-detail' && active.payload?.mediaId && active.payload?.mediaType) {
-                const newUrl = `/?id=${active.payload.mediaId}&type=${active.payload.mediaType}`
-                if (window.location.search !== newUrl) {
-                    window.history.replaceState(window.history.state, '', newUrl)
-                }
+                import('@/lib/obfuscation').then(({ encodeShareToken }) => {
+                    const token = encodeShareToken(active.payload!.mediaId!, active.payload!.mediaType!)
+                    const newUrl = `/?s=${token}`
+                    if (window.location.search !== newUrl) {
+                        window.history.replaceState(window.history.state, '', newUrl)
+                    }
+                })
             }
         } else {
             try {
