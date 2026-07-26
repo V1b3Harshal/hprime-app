@@ -281,7 +281,11 @@ export function VideoPlayer({
         api.put(`/v1/user/session/${currentSession}/progress`, {
             currentTime: currentT,
             totalDuration: totalD
-        }).catch(err => console.warn("Failed to sync progress to backend:", err));
+        }).catch(err => {
+            if (err?.response?.status !== 401) {
+                console.warn("Failed to sync progress to backend:", err);
+            }
+        });
 
         const completionPercentage = totalD > 0 ? Math.min((currentT / totalD) * 100, 100) : 0;
         addToContinueWatching({
