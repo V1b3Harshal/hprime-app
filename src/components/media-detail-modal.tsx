@@ -1377,32 +1377,34 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                     <div className="mt-4 w-full shrink-0 z-20">
                                         <div className="-mx-4 sm:-mx-8 md:-mx-[5vw]">
                                             {/* Header Row - Matches movie slider title styling with inline dropdown */}
-                                            <div className="flex flex-row items-center justify-between gap-4 mb-2.5 px-[1.75rem] md:px-[2.25rem] lg:px-[2.5rem]">
+                                            <div className="flex flex-row items-center justify-between gap-4 mb-2.5 px-4 sm:px-8 md:px-[5vw]">
                                                 <h2 className="text-white flex items-center gap-3 font-semibold leading-tight text-base md:text-lg lg:text-xl tracking-wide font-sans">
                                                     Episodes
                                                 </h2>
                                                 
-                                                <div className="relative">
-                                                    <select
-                                                        value={selectedSeason}
-                                                        onChange={(e) => setSelectedSeason(Number(e.target.value))}
-                                                        className={cn(
-                                                            "appearance-none cursor-pointer transition-colors duration-200",
-                                                            "bg-[#141414]/80 hover:bg-[#202020]/90 backdrop-blur-md",
-                                                            "border-none",
-                                                            "text-white text-xs md:text-sm font-semibold",
-                                                            "py-1.5 pl-3 pr-8 rounded-[8px]",
-                                                            "focus:outline-none focus:ring-1 focus:ring-red-600"
-                                                        )}
-                                                    >
-                                                        {Array.from({ length: media.numberOfSeasons || 1 }, (_, i) => i + 1).map((season) => (
-                                                            <option key={season} value={season} className="bg-[#141414] text-white">
-                                                                Season {season}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                    <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/70 pointer-events-none" />
-                                                </div>
+                                                <BlueprintFrame offsetPx={10} showDecorIcons={true}>
+                                                    <div className="relative">
+                                                        <select
+                                                            value={selectedSeason}
+                                                            onChange={(e) => setSelectedSeason(Number(e.target.value))}
+                                                            className={cn(
+                                                                "appearance-none cursor-pointer transition-colors duration-200",
+                                                                "bg-[#141414]/80 hover:bg-[#202020]/90 backdrop-blur-md",
+                                                                "border-none",
+                                                                "text-white text-xs md:text-sm font-semibold",
+                                                                "py-1.5 pl-3 pr-8 rounded-none",
+                                                                "focus:outline-none focus:ring-1 focus:ring-red-600"
+                                                            )}
+                                                        >
+                                                            {Array.from({ length: media.numberOfSeasons || 1 }, (_, i) => i + 1).map((season) => (
+                                                                <option key={season} value={season} className="bg-[#141414] text-white">
+                                                                    Season {season}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/70 pointer-events-none" />
+                                                    </div>
+                                                </BlueprintFrame>
                                             </div>
 
                                             {/* Reusable Slider Component */}
