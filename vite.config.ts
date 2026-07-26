@@ -20,7 +20,7 @@ const envVars = {
   NEXT_PUBLIC_SEARCH_WORKER_URL: 'https://search.hprime.xyz',
   NEXT_PUBLIC_POSTHOG_KEY: 'phc_xp58RJGxXnqrC63MwaFsiXGWYfTHTriG4WEzmodqfC5r',
   NEXT_PUBLIC_POSTHOG_HOST: 'https://us.i.posthog.com',
-  NEXT_PUBLIC_PEACH_PROXY_URL: 'https://stream.hprime.xyz',
+  NEXT_PUBLIC_STREAM_WORKER_URL: 'https://stream.hprime.xyz',
   NEXT_PUBLIC_CF_TURNSTILE_SITE_KEY: '0x4AAAAAADYZkn5H-3MchXFD',
   NEXT_PUBLIC_LANDING_URL: 'http://localhost:4501',
 }
