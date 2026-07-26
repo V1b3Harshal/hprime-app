@@ -111,13 +111,29 @@ const PLAYER_TOUR_STEPS: TourStep[] = [
         id: "provider_selector",
         title: "Switch Streaming Server",
         body: "If the stream is buffering or failing to load, tap here to switch to another server provider.",
-        align: "bottom"
+        align: "bottom",
+        iconType: "provider"
     },
     {
         id: "fix_stream",
         title: "Fix Stream Helper",
         body: "Click 'Fix Stream' anytime to clear cache, refresh sources, or force reload the stream.",
-        align: "bottom"
+        align: "bottom",
+        iconType: "fix"
+    },
+    {
+        id: "play_ad_instruction",
+        title: "Play & Pop-up Ad Guide",
+        body: "",
+        align: "center",
+        iconType: "play_ad"
+    },
+    {
+        id: "fullscreen_back_instruction",
+        title: "Fullscreen & Back Gesture",
+        body: "",
+        align: "top-right",
+        iconType: "fullscreen_back"
     }
 ]
 
@@ -1042,6 +1058,32 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                     posterPath={media.posterPath || undefined}
                                     backdropPath={media.backdropPath || undefined}
                                 />
+
+                                {/* Tour Step 3: Center Play & Pop-up Ad Hint */}
+                                {tourStepIndex !== null && (
+                                    <PlayerTourBeacon
+                                        currentStepIndex={tourStepIndex}
+                                        stepId="play_ad_instruction"
+                                        step={PLAYER_TOUR_STEPS[2]}
+                                        totalSteps={PLAYER_TOUR_STEPS.length}
+                                        onGotIt={handleGotIt}
+                                        onSkipAll={handleCompleteTour}
+                                        className="inset-0 flex items-center justify-center pointer-events-none z-[160]"
+                                    />
+                                )}
+
+                                {/* Tour Step 4: Bottom-Right Fullscreen & Back Gesture Hint */}
+                                {tourStepIndex !== null && (
+                                    <PlayerTourBeacon
+                                        currentStepIndex={tourStepIndex}
+                                        stepId="fullscreen_back_instruction"
+                                        step={PLAYER_TOUR_STEPS[3]}
+                                        totalSteps={PLAYER_TOUR_STEPS.length}
+                                        onGotIt={handleGotIt}
+                                        onSkipAll={handleCompleteTour}
+                                        className="bottom-4 right-4 z-[160]"
+                                    />
+                                )}
                             </div>
                         )}
 
