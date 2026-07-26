@@ -19,6 +19,7 @@ export function SiteHeader() {
 
     const handleGoogleSignIn = async () => {
         setSigningIn(true)
+        const timer = setTimeout(() => setSigningIn(false), 8000)
         try {
             const redirectUrl = `${window.location.origin}/auth/callback`
             const { error } = await supabase.auth.signInWithOAuth({
@@ -32,6 +33,7 @@ export function SiteHeader() {
             console.error("Google Sign-In Error:", err)
             openAuthModal({ title: "Sign in to continue" })
             setSigningIn(false)
+            clearTimeout(timer)
         }
     }
 

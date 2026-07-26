@@ -27,6 +27,7 @@ export function AuthModal() {
   const handleOAuthLogin = async (provider: 'google' | 'facebook') => {
     setLoading(true)
     setErrorMsg(null)
+    const timer = setTimeout(() => setLoading(false), 8000)
     try {
       const redirectUrl = `${window.location.origin}/auth/callback`
       const { error } = await supabase.auth.signInWithOAuth({
@@ -42,6 +43,7 @@ export function AuthModal() {
       const msg = err instanceof Error ? err.message : 'Sign-in failed.'
       setErrorMsg(msg)
       setLoading(false)
+      clearTimeout(timer)
     }
   }
 
