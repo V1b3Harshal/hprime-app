@@ -173,7 +173,7 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
             {/* Type Badge Overlay */}
             {(showTypeBadge || type === 'person') && (
                 <div
-                    className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-black/70 backdrop-blur-md rounded-md text-[9px] font-black text-white/90 border border-white/10 uppercase tracking-wider z-20"
+                    className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-black/70 backdrop-blur-md rounded-md text-[9px] font-black text-white/90 uppercase tracking-wider z-20"
                 >
                     {type === 'person' ? 'PERSON' : type === 'tv' ? 'TV' : 'MOVIE'}
                 </div>

@@ -27,7 +27,7 @@ export function RowSkeleton({ className, noPadding = false }: { className?: stri
                                 key={i}
                                 className="flex-shrink-0 w-[calc((100%-1.0rem)/3)] max-w-[7rem] md:w-[calc((100%-3.0rem)/5)] md:max-w-[8.75rem] lg:w-[calc((100%-6.0rem)/7)] lg:max-w-[11.25rem] h-auto aspect-[2/3] snap-start relative overflow-visible font-sans py-2"
                             >
-                                <div className="w-full h-full aspect-[2/3] rounded-[14px] sm:rounded-[18px] border border-white/10 bg-zinc-900/90 overflow-hidden shadow-lg skeleton-box flex flex-col justify-end p-2.5 sm:p-3">
+                                <div className="w-full h-full aspect-[2/3] rounded-[14px] sm:rounded-[18px] bg-zinc-900/90 overflow-hidden shadow-lg skeleton-box flex flex-col justify-end p-2.5 sm:p-3">
                                     {/* Card Inner Bottom Title & Rating Skeleton */}
                                     <div className="w-full flex flex-col gap-1.5 z-10 pointer-events-none">
                                         <div className="w-[85%] h-3.5 sm:h-4 bg-white/15 rounded-sm skeleton-box" />

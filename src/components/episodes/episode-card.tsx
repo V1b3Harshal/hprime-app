@@ -21,11 +21,11 @@ export function EpisodeCard({ episode, released, episodeThumb, isLastWatched, hi
                 isLastWatched ? "opacity-100" : (released ? "opacity-100 hover:opacity-80 transition-opacity" : "opacity-50 cursor-not-allowed")
             )}
         >
-            {/* Episode Thumbnail Wrapper */}
+            {/* Episode Thumbnail Wrapper with Squircle Rounded Corners */}
             <div 
                 className={cn(
-                    "relative w-full aspect-video shrink-0 bg-[#161616] overflow-hidden rounded-none border-none",
-                    isLastWatched && "ring-2 ring-red-650"
+                    "relative w-full aspect-video shrink-0 bg-[#161616] overflow-hidden rounded-xl border-none transition-all duration-300",
+                    isLastWatched && "ring-2 ring-red-650 shadow-[0_0_15px_rgba(229,9,20,0.3)]"
                 )}
             >
                 {episodeThumb ? (
@@ -51,7 +51,7 @@ export function EpisodeCard({ episode, released, episodeThumb, isLastWatched, hi
 
                 {/* Continue Watching / Last Watched Badge */}
                 {isLastWatched && (
-                    <div className="absolute top-2 left-2 z-10 bg-red-650 text-white text-[10px] font-bold px-2 py-0.5 rounded-none uppercase tracking-wider shadow">
+                    <div className="absolute top-2 left-2 z-10 bg-red-650 text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider shadow">
                         Resume S{historyItem?.seasonNumber} E{historyItem?.episodeNumber}
                     </div>
                 )}
@@ -94,7 +94,7 @@ export function EpisodeSkeletonCard() {
     return (
         <div className="w-full flex flex-col gap-2.5 select-none">
             {/* 16:9 Video Thumbnail Frame */}
-            <div className="relative w-full aspect-video rounded-none border-none bg-zinc-900/90 overflow-hidden shadow-lg flex items-center justify-center skeleton-box">
+            <div className="relative w-full aspect-video rounded-xl border-none bg-zinc-900/90 overflow-hidden shadow-lg flex items-center justify-center skeleton-box">
                 {/* Play Button Icon Placeholder */}
                 <div className="w-10 h-10 rounded-full bg-white/15 border-none skeleton-box" />
                 

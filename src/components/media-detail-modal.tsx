@@ -257,11 +257,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const [refreshKey, setRefreshKey] = useState(0)
     const [refreshCount, setRefreshCount] = useState(0)
     const [showProviderDropdown, setShowProviderDropdown] = useState(false)
-    const [showProviderInfo, setShowProviderInfo] = useState(false)
-    const [downloadOverlayUrl, setDownloadOverlayUrl] = useState<string | null>(null)
-    const [isResolvingDownload, setIsResolvingDownload] = useState(false)
     const providerDropdownRef = useRef<HTMLDivElement>(null)
-    const providerInfoRef = useRef<HTMLDivElement>(null)
 
     // Video Player Guided Tour State (Auto-steps every 4s and disappears naturally)
     const [tourStepIndex, setTourStepIndex] = useState<number | null>(null)
@@ -757,236 +753,157 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
             {isCurrentlyPlaying && media ? (
                 // ── Player Mode (Rendered Inline in Same Panel Container) ──
                 <div className="w-full h-full flex flex-col bg-transparent relative">
-                    {/* Unified Header / Action Toolbar */}
-                    <div className="w-full flex items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-8 bg-black/60 relative z-[100] shrink-0">
-                        {/* Left Side: Back button + Divider + Provider Selector + Fix Stream */}
-                        <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
-                            <BackButton 
-                                onClick={handleClosePlayer} 
-                                className="relative top-auto left-auto h-8 px-3" 
-                            />
-                            
-                            {!checking && !conflict && (
-                                <>
-                                    <div className="w-px h-5 bg-white/10 shrink-0" />
-                                    
-                                    {/* Provider Dropdown */}
-                                    <div className="relative" ref={providerDropdownRef}>
-                                        {tourStepIndex === 0 && (
-                                            <PlayerTourBeacon
-                                                currentStepIndex={tourStepIndex}
-                                                stepId="provider_selector"
-                                                step={PLAYER_TOUR_STEPS[0]}
-                                                totalSteps={PLAYER_TOUR_STEPS.length}
-                                                onGotIt={handleGotIt}
-                                                onSkipAll={handleCompleteTour}
-                                                className="-bottom-1 left-2"
-                                            />
-                                        )}
-
-                                        <button
-                                            onClick={() => { 
-                                                haptics.medium()
-                                                setShowProviderDropdown(v => !v); 
-                                                setShowProviderInfo(false) 
-                                            }}
-                                            className="flex items-center gap-1.5 h-8 pl-2.5 pr-2 rounded-full bg-black/40 border border-white/10 hover:border-white/20 text-white text-xs font-medium transition-all"
-                                        >
-                                            <activeProvider.icon className="w-3.5 h-3.5 text-white/60 shrink-0" />
-                                            <span className="hidden sm:inline">{activeProvider.label}</span>
-                                            <span className="inline sm:hidden text-[10px] text-white/60">{activeProvider.badge}</span>
-                                            <ChevronDown className={cn("w-3 h-3 text-white/40 transition-transform shrink-0", showProviderDropdown && "rotate-180")} />
-                                        </button>
-
-                                        {showProviderDropdown && (
-                                            <div className="absolute top-full left-0 mt-2 w-[280px] sm:w-[420px] bg-[#141414] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-150 flex flex-col">
-                                                <div className="px-3 py-2 border-b border-white/5 shrink-0">
-                                                    <p className="text-[10px] text-white/40 uppercase tracking-widest font-semibold">Select Provider</p>
-                                                </div>
-                                                <div className="flex-1 max-h-[300px] overflow-y-auto scrollbar-thin grid grid-cols-2 gap-1 p-1.5 bg-zinc-950/20">
-                                                    {availableProviders.map(p => (
-                                                        <button
-                                                            key={p.id}
-                                                            disabled={p.disabled}
-                                                            onClick={() => { 
-                                                                haptics.medium()
-                                                                setProvider(p.id); 
-                                                                setShowProviderDropdown(false); 
-                                                                setRefreshKey(k => k + 1) 
-                                                                trackEvent('Switched Provider', { 
-                                                                    previous_provider: provider, 
-                                                                    new_provider: p.id, 
-                                                                    media_title: title,
-                                                                    reason: 'manual',
-                                                                    tmdb_id: media.id,
-                                                                    media_type: mediaType
-                                                                })
-                                                            }}
-                                                            className={cn(
-                                                                "flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left transition-colors",
-                                                                provider === p.id ? "bg-white/10" : "hover:bg-white/5",
-                                                                p.disabled && "opacity-50 cursor-not-allowed"
-                                                            )}
-                                                        >
-                                                            <p.icon className={cn(
-                                                                "w-4 h-4 shrink-0",
-                                                                provider === p.id ? "text-white" : "text-white/40"
-                                                            )} />
-                                                            <div className="flex-1 min-w-0">
-                                                                <div className="flex items-center justify-between gap-1">
-                                                                    <span className="text-sm font-medium text-white truncate">{p.label}</span>
-                                                                    <span className={cn(
-                                                                        "text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wide shrink-0",
-                                                                        p.id === 'peachify' ? "bg-green-500/20 text-green-400" :
-                                                                        p.id === 'vidcore' ? "bg-blue-500/20 text-blue-400" :
-                                                                        "bg-orange-500/20 text-orange-400"
-                                                                    )}>{p.badge}</span>
-                                                                </div>
-                                                                {p.disabled && (
-                                                                    <p className="text-[10px] mt-0.5 text-red-400">
-                                                                        {p.disabledMessage || 'Disabled by admin'}
-                                                                    </p>
-                                                                )}
-                                                            </div>
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                                <div className="px-3 py-2 border-t border-white/5 bg-white/[0.02] shrink-0">
-                                                    <p className="text-[10px] text-white/30">Switching provider reloads the stream.</p>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Fix Stream + Info */}
-                                    <div className="relative" ref={providerInfoRef}>
-                                        {tourStepIndex === 1 && (
-                                            <PlayerTourBeacon
-                                                currentStepIndex={tourStepIndex}
-                                                stepId="fix_stream"
-                                                step={PLAYER_TOUR_STEPS[1]}
-                                                totalSteps={PLAYER_TOUR_STEPS.length}
-                                                onGotIt={handleGotIt}
-                                                onSkipAll={handleCompleteTour}
-                                                className="-bottom-1 left-2"
-                                            />
-                                        )}
-
-                                        <div className="flex items-center rounded-full border border-white/10 bg-black/40 overflow-hidden">
-                                            <button
-                                                onClick={handleFixStream}
-                                                className="flex items-center gap-1.5 px-2.5 h-8 text-gray-400 hover:text-white hover:bg-white/5 text-xs font-medium transition-all"
-                                                title="Force reload stream with a new cache-buster to bypass limits"
-                                            >
-                                                <RefreshCw className={cn("w-3.5 h-3.5", refreshKey > 0 && "text-green-400")} />
-                                                <span className="hidden sm:inline">Fix Stream</span>
-                                                {refreshCount > 0 && (
-                                                    <span className="hidden sm:flex items-center justify-center w-4 h-4 rounded-full bg-white/10 text-[9px] text-white/60 font-bold">
-                                                        {refreshCount}
-                                                    </span>
-                                                )}
-                                            </button>
-                                            <button
-                                                onClick={() => { 
-                                                    haptics.medium()
-                                                    setShowProviderInfo(v => !v); 
-                                                    setShowProviderDropdown(false) 
-                                                }}
-                                                className="flex items-center justify-center w-7 h-8 border-l border-white/10 text-white/30 hover:text-white/70 transition-colors"
-                                                title="Stream Support Info"
-                                            >
-                                                <Info className="w-3 h-3" />
-                                            </button>
-                                            <button
-                                                onClick={handleReplayTour}
-                                                className="flex items-center justify-center w-7 h-8 border-l border-white/10 text-white/30 hover:text-white/80 transition-colors"
-                                                title="Replay Video Player Tour Hints"
-                                            >
-                                                <HelpCircle className="w-3 h-3" />
-                                            </button>
-                                        </div>
-
-                                        {showProviderInfo && (
-                                            <div className="absolute top-full left-0 mt-2 w-72 bg-[#141414] border border-white/10 rounded-2xl shadow-2xl p-4 z-[110] animate-in fade-in zoom-in-95 duration-150">
-                                                <div className="flex items-center gap-2 mb-3">
-                                                    <Zap className="w-4 h-4 text-yellow-400" />
-                                                    <span className="text-sm font-semibold text-white">Stream Support</span>
-                                                </div>
-                                                <p className="text-xs text-white/50 leading-relaxed mb-3">
-                                                    Fixes the stream if it&apos;s buffering, stuck, or shows an error. If buffering persists, try switching to a different provider for better performance.
-                                                </p>
-                                                <div className="text-[11px] text-white/30 border-t border-white/5 pt-3 space-y-1">
-                                                    <p>• Works for all providers</p>
-                                                    <p>• Use if video stalls or buffers endlessly</p>
-                                                    <p>• Switching providers also resets the stream</p>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </>
-                            )}
-                        </div>
-
-                        {/* Right Side: Download + Info Badge */}
-                        <div className="flex items-center gap-2 shrink-0">
-                            <button
-                                disabled={isResolvingDownload}
-                                onClick={async () => {
-                                    haptics.medium()
-                                    setIsResolvingDownload(true)
-                                    const currSeason = isMovie ? undefined : selectedSeason
-                                    const currEpisode = isMovie ? undefined : playingEpisode?.episodeNumber
-                                    trackEvent('Download Clicked', {
-                                        tmdb_id: media.id,
-                                        media_type: mediaType,
-                                        season_number: currSeason,
-                                        episode_number: currEpisode,
-                                        media_title: title,
-                                        provider: 'vidvault'
-                                    });
-                                    try {
-                                        const tokenResp = await api.post('/api/player/token', {
-                                            tmdbId: media.id,
-                                            type: mediaType,
-                                            season: currSeason,
-                                            episode: currEpisode,
-                                            provider: 'download'
-                                        });
-                                        if (tokenResp.data?.success && tokenResp.data?.token) {
-                                            trackEvent('Download Token Resolved', {
-                                                tmdb_id: media.id,
-                                                media_type: mediaType,
-                                                season_number: currSeason,
-                                                episode_number: currEpisode,
-                                                media_title: title
-                                            });
-                                            setDownloadOverlayUrl(`/api/download?token=${tokenResp.data.token}`);
-                                        } else {
-                                            alert(tokenResp.data?.error || "Failed to generate secure download link");
-                                        }
-                                    } catch (e: unknown) {
-                                        alert("Failed to resolve download URL. Please try again.");
-                                    } finally {
-                                        setIsResolvingDownload(false)
-                                    }
-                                }}
-                                className={cn(
-                                    "flex items-center justify-center w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/5 text-white/60 hover:text-white transition-all",
-                                    isResolvingDownload && "opacity-50 cursor-not-allowed"
-                                )}
-                                title="Download Media"
-                            >
-                                {isResolvingDownload ? (
-                                    <RefreshCw className="w-4 h-4 animate-spin text-white/60" />
-                                ) : (
-                                    <Download className="w-4 h-4" />
-                                )}
-                            </button>
-
-                            <div className="px-3 h-8 flex items-center rounded-full bg-white/5 border border-white/5 text-white/60 text-xs font-medium truncate max-w-[120px] sm:max-w-none">
-                                {isMovie ? title : `S${selectedSeason} · E${playingEpisode?.episodeNumber || ''}`}
+                    {/* Unified 2-Layer Responsive Action Header */}
+                    <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 sm:px-6 md:px-8 bg-black/60 relative z-[100] shrink-0 border-b border-white/5">
+                        {/* Layer 1: Top Bar (Back Button + Media Title + Mobile Replay Hints) */}
+                        <div className="flex items-center justify-between min-w-0 w-full sm:w-auto gap-3">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <BackButton 
+                                    onClick={handleClosePlayer} 
+                                    className="relative top-auto left-auto h-8 px-3 shrink-0" 
+                                />
+                                <div className="text-white text-xs sm:text-sm font-semibold truncate">
+                                    {isMovie ? title : `${title} · S${selectedSeason}E${playingEpisode?.episodeNumber || ''}`}
+                                </div>
                             </div>
+
+                            {/* Mobile Centralized Replay Hints Icon Button */}
+                            <button
+                                onClick={() => {
+                                    haptics.medium();
+                                    handleReplayTour();
+                                }}
+                                className="flex sm:hidden items-center gap-1.5 px-2.5 h-8 rounded-full bg-white/5 hover:bg-white/15 text-white/70 hover:text-white text-xs font-medium transition-all shrink-0 active:scale-95"
+                                title="Replay Video Player Tour Hints"
+                            >
+                                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                                <span>Hints</span>
+                            </button>
                         </div>
+
+                        {/* Layer 2: Provider Selector + Fix Stream + Desktop Replay Hints */}
+                        {!checking && !conflict && (
+                            <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0 pt-1 sm:pt-0 border-t border-white/5 sm:border-t-0">
+                                {/* Provider Dropdown */}
+                                <div className="relative" ref={providerDropdownRef}>
+                                    {tourStepIndex === 0 && (
+                                        <PlayerTourBeacon
+                                            currentStepIndex={tourStepIndex}
+                                            stepId="provider_selector"
+                                            step={PLAYER_TOUR_STEPS[0]}
+                                            totalSteps={PLAYER_TOUR_STEPS.length}
+                                            onGotIt={handleGotIt}
+                                            onSkipAll={handleCompleteTour}
+                                            className="bottom-full mb-2 left-0 sm:top-full sm:mt-2 sm:bottom-auto"
+                                        />
+                                    )}
+
+                                    <button
+                                        onClick={() => { 
+                                            haptics.medium()
+                                            setShowProviderDropdown(v => !v); 
+                                        }}
+                                        className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-all"
+                                    >
+                                        <activeProvider.icon className="w-3.5 h-3.5 text-white/70 shrink-0" />
+                                        <span>{activeProvider.label}</span>
+                                        <ChevronDown className={cn("w-3 h-3 text-white/40 transition-transform shrink-0", showProviderDropdown && "rotate-180")} />
+                                    </button>
+
+                                    {showProviderDropdown && (
+                                        <div className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 w-[280px] sm:w-[320px] bg-[#141414] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-150 flex flex-col">
+                                            <div className="px-3.5 py-2.5 border-b border-white/5 shrink-0">
+                                                <p className="text-[10px] text-white/40 uppercase tracking-widest font-semibold">Select Provider Engine</p>
+                                            </div>
+                                            <div className="flex-1 max-h-[280px] overflow-y-auto scrollbar-thin grid grid-cols-2 gap-1 p-2 bg-zinc-950/20">
+                                                {availableProviders.map(p => (
+                                                    <button
+                                                        key={p.id}
+                                                        disabled={p.disabled}
+                                                        onClick={() => { 
+                                                            haptics.medium()
+                                                            setProvider(p.id); 
+                                                            setShowProviderDropdown(false); 
+                                                            setRefreshKey(k => k + 1) 
+                                                            trackEvent('Switched Provider', { 
+                                                                previous_provider: provider, 
+                                                                new_provider: p.id, 
+                                                                media_title: title,
+                                                                reason: 'manual',
+                                                                tmdb_id: media.id,
+                                                                media_type: mediaType
+                                                            })
+                                                        }}
+                                                        className={cn(
+                                                            "flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition-colors",
+                                                            provider === p.id ? "bg-white/10" : "hover:bg-white/5",
+                                                            p.disabled && "opacity-50 cursor-not-allowed"
+                                                        )}
+                                                    >
+                                                        <p.icon className={cn(
+                                                            "w-4 h-4 shrink-0",
+                                                            provider === p.id ? "text-white" : "text-white/40"
+                                                        )} />
+                                                        <div className="flex-1 min-w-0">
+                                                            <div className="flex items-center justify-between gap-1">
+                                                                <span className="text-xs font-medium text-white truncate">{p.label}</span>
+                                                                <span className={cn(
+                                                                    "text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wide shrink-0",
+                                                                    p.id === 'peachify' ? "bg-green-500/20 text-green-400" :
+                                                                    "bg-amber-500/20 text-amber-400"
+                                                                )}>{p.badge}</span>
+                                                            </div>
+                                                        </div>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Fix Stream Button */}
+                                <div className="relative" ref={providerInfoRef}>
+                                    {tourStepIndex === 1 && (
+                                        <PlayerTourBeacon
+                                            currentStepIndex={tourStepIndex}
+                                            stepId="fix_stream"
+                                            step={PLAYER_TOUR_STEPS[1]}
+                                            totalSteps={PLAYER_TOUR_STEPS.length}
+                                            onGotIt={handleGotIt}
+                                            onSkipAll={handleCompleteTour}
+                                            className="bottom-full mb-2 right-0 sm:top-full sm:mt-2 sm:bottom-auto"
+                                        />
+                                    )}
+
+                                    <button
+                                        onClick={handleFixStream}
+                                        className="flex items-center gap-1.5 px-3 h-8 rounded-full bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-xs font-medium transition-all"
+                                        title="Force reload stream to bypass buffering"
+                                    >
+                                        <RefreshCw className={cn("w-3.5 h-3.5", refreshKey > 0 && "text-emerald-400 animate-spin")} />
+                                        <span>Fix Stream</span>
+                                        {refreshCount > 0 && (
+                                            <span className="flex items-center justify-center w-4 h-4 rounded-full bg-white/10 text-[9px] text-white/60 font-bold">
+                                                {refreshCount}
+                                            </span>
+                                        )}
+                                    </button>
+                                </div>
+
+                                {/* Desktop Centralized Replay Hints Icon Button */}
+                                <button
+                                    onClick={() => {
+                                        haptics.medium();
+                                        handleReplayTour();
+                                    }}
+                                    className="hidden sm:flex items-center gap-1.5 px-3 h-8 rounded-full bg-white/5 hover:bg-white/15 text-white/70 hover:text-white text-xs font-medium transition-all shrink-0 active:scale-95"
+                                    title="Replay Video Player Tour Hints"
+                                >
+                                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                                    <span>Hints</span>
+                                </button>
+                            </div>
+                        )}
                     </div>
 
                     {/* Player Main Area */}
@@ -1073,52 +990,6 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                         className="bottom-4 right-4 z-[160]"
                                     />
                                 )}
-                            </div>
-                        )}
-
-                        {/* In-App Download Overlay */}
-                        {downloadOverlayUrl && (
-                            <div className="absolute inset-0 z-[200] bg-[#0a0a0a] flex flex-col">
-                                <div className="flex items-center justify-between p-3 md:p-4 bg-zinc-900 gap-4">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <Download className="w-4 h-4 text-white/70 shrink-0" />
-                                        <span className="text-xs md:text-sm font-semibold text-white/80 truncate">
-                                            Download Menu (vidvault.ru)
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-2 shrink-0">
-                                        <button
-                                            onClick={() => {
-                                                haptics.success();
-                                                alert("Thanks for your feedback!");
-                                            }}
-                                            className="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-200 hover:text-white px-2.5 py-1.5 rounded-full text-xs font-medium transition-all"
-                                        >
-                                            👍 Yes
-                                        </button>
-                                        <button
-                                            onClick={() => {
-                                                haptics.medium();
-                                                alert("Thank you. We will report this issue to our admins.");
-                                            }}
-                                            className="bg-rose-600/20 hover:bg-rose-600 text-rose-200 hover:text-white px-2.5 py-1.5 rounded-full text-xs font-medium transition-all"
-                                        >
-                                            👎 No
-                                        </button>
-                                        <button
-                                            onClick={() => setDownloadOverlayUrl(null)}
-                                            className="flex items-center gap-1.5 bg-red-600/20 hover:bg-red-600 text-red-200 hover:text-white px-3 py-1.5 rounded-full text-xs font-bold transition-all"
-                                        >
-                                            <X className="w-3.5 h-3.5" />
-                                            Close
-                                        </button>
-                                    </div>
-                                </div>
-                                <iframe
-                                    src={downloadOverlayUrl}
-                                    className="w-full flex-1 border-none bg-zinc-950"
-                                    sandbox="allow-scripts allow-downloads allow-same-origin allow-popups allow-forms"
-                                />
                             </div>
                         )}
                     </div>

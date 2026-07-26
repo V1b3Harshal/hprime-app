@@ -61,7 +61,7 @@ const SettingsInput = React.forwardRef<HTMLInputElement, React.ComponentProps<"i
             <input
                 ref={ref}
                 className={cn(
-                    "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none placeholder:text-white/20 transition-all rounded-none border border-white/10",
+                    "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none placeholder:text-white/20 transition-all rounded-xl border-none",
                     state === "error" && "focus:ring-4 focus:ring-red-500/10 border-red-500/50",
                     state === "success" && "focus:ring-4 focus:ring-emerald-500/10 border-emerald-500/50",
                     state === "default" && "focus:ring-4 focus:ring-white/5",
@@ -80,7 +80,7 @@ const SettingsTextarea = React.forwardRef<HTMLTextAreaElement, React.ComponentPr
             <textarea
                 ref={ref}
                 className={cn(
-                    "w-full bg-zinc-900 p-4 text-white text-sm outline-none placeholder:text-white/20 transition-all focus:border-white/20 focus:ring-4 focus:ring-white/5 rounded-none border border-white/10",
+                    "w-full bg-zinc-900 p-4 text-white text-sm outline-none placeholder:text-white/20 transition-all focus:ring-4 focus:ring-white/5 rounded-xl border-none",
                     className
                 )}
                 {...props}
@@ -102,7 +102,7 @@ const SettingsSelect = React.forwardRef<HTMLSelectElement, React.ComponentProps<
                 <select
                     ref={ref}
                     className={cn(
-                        "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none appearance-none cursor-pointer transition-all focus:ring-4 focus:ring-white/5 rounded-none border border-white/10",
+                        "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none appearance-none cursor-pointer transition-all focus:ring-4 focus:ring-white/5 rounded-xl border-none",
                         icon && "pl-11",
                         className
                     )}
@@ -186,7 +186,7 @@ function StatefulInput({
                 placeholder={placeholder}
                 type={type}
                 className={cn(
-                    "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none placeholder:text-white/20 transition-all rounded-none border border-white/10",
+                    "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none placeholder:text-white/20 transition-all rounded-xl border-none",
                     inputState === "error" && "focus:ring-4 focus:ring-red-500/10 border-red-500/50",
                     inputState === "success" && "focus:ring-4 focus:ring-emerald-500/10 border-emerald-500/50",
                     inputState === "default" && "focus:ring-4 focus:ring-white/5",

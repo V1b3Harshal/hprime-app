@@ -11,7 +11,7 @@ export function HeroSkeleton({ className }: { className?: string }) {
                     <AppleSquirclePanel
                         radius={22}
                         bgColor="rgba(9, 9, 11, 0.96)"
-                        className="w-full h-full backdrop-blur-2xl rounded-[14px] sm:rounded-[22px] overflow-hidden border border-white/10 shadow-2xl skeleton-box"
+                        className="w-full h-full backdrop-blur-2xl rounded-[14px] sm:rounded-[22px] overflow-hidden shadow-2xl skeleton-box"
                     >
                         {/* Shimmer Base Background */}
                         <div className="absolute inset-0 bg-[#121215]" />
