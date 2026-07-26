@@ -5,6 +5,7 @@ import { Session, User } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 import { useNavigate, useLocation } from "@tanstack/react-router"
 import { sileo } from "@/lib/custom-toast"
+import { useUserStore } from "@/stores/useUserStore"
 
 type AuthContextType = {
     user: User | null
@@ -15,151 +16,175 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
+// Cross-tab broadcast channel for instantaneous multi-tab sync
+const AUTH_SYNC_CHANNEL = "hprime_auth_sync_channel"
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
     const [session, setSession] = useState<Session | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const navigate = useNavigate()
     const location = useLocation()
+    const { setSession: setStoreSession, setLoading: setStoreLoading, logout: storeLogout } = useUserStore()
+
+    // Helper to synchronize local React state + Zustand store in one atomic call
+    const updateLocalAuthState = (newSession: Session | null) => {
+        setSession(newSession)
+        setUser(newSession?.user ?? null)
+        setIsLoading(false)
+        setStoreSession(newSession)
+        setStoreLoading(false)
+    }
 
     useEffect(() => {
-        // Initial fetch
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setSession(session)
-            setUser(session?.user ?? null)
-            setIsLoading(false)
+        // Initial session hydration
+        supabase.auth.getSession().then(({ data: { session: initSession } }) => {
+            updateLocalAuthState(initSession)
         })
 
-        // Check for hash fragment from implicit flow (e.g. cross-browser verification)
+        // 1. Check for hash fragment from implicit flow (e.g. cross-browser / email link verification)
         if (typeof window !== 'undefined' && window.location.hash.includes('=')) {
-            const hashParams = new URLSearchParams(window.location.hash.substring(1));
+            const hashParams = new URLSearchParams(window.location.hash.substring(1))
             
-            // Handle auth errors (e.g., expired OTP links)
             if (hashParams.has('error')) {
-                const errorDesc = hashParams.get('error_description') || hashParams.get('error') || 'Authentication failed.';
-                // Replace + with spaces since URLSearchParams might not fully decode some Supabase error strings depending on format
-                const formattedError = decodeURIComponent(errorDesc.replace(/\+/g, ' '));
+                const errorDesc = hashParams.get('error_description') || hashParams.get('error') || 'Authentication failed.'
+                const formattedError = decodeURIComponent(errorDesc.replace(/\+/g, ' '))
                 
-                sileo.error({ title: "Verification Error", description: formattedError });
-                
-                // Clean the URL
-                window.history.replaceState(null, '', window.location.pathname);
-            } 
-            // Handle successful session tokens
-            else if (hashParams.has('access_token') && hashParams.has('refresh_token')) {
-                const access_token = hashParams.get('access_token')!;
-                const refresh_token = hashParams.get('refresh_token')!;
+                sileo.error({ title: "Verification Error", description: formattedError })
+                window.history.replaceState(null, '', window.location.pathname)
+            } else if (hashParams.has('access_token') && hashParams.has('refresh_token')) {
+                const access_token = hashParams.get('access_token')!
+                const refresh_token = hashParams.get('refresh_token')!
                 
                 if (hashParams.get('type') === 'recovery') {
-                    localStorage.setItem('password_recovery_mode', 'true');
+                    localStorage.setItem('password_recovery_mode', 'true')
                 }
 
-                // Forcefully set the new session, overriding any existing one
-                supabase.auth.setSession({ access_token, refresh_token }).then(() => {
-                    // Clean the URL and reload to ensure all server components/cookies sync to the new user
-                    window.history.replaceState(null, '', window.location.pathname);
-                    window.location.reload();
-                });
+                // Set session from URL parameters
+                supabase.auth.setSession({ access_token, refresh_token }).then(({ data, error }) => {
+                    if (error) {
+                        sileo.error({ title: "Session Error", description: error.message })
+                    } else if (data.session) {
+                        updateLocalAuthState(data.session)
+                    }
+                    window.history.replaceState(null, '', window.location.pathname)
+                })
             }
         }
 
+        // 2. Primary Supabase Auth Listener for local tab & token refresh events
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            async (event, session) => {
-                if (session?.user) {
-                    setUser(session.user)
-                } else {
-                    setUser(null)
-                }
-                setSession(session)
-                setIsLoading(false)
-
-                // Handle Auth State Changes
-                if (event === 'SIGNED_OUT') {
+            async (event, currentSession) => {
+                // If session is revoked or user signed out remotely / on another device
+                if (event === 'SIGNED_OUT' || (event === 'TOKEN_REFRESHED' && !currentSession)) {
+                    updateLocalAuthState(null)
+                    if (typeof window !== 'undefined') {
+                        localStorage.removeItem('password_recovery_mode')
+                    }
                     navigate({ to: '/' })
+                    return
+                }
+
+                // If user logged in or token refreshed successfully
+                if (currentSession) {
+                    updateLocalAuthState(currentSession)
+                } else {
+                    updateLocalAuthState(null)
                 }
             }
         )
 
-        const handleUnload = () => {
-            // Best effort to sync session state on tab close
-            supabase.auth.getSession().then(({ data: { session } }) => {
-                if (session?.access_token) {
-                    fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/user/sync-session`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${session.access_token}`
-                        },
-                        body: JSON.stringify({
-                            action_type: 'OFFLINE',
-                            description: 'Tab closed',
-                            metadata: { reason: 'unload' }
-                        }),
-                        keepalive: true
-                    }).catch(() => { })
+        // 3. Multi-Tab Cross-Tab Sync via BroadcastChannel
+        let broadcastChannel: BroadcastChannel | null = null
+        if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+            broadcastChannel = new BroadcastChannel(AUTH_SYNC_CHANNEL)
+            broadcastChannel.onmessage = (event) => {
+                const { type, action } = event.data || {}
+                if (type === 'AUTH_EVENT') {
+                    if (action === 'LOGOUT') {
+                        storeLogout()
+                        updateLocalAuthState(null)
+                        localStorage.removeItem('password_recovery_mode')
+                        navigate({ to: '/' })
+                    } else if (action === 'LOGIN_OR_SWITCH') {
+                        // Re-fetch current session from storage when another tab logs in
+                        supabase.auth.getSession().then(({ data: { session: freshSession } }) => {
+                            updateLocalAuthState(freshSession)
+                        })
+                    }
                 }
-            })
+            }
         }
 
-        window.addEventListener('beforeunload', handleUnload)
+        // Fallback for multi-tab storage listener
+        const handleStorageChange = (e: StorageEvent) => {
+            if (e.key === 'supabase.auth.token' || e.key?.includes('auth-token')) {
+                supabase.auth.getSession().then(({ data: { session: freshSession } }) => {
+                    updateLocalAuthState(freshSession)
+                })
+            }
+        }
+        window.addEventListener('storage', handleStorageChange)
 
         return () => {
             subscription.unsubscribe()
-            window.removeEventListener('beforeunload', handleUnload)
+            window.removeEventListener('storage', handleStorageChange)
+            if (broadcastChannel) broadcastChannel.close()
         }
-    }, [])
+    }, [navigate, setStoreLoading, setStoreSession, storeLogout])
 
-    // Global Recovery Guard
+    // Global Password Recovery Guard
     useEffect(() => {
         if (!isLoading && session && typeof window !== 'undefined') {
-            const isRecoveryMode = localStorage.getItem('password_recovery_mode') === 'true';
+            const isRecoveryMode = localStorage.getItem('password_recovery_mode') === 'true'
             if (isRecoveryMode && location.pathname !== '/auth/update-password') {
-                navigate({ to: '/auth/update-password' });
+                navigate({ to: '/auth/update-password' })
             }
         }
-    }, [location.pathname, session, isLoading, navigate]);
+    }, [location.pathname, session, isLoading, navigate])
 
     const signOut = async () => {
-        // Notify backend to revoke session (Fire and Forget with timeout to prevent hangs)
-        const performBackendLogout = async () => {
-            const { data: { session } } = await supabase.auth.getSession()
-            if (session?.access_token) {
-                try {
-                    fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/user/sync-session`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${session.access_token}`
-                        },
-                        keepalive: true,
-                        body: JSON.stringify({
-                            action_type: 'OFFLINE',
-                            description: 'User logged out',
-                            metadata: { type: 'explicit_logout' }
-                        })
-                    }).catch(() => { })
+        // Broadcast LOGOUT signal to all other tabs instantly before firing local signout
+        if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+            try {
+                const bc = new BroadcastChannel(AUTH_SYNC_CHANNEL)
+                bc.postMessage({ type: 'AUTH_EVENT', action: 'LOGOUT' })
+                bc.close()
+            } catch (e) {
+                console.warn('Failed to broadcast auth logout signal:', e)
+            }
+        }
 
-                    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/v1/auth/logout`, {
+        // Notify backend service to revoke session (fire-and-forget with 1s safety limit)
+        const performBackendLogout = async () => {
+            const { data: { session: curSession } } = await supabase.auth.getSession()
+            if (curSession?.access_token) {
+                try {
+                    await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/v1/auth/logout`, {
                         method: 'POST',
                         headers: {
-                            'Authorization': `Bearer ${session.access_token}`
+                            'Authorization': `Bearer ${curSession.access_token}`
                         },
                         keepalive: true
-                    })
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                } catch (e) { }
+                    }).catch(() => {})
+                } catch (e) {
+                    console.warn('Backend logout call error:', e)
+                }
             }
-        };
+        }
 
-        // Don't wait more than 1s for backend to process logout
         Promise.race([
             performBackendLogout(),
             new Promise(resolve => setTimeout(resolve, 1000))
         ]).finally(async () => {
-            if (typeof window !== 'undefined') localStorage.removeItem('password_recovery_mode');
+            if (typeof window !== 'undefined') {
+                localStorage.removeItem('password_recovery_mode')
+            }
+            storeLogout()
+            updateLocalAuthState(null)
             await supabase.auth.signOut()
             navigate({ to: '/' })
-        });
+        })
     }
 
     return (
