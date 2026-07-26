@@ -288,7 +288,7 @@ function SearchPanelInner({ onClose, isMobile }: { onClose: () => void; isMobile
     // Fetch trending chips
     const fetchTrending = useCallback(async () => {
         try {
-            const baseUrl = process.env.NEXT_PUBLIC_SEARCH_WORKER_URL || 'https://smart-search.anne2356.workers.dev'
+            const baseUrl = process.env.NEXT_PUBLIC_SEARCH_WORKER_URL || 'https://search.hprime.xyz'
             const headers: Record<string, string> = { Accept: 'application/json' }
             if (user?.email) headers['X-User-Email'] = user.email
             const controller = new AbortController()

@@ -1,4 +1,4 @@
-const WORKER_URL = import.meta.env.VITE_CONTENT_WORKER_URL || 'https://content-proxy.v1b3-content.workers.dev'
+const WORKER_URL = import.meta.env.VITE_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
 
 const inFlight = new Map<string, Promise<unknown>>()
 

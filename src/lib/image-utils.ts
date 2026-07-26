@@ -1,7 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
-const WORKER_URL = 'https://content-proxy.v1b3-content.workers.dev';
+const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz';
 
 /**
  * Generates a safe image URL that bypasses ISP blocking by proxying through the Cloudflare Worker.
