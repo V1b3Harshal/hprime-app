@@ -263,17 +263,14 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const providerDropdownRef = useRef<HTMLDivElement>(null)
     const providerInfoRef = useRef<HTMLDivElement>(null)
 
-    // Video Player Guided Tour State
+    // Video Player Guided Tour State (Auto-steps every 4s and disappears naturally)
     const [tourStepIndex, setTourStepIndex] = useState<number | null>(null)
 
     const isCurrentlyPlaying = isPlaying || !!playingEpisode
 
     useEffect(() => {
         if (isCurrentlyPlaying) {
-            const tourSeen = localStorage.getItem("hprime_player_tour_seen")
-            if (!tourSeen) {
-                setTourStepIndex(0)
-            }
+            setTourStepIndex(0)
         } else {
             setTourStepIndex(null)
         }
@@ -285,9 +282,9 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
             if (tourStepIndex + 1 < PLAYER_TOUR_STEPS.length) {
                 setTourStepIndex(tourStepIndex + 1)
             } else {
-                handleCompleteTour()
+                setTourStepIndex(null)
             }
-        }, 10000)
+        }, 4000) // 4 seconds per hint
         return () => clearTimeout(timer)
     }, [tourStepIndex])
 
@@ -296,13 +293,12 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         if (tourStepIndex !== null && tourStepIndex + 1 < PLAYER_TOUR_STEPS.length) {
             setTourStepIndex(tourStepIndex + 1)
         } else {
-            handleCompleteTour()
+            setTourStepIndex(null)
         }
     }
 
     const handleCompleteTour = () => {
         setTourStepIndex(null)
-        localStorage.setItem("hprime_player_tour_seen", "true")
     }
 
     const handleReplayTour = () => {
