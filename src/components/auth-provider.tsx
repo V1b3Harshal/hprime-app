@@ -167,7 +167,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     }, [navigate, setStoreLoading, setStoreSession, storeLogout])
 
-    // Periodic & Visibility-Based Session Heartbeat Check (Detects when user logs in on Device B)
+    // Supabase Realtime WebSocket Listener for INSTANT Multi-Device Session Kicks (<50ms response)
+    useEffect(() => {
+        if (!user?.id || !session?.access_token) return
+
+        const currentToken = session.access_token
+
+        const channel = supabase.channel(`user_sessions_${user.id}`, {
+            config: { broadcast: { self: false } }
+        })
+
+        channel
+            .on('broadcast', { event: 'NEW_LOGIN' }, (payload) => {
+                const incomingToken = payload?.payload?.token
+                if (incomingToken && incomingToken !== currentToken) {
+                    handleSessionSuperseded("Your account was signed in on another device.")
+                }
+            })
+            .subscribe((status) => {
+                if (status === 'SUBSCRIBED') {
+                    // Announce active login to supersede any older devices instantly over WebSockets
+                    channel.send({
+                        type: 'broadcast',
+                        event: 'NEW_LOGIN',
+                        payload: { token: currentToken, timestamp: Date.now() }
+                    }).catch(() => {})
+                }
+            })
+
+        return () => {
+            supabase.removeChannel(channel)
+        }
+    }, [user?.id, session?.access_token])
+
+    // Periodic & Visibility-Based Session Heartbeat Check (Backup for network dropouts)
     useEffect(() => {
         if (!session?.access_token) return
 
