@@ -21,8 +21,7 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
         e.preventDefault()
         e.stopPropagation()
 
-        const token = encodeShareToken(Number(id), type)
-        const shareUrl = `${window.location.origin}/?s=${token}`
+        const shareUrl = `${window.location.origin}/?id=${id}&type=${type}`
         const shareData = {
             title: `Explore ${title} on Hprime`,
             text: `Check out the complete cast, reviews, and curated metadata for ${title} on Hprime!`,

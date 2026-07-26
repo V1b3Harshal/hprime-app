@@ -93,6 +93,36 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
     const activePayload = activeEntry?.payload || null
     const canGoBack = historyStack.length > 1
 
+    useEffect(() => {
+        if (typeof window === 'undefined') return
+        const params = new URLSearchParams(window.location.search)
+        const idParam = params.get('id')
+        const typeParam = params.get('type')
+        const tokenParam = params.get('s')
+
+        if (idParam && typeParam && (typeParam === 'movie' || typeParam === 'tv')) {
+            setHistoryStack([{ panel: 'media-detail', payload: { mediaId: Number(idParam), mediaType: typeParam as 'movie' | 'tv' } }])
+        } else if (tokenParam) {
+            import('@/lib/obfuscation').then(({ decodeShareToken }) => {
+                const decoded = decodeShareToken(tokenParam)
+                if (decoded) {
+                    setHistoryStack([{ panel: 'media-detail', payload: { mediaId: decoded.id, mediaType: decoded.type } }])
+                }
+            })
+        } else {
+            try {
+                const saved = sessionStorage.getItem('hprime_open_media')
+                if (saved) {
+                    sessionStorage.removeItem('hprime_open_media')
+                    const parsed = JSON.parse(saved)
+                    if (parsed && parsed.id && parsed.type) {
+                        setHistoryStack([{ panel: 'media-detail', payload: { mediaId: Number(parsed.id), mediaType: parsed.type } }])
+                    }
+                }
+            } catch {}
+        }
+    }, [])
+
     const openPanel = useCallback((panel: PanelType, payload?: PanelPayload | null) => {
         if (!panel) return
         setHistoryStack(prev => {
