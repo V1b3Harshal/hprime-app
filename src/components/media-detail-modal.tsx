@@ -511,14 +511,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         }
     }, [selectedSeason, isOpen, mediaType, media])
 
-    useEffect(() => {
-        if (!isLoadingSeason && seasonDetails && lastWatchedRef.current && historyItem && historyItem.episode && historyItem.episode > 1) {
-            const timer = setTimeout(() => {
-                lastWatchedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-            }, 100)
-            return () => clearTimeout(timer)
-        }
-    }, [isLoadingSeason, seasonDetails, historyItem])
+
 
     // Prevent body scroll when modal is open
     useEffect(() => {

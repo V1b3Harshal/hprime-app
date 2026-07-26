@@ -53,12 +53,20 @@ export function EpisodeSwiperRow({
         }
     }, [episodes, checkScroll])
 
-    // Scroll last watched episode into view (if it's past the first episode)
+    // Scroll last watched episode into view safely inside container without scrolling main window
     useEffect(() => {
         const activeEpisode = historyItem && historyItem.season === selectedSeason ? historyItem.episode : null
-        if (activeEpisode && activeEpisode > 1 && lastWatchedRef.current) {
+        if (activeEpisode && activeEpisode > 1 && lastWatchedRef.current && containerRef.current) {
             const timer = setTimeout(() => {
-                lastWatchedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+                const container = containerRef.current
+                const card = lastWatchedRef.current
+                if (container && card) {
+                    const cardLeft = card.offsetLeft
+                    const cardWidth = card.offsetWidth
+                    const containerWidth = container.offsetWidth
+                    const targetScroll = cardLeft - (containerWidth / 2) + (cardWidth / 2)
+                    container.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' })
+                }
             }, 150)
             return () => clearTimeout(timer)
         }
