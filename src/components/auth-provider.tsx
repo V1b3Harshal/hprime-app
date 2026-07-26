@@ -173,7 +173,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const checkSessionActiveStatus = async () => {
             try {
                 // Lightweight ping to backend auth-protected endpoint
-                await api.get('/v1/user/watchlist', { _skipCache: true })
+                await api.get('/v1/user/watchlist', { _skipCache: true } as any)
             } catch (err: any) {
                 if (err?.response?.status === 401) {
                     handleSessionSuperseded("Your account was logged in from another device.")
