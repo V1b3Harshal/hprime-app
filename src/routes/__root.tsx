@@ -10,6 +10,7 @@ import { MediaModalProvider } from '@/components/media-modal-provider'
 import { SearchModalProvider } from '@/components/search-modal-provider'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
+import { SecurityShield } from '@/components/security-shield'
 import { supabase } from '../lib/supabase'
 import { useUserStore } from '../stores/useUserStore'
 
@@ -53,6 +54,7 @@ function RootLayout() {
                       <SiteFooter />
                     </div>
                     <AuthModal />
+                    <SecurityShield />
                   </SearchModalProvider>
                 </MediaModalProvider>
               </SettingsProvider>

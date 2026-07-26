@@ -36,4 +36,7 @@ export default defineConfig({
   define: {
     'process.env': JSON.stringify(envVars),
   },
+  build: {
+    sourcemap: false,
+  },
 })
