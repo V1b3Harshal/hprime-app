@@ -81,7 +81,10 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
         haptics.light();
         const el = containerRef.current
         if (!el) return
-        const scrollAmount = el.clientWidth * 0.75
+        const firstCard = el.firstElementChild as HTMLElement
+        const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 0
+        const gap = 12
+        const scrollAmount = (window.innerWidth < 768 && cardWidth > 0) ? (cardWidth + gap) : (el.clientWidth * 0.75)
         el.scrollBy({
             left: direction === "left" ? -scrollAmount : scrollAmount,
             behavior: "smooth"

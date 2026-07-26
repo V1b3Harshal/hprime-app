@@ -68,7 +68,10 @@ export function EpisodeSwiperRow({
         haptics.light()
         const el = containerRef.current
         if (!el) return
-        const scrollAmount = el.clientWidth * 0.75
+        const firstCard = el.firstElementChild as HTMLElement
+        const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 0
+        const gap = 8
+        const scrollAmount = (window.innerWidth < 768 && cardWidth > 0) ? (cardWidth + gap) : (el.clientWidth * 0.75)
         el.scrollBy({
             left: direction === "left" ? -scrollAmount : scrollAmount,
             behavior: "smooth"
@@ -293,6 +296,9 @@ function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeaso
                 ) : (
                     <rect width="299" height="168" fill="url(#fallback-grad-episode)" clipPath={`url(#clip-mobile-${episode.id})`} />
                 )}
+                {!released && (
+                    <rect width="299" height="168" fill="rgba(0, 0, 0, 0.65)" clipPath={`url(#clip-mobile-${episode.id})`} />
+                )}
                 <path
                     fill="none"
                     stroke="rgba(255, 255, 255, 0.08)"
@@ -321,6 +327,9 @@ function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeaso
                 ) : (
                     <rect width="398" height="224" fill="url(#fallback-grad-episode)" clipPath={`url(#clip-tablet-${episode.id})`} />
                 )}
+                {!released && (
+                    <rect width="398" height="224" fill="rgba(0, 0, 0, 0.65)" clipPath={`url(#clip-tablet-${episode.id})`} />
+                )}
                 <path
                     fill="none"
                     stroke="rgba(255, 255, 255, 0.08)"
@@ -348,6 +357,9 @@ function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeaso
                     />
                 ) : (
                     <rect width="498" height="280" fill="url(#fallback-grad-episode)" clipPath={`url(#clip-desktop-${episode.id})`} />
+                )}
+                {!released && (
+                    <rect width="498" height="280" fill="rgba(0, 0, 0, 0.65)" clipPath={`url(#clip-desktop-${episode.id})`} />
                 )}
                 <path
                     fill="none"
@@ -388,9 +400,9 @@ function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeaso
                 </div>
             )}
 
-            {/* Upcoming Overlay */}
+            {/* Upcoming Overlay Badge */}
             {!released && (
-                <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 text-[10px] font-bold text-orange-500 uppercase tracking-widest backdrop-blur-sm">
+                <div className="absolute inset-0 z-40 flex items-center justify-center text-[10px] font-bold text-orange-500 uppercase tracking-widest pointer-events-none">
                     Upcoming
                 </div>
             )}
