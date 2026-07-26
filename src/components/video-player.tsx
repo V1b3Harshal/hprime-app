@@ -677,14 +677,14 @@ export function VideoPlayer({
                 </div>
             )}
 
-            {/* HPRIME Custom Fullscreen Controls Button */}
+            {/* HPRIME Custom Fullscreen Controls Button (Positioned Top-Right to avoid overlapping iframe settings/subtitles) */}
             <button
                 onClick={toggleFullscreen}
-                className="absolute bottom-4 right-4 z-40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center gap-1.5 rounded-lg bg-black/80 backdrop-blur-md px-3 py-1.5 text-xs font-medium text-white hover:bg-red-600 border border-white/20 shadow-xl cursor-pointer"
+                className="absolute top-4 right-4 z-40 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center p-2.5 rounded-full bg-black/80 backdrop-blur-md text-white/90 hover:text-white hover:bg-red-600 hover:scale-110 border border-white/20 shadow-2xl cursor-pointer"
                 title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+                aria-label={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
             >
-                {isFullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
-                <span>{isFullscreen ? "Exit Fullscreen" : "Fullscreen"}</span>
+                {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
             </button>
 
             <iframe
