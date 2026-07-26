@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo, useRef } from "react"
 import { api } from "@/lib/api"
-import { Loader2, AlertCircle } from "lucide-react"
+import { Loader2, AlertCircle, Maximize, Minimize } from "lucide-react"
 import { traceAction } from "@/components/activity-tracker"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useUserContent } from "@/components/user-content-provider"
@@ -632,6 +632,15 @@ export function VideoPlayer({
 
     const finalUrl = useMemo(() => embedUrl || "", [embedUrl]);
 
+    const toggleFullscreen = () => {
+        if (!containerRef.current) return;
+        if (!document.fullscreenElement) {
+            containerRef.current.requestFullscreen().catch(() => {});
+        } else {
+            document.exitFullscreen().catch(() => {});
+        }
+    };
+
     if (isLoading) {
         return (
             <div className="flex aspect-video w-full items-center justify-center bg-black rounded-lg border border-white/10">
@@ -667,6 +676,17 @@ export function VideoPlayer({
                     </div>
                 </div>
             )}
+
+            {/* HPRIME Custom Fullscreen Controls Button */}
+            <button
+                onClick={toggleFullscreen}
+                className="absolute bottom-4 right-4 z-40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center gap-1.5 rounded-lg bg-black/80 backdrop-blur-md px-3 py-1.5 text-xs font-medium text-white hover:bg-red-600 border border-white/20 shadow-xl cursor-pointer"
+                title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            >
+                {isFullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
+                <span>{isFullscreen ? "Exit Fullscreen" : "Fullscreen"}</span>
+            </button>
+
             <iframe
                 key={`${refreshKey}-${provider}`}
                 src={finalUrl}
