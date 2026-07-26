@@ -417,9 +417,6 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
             if (providerDropdownRef.current && !providerDropdownRef.current.contains(e.target as Node)) {
                 setShowProviderDropdown(false)
             }
-            if (providerInfoRef.current && !providerInfoRef.current.contains(e.target as Node)) {
-                setShowProviderInfo(false)
-            }
         }
         document.addEventListener('mousedown', handleClickOutside)
         return () => document.removeEventListener('mousedown', handleClickOutside)
@@ -862,7 +859,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                 </div>
 
                                 {/* Fix Stream Button */}
-                                <div className="relative" ref={providerInfoRef}>
+                                <div className="relative">
                                     {tourStepIndex === 1 && (
                                         <PlayerTourBeacon
                                             currentStepIndex={tourStepIndex}
