@@ -75,12 +75,6 @@ const PROVIDERS = [
         icon: Rocket,
     },
     {
-        id: 'vidpro',
-        label: 'VidPro',
-        badge: 'Premium',
-        icon: Flame,
-    },
-    {
         id: 'embedmaster',
         label: 'EmbedMaster',
         badge: 'Alt',

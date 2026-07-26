@@ -157,10 +157,6 @@ export function getProviderUrl(
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
         return `https://111movies.net${embedPath}?cb=${cb}`;
     }
-    if (p.includes('vidpro') || p.includes('vidsrc.pro') || p.includes('vidsrcpro')) {
-        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        return `https://vidsrc.pro${embedPath}?cb=${cb}`;
-    }
     if (p.includes('vidsrc')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}-${e}` : `/embed/movie/${tmdbId}`;
         let url = `https://vidsrc-embed.ru${embedPath}?cb=${cb}&autoplay=1`;
