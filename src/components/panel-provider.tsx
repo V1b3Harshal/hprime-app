@@ -109,7 +109,6 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
                     setHistoryStack([{ panel: 'media-detail', payload: { mediaId: decoded.id, mediaType: decoded.type } }])
                 }
             })
-        } else {
             try {
                 const saved = sessionStorage.getItem('hprime_open_media')
                 if (saved) {
@@ -120,6 +119,11 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
                     }
                 }
             } catch {}
+        }
+
+        // Clean URL bar: strip all query parameters after initial parsing
+        if (window.location.search) {
+            window.history.replaceState({}, document.title, window.location.pathname)
         }
     }, [])
 
