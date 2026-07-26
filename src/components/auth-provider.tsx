@@ -17,7 +17,7 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-// Cross-tab broadcast channel for instantaneous multi-tab sync
+// Cross-tab broadcast channel for instantaneous multi-tab sync (Zero network overhead)
 const AUTH_SYNC_CHANNEL = "hprime_auth_sync_channel"
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -120,7 +120,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
         )
 
-        // 3. Multi-Tab Cross-Tab Sync via BroadcastChannel
+        // 3. Multi-Tab Cross-Tab Sync via BroadcastChannel (Native browser API — 0 network requests)
         let broadcastChannel: BroadcastChannel | null = null
         if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
             broadcastChannel = new BroadcastChannel(AUTH_SYNC_CHANNEL)
@@ -133,7 +133,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                         localStorage.removeItem('password_recovery_mode')
                         navigate({ to: '/' })
                     } else if (action === 'LOGIN_OR_SWITCH') {
-                        // Re-fetch current session from storage when another tab logs in
                         supabase.auth.getSession().then(({ data: { session: freshSession } }) => {
                             updateLocalAuthState(freshSession)
                         })
@@ -167,40 +166,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     }, [navigate, setStoreLoading, setStoreSession, storeLogout])
 
-    // Supabase Realtime WebSocket Listener for INSTANT Multi-Device Session Kicks (<50ms response)
-    useEffect(() => {
-        if (!user?.id || !session?.access_token) return
-
-        const currentToken = session.access_token
-
-        const channel = supabase.channel(`user_sessions_${user.id}`, {
-            config: { broadcast: { self: false } }
-        })
-
-        channel
-            .on('broadcast', { event: 'NEW_LOGIN' }, (payload) => {
-                const incomingToken = payload?.payload?.token
-                if (incomingToken && incomingToken !== currentToken) {
-                    handleSessionSuperseded("Your account was signed in on another device.")
-                }
-            })
-            .subscribe((status) => {
-                if (status === 'SUBSCRIBED') {
-                    // Announce active login to supersede any older devices instantly over WebSockets
-                    channel.send({
-                        type: 'broadcast',
-                        event: 'NEW_LOGIN',
-                        payload: { token: currentToken, timestamp: Date.now() }
-                    }).catch(() => {})
-                }
-            })
-
-        return () => {
-            supabase.removeChannel(channel)
-        }
-    }, [user?.id, session?.access_token])
-
-    // Periodic & Visibility-Based Session Heartbeat Check (Backup for network dropouts)
+    // Lightweight & Free-Tier Safe Visibility/Focus Check (Zero idle WebSocket quota drain)
     useEffect(() => {
         if (!session?.access_token) return
 
@@ -215,20 +181,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
         }
 
-        // Check on window focus / tab visibility change
+        // Check only when user switches back to the tab/window
         const handleVisibilityChange = () => {
             if (document.visibilityState === 'visible') {
                 checkSessionActiveStatus()
             }
         }
 
-        // Periodic heartbeat every 25 seconds
-        const heartbeatInterval = setInterval(checkSessionActiveStatus, 25000)
         window.addEventListener('visibilitychange', handleVisibilityChange)
+        window.addEventListener('focus', checkSessionActiveStatus)
 
         return () => {
-            clearInterval(heartbeatInterval)
             window.removeEventListener('visibilitychange', handleVisibilityChange)
+            window.removeEventListener('focus', checkSessionActiveStatus)
         }
     }, [session?.access_token])
 
