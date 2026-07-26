@@ -266,8 +266,10 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     // Video Player Guided Tour State
     const [tourStepIndex, setTourStepIndex] = useState<number | null>(null)
 
+    const isCurrentlyPlaying = isPlaying || !!playingEpisode
+
     useEffect(() => {
-        if (isPlaying) {
+        if (isCurrentlyPlaying) {
             const tourSeen = localStorage.getItem("hprime_player_tour_seen")
             if (!tourSeen) {
                 setTourStepIndex(0)
@@ -275,7 +277,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         } else {
             setTourStepIndex(null)
         }
-    }, [isPlaying])
+    }, [isCurrentlyPlaying])
 
     useEffect(() => {
         if (tourStepIndex === null) return
@@ -761,8 +763,6 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const target = typeof document !== 'undefined' ? document.getElementById('hprime-drawer-content') : null
     if (!target) return null
 
-    const isCurrentlyPlaying = isPlaying || !!playingEpisode
-
     return createPortal(
         <div ref={modalRef} className="w-full h-full flex flex-col relative overflow-hidden bg-transparent">
             {isCurrentlyPlaying && media ? (
@@ -783,7 +783,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                     
                                     {/* Provider Dropdown */}
                                     <div className="relative" ref={providerDropdownRef}>
-                                        {tourStepIndex !== null && (
+                                        {tourStepIndex === 0 && (
                                             <PlayerTourBeacon
                                                 currentStepIndex={tourStepIndex}
                                                 stepId="provider_selector"
@@ -871,7 +871,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
                                     {/* Fix Stream + Info */}
                                     <div className="relative" ref={providerInfoRef}>
-                                        {tourStepIndex !== null && (
+                                        {tourStepIndex === 1 && (
                                             <PlayerTourBeacon
                                                 currentStepIndex={tourStepIndex}
                                                 stepId="fix_stream"
@@ -1060,7 +1060,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                 />
 
                                 {/* Tour Step 3: Center Play & Pop-up Ad Hint */}
-                                {tourStepIndex !== null && (
+                                {tourStepIndex === 2 && (
                                     <PlayerTourBeacon
                                         currentStepIndex={tourStepIndex}
                                         stepId="play_ad_instruction"
@@ -1073,7 +1073,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                 )}
 
                                 {/* Tour Step 4: Bottom-Right Fullscreen & Back Gesture Hint */}
-                                {tourStepIndex !== null && (
+                                {tourStepIndex === 3 && (
                                     <PlayerTourBeacon
                                         currentStepIndex={tourStepIndex}
                                         stepId="fullscreen_back_instruction"
