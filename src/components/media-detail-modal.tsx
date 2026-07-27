@@ -499,12 +499,18 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
 
 
-    // Prevent body scroll when modal is open
+    // Prevent body scroll when modal is open and restore exact scroll position on close
+    const savedScrollPosRef = useRef<number>(0)
+
     useEffect(() => {
         if (isOpen) {
+            savedScrollPosRef.current = window.scrollY || document.documentElement.scrollTop || 0
             document.body.style.overflow = "hidden"
         } else {
             document.body.style.overflow = ""
+            if (savedScrollPosRef.current > 0) {
+                window.scrollTo({ top: savedScrollPosRef.current, behavior: 'instant' as ScrollBehavior })
+            }
         }
         return () => {
             document.body.style.overflow = ""

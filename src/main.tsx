@@ -22,7 +22,10 @@ if (typeof window !== 'undefined') {
 const routeTree = rootRoute.addChildren([indexRoute, authCallbackRoute])
 
 // 2. Create TanStack Router Instance
-const router = createRouter({ routeTree })
+const router = createRouter({ 
+  routeTree,
+  scrollRestoration: true,
+})
 
 // Register the router instance for type safety
 declare module '@tanstack/react-router' {

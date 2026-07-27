@@ -78,15 +78,6 @@ export function MediaModalProvider({ children }: { children: ReactNode }) {
             return
         }
         goBack()
-        
-        if (typeof window !== 'undefined') {
-            const params = new URLSearchParams(window.location.search)
-            params.delete("mediaId")
-            params.delete("type")
-            params.delete("s")
-            const newUrl = params.toString() ? `?${params.toString()}` : "/"
-            window.history.replaceState(null, "", newUrl)
-        }
     }, [goBack])
 
     const openExpansion = (rowId: string, id: number, type: "movie" | "tv", data?: MediaItemDetail | null) => {

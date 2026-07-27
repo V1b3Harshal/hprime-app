@@ -148,8 +148,9 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
             if (active.panel === 'media-detail' && active.payload?.mediaId && active.payload?.mediaType) {
                 import('@/lib/obfuscation').then(({ encodeShareToken }) => {
                     const token = encodeShareToken(active.payload!.mediaId!, active.payload!.mediaType!)
-                    const newUrl = `/?s=${token}`
-                    if (window.location.search !== newUrl) {
+                    const search = `?s=${token}`
+                    const newUrl = `${window.location.pathname}${search}`
+                    if (window.location.search !== search) {
                         window.history.replaceState(window.history.state, '', newUrl)
                     }
                 })
