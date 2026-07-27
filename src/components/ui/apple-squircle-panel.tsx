@@ -6,6 +6,11 @@ interface AppleSquirclePanelProps extends React.HTMLAttributes<HTMLDivElement> {
     children?: React.ReactNode
     className?: string
     radius?: number
+    topLeftRadius?: number
+    topRightRadius?: number
+    bottomLeftRadius?: number
+    bottomRightRadius?: number
+    topOnly?: boolean
     bgColor?: string
     borderColor?: string
     strokeWidth?: number
@@ -15,6 +20,11 @@ export function AppleSquirclePanel({
     children,
     className,
     radius = 20,
+    topLeftRadius,
+    topRightRadius,
+    bottomLeftRadius,
+    bottomRightRadius,
+    topOnly = false,
     bgColor = "rgba(10, 10, 10, 0.88)",
     borderColor = "transparent",
     strokeWidth = 0,
@@ -37,10 +47,18 @@ export function AppleSquirclePanel({
 
             if (w > 0 && h > 0) {
                 setBounds({ width: w, height: h })
+                const tl = topLeftRadius ?? radius
+                const tr = topRightRadius ?? radius
+                const bl = bottomLeftRadius ?? (topOnly ? 0 : radius)
+                const br = bottomRightRadius ?? (topOnly ? 0 : radius)
+
                 const d = getSvgPath({
                     width: w,
                     height: h,
-                    cornerRadius: Math.min(radius, Math.min(w, h) / 2),
+                    topLeftCornerRadius: Math.min(tl, Math.min(w, h) / 2),
+                    topRightCornerRadius: Math.min(tr, Math.min(w, h) / 2),
+                    bottomLeftCornerRadius: Math.min(bl, Math.min(w, h) / 2),
+                    bottomRightCornerRadius: Math.min(br, Math.min(w, h) / 2),
                     cornerSmoothing: 1.0, // 100% Apple Corner Smoothing
                 })
                 setPathD(d)
@@ -55,7 +73,7 @@ export function AppleSquirclePanel({
         ro.observe(node)
 
         return () => ro.disconnect()
-    }, [radius])
+    }, [radius, topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius, topOnly])
 
     return (
         <div
