@@ -465,6 +465,8 @@ function SearchPanelInner({ onClose, isMobile }: { onClose: () => void; isMobile
                             </div>
                             <input
                                 ref={inputRef}
+                                id="search-query-input"
+                                name="searchQuery"
                                 type="text"
                                 maxLength={80}
                                 placeholder={activeTab === 'chat' ? "Ask the AI anything..." : "Search movies, TV shows, genres..."}

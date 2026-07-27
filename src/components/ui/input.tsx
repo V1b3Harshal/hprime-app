@@ -4,10 +4,14 @@ import { cn } from "@/lib/utils"
 export type InputProps = React.ComponentProps<"input">
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, ...props }, ref) => {
+  ({ className, type, id, name, ...props }, ref) => {
+    const generatedId = React.useId()
+    const fieldId = id || name || `input-${generatedId.replace(/:/g, "")}`
     return (
       <input
         ref={ref}
+        id={fieldId}
+        name={name || fieldId}
         type={type}
         data-slot="input"
         className={cn(

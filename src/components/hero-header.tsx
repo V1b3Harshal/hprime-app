@@ -71,7 +71,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
     return (
         <div className="relative w-full z-0" data-uia="hero">
             <div className="px-2 sm:px-4 md:px-8">
-                <div className="relative h-[calc(100dvh-68px)] md:h-[calc(100dvh-88px)] min-h-[500px] sm:min-h-[520px] max-h-[880px] overflow-hidden rounded-[14px] sm:rounded-[22px]">
+                <div className="relative h-[calc(100dvh-56px)] sm:portrait:h-[calc(100dvh-68px)] md:h-[calc(100dvh-88px)] min-h-0 portrait:min-h-[420px] sm:portrait:min-h-[520px] max-h-[880px] overflow-hidden rounded-[14px] sm:rounded-[22px]">
 
                     {/* ── LAYER 1 · BACKDROP IMAGE (STEEP BOTTOM DISSOLVE) ───────────────── */}
                     {backdropUrl && (

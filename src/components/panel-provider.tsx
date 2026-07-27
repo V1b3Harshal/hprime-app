@@ -43,6 +43,36 @@ export function UnifiedDrawerShell() {
         setMounted(true)
     }, [])
 
+    // Prevent background body scroll & jump when drawer opens/closes
+    useEffect(() => {
+        if (!mounted || typeof window === 'undefined') return
+
+        if (isOpen) {
+            if (document.body.style.position !== 'fixed') {
+                const scrollY = window.scrollY || document.documentElement.scrollTop || 0
+                document.body.style.position = 'fixed'
+                document.body.style.top = `-${scrollY}px`
+                document.body.style.left = '0'
+                document.body.style.right = '0'
+                document.body.style.width = '100%'
+                document.body.style.overflow = 'hidden'
+            }
+        } else {
+            if (document.body.style.position === 'fixed') {
+                const scrollY = Math.abs(parseInt(document.body.style.top || '0', 10))
+                document.body.style.position = ''
+                document.body.style.top = ''
+                document.body.style.left = ''
+                document.body.style.right = ''
+                document.body.style.width = ''
+                document.body.style.overflow = ''
+                if (scrollY > 0) {
+                    window.scrollTo(0, scrollY)
+                }
+            }
+        }
+    }, [isOpen, mounted])
+
     if (!mounted || typeof document === 'undefined') return null
 
     return createPortal(
@@ -67,7 +97,7 @@ export function UnifiedDrawerShell() {
             <div 
                 className={cn(
                     "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                    "h-[calc(100dvh-68px)] md:h-[calc(100dvh-88px)] min-h-[500px] sm:min-h-[520px] max-h-[880px]",
+                    "h-[calc(100dvh-56px)] sm:portrait:h-[calc(100dvh-68px)] md:h-[calc(100dvh-88px)] min-h-0 portrait:min-h-[420px] sm:portrait:min-h-[520px] max-h-[880px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
             >

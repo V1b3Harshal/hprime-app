@@ -56,10 +56,14 @@ function Switch({ checked, onChange, disabled }: { checked: boolean, onChange?: 
 
 // Custom Squircle Inputs & Selects
 const SettingsInput = React.forwardRef<HTMLInputElement, React.ComponentProps<"input"> & { state?: "error" | "success" | "default" }>(
-    ({ className, state = "default", ...props }, ref) => {
+    ({ className, state = "default", id, name, ...props }, ref) => {
+        const genId = React.useId()
+        const fieldId = id || name || `settings-input-${genId.replace(/:/g, "")}`
         return (
             <input
                 ref={ref}
+                id={fieldId}
+                name={name || fieldId}
                 className={cn(
                     "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none placeholder:text-white/20 transition-all rounded-xl border-none",
                     state === "error" && "focus:ring-4 focus:ring-red-500/10 border-red-500/50",
@@ -75,10 +79,14 @@ const SettingsInput = React.forwardRef<HTMLInputElement, React.ComponentProps<"i
 SettingsInput.displayName = "SettingsInput"
 
 const SettingsTextarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<"textarea">>(
-    ({ className, ...props }, ref) => {
+    ({ className, id, name, ...props }, ref) => {
+        const genId = React.useId()
+        const fieldId = id || name || `settings-textarea-${genId.replace(/:/g, "")}`
         return (
             <textarea
                 ref={ref}
+                id={fieldId}
+                name={name || fieldId}
                 className={cn(
                     "w-full bg-zinc-900 p-4 text-white text-sm outline-none placeholder:text-white/20 transition-all focus:ring-4 focus:ring-white/5 rounded-xl border-none",
                     className
@@ -91,7 +99,9 @@ const SettingsTextarea = React.forwardRef<HTMLTextAreaElement, React.ComponentPr
 SettingsTextarea.displayName = "SettingsTextarea"
 
 const SettingsSelect = React.forwardRef<HTMLSelectElement, React.ComponentProps<"select"> & { icon?: React.ReactNode }>(
-    ({ className, icon, children, ...props }, ref) => {
+    ({ className, icon, children, id, name, ...props }, ref) => {
+        const genId = React.useId()
+        const fieldId = id || name || `settings-select-${genId.replace(/:/g, "")}`
         return (
             <div className="relative w-full">
                 {icon && (
@@ -101,6 +111,8 @@ const SettingsSelect = React.forwardRef<HTMLSelectElement, React.ComponentProps<
                 )}
                 <select
                     ref={ref}
+                    id={fieldId}
+                    name={name || fieldId}
                     className={cn(
                         "w-full h-11 bg-zinc-900 px-4 text-white text-sm outline-none appearance-none cursor-pointer transition-all focus:ring-4 focus:ring-white/5 rounded-xl border-none",
                         icon && "pl-11",
@@ -145,6 +157,8 @@ interface StatefulInputProps extends Omit<React.ComponentProps<"input">, "value"
     onChange: (val: string) => void
     validate: (val: string) => string | null
     onValidityChange?: (isValid: boolean) => void
+    id?: string
+    name?: string
 }
 
 function StatefulInput({
@@ -155,10 +169,14 @@ function StatefulInput({
     className,
     placeholder,
     type = "text",
+    id,
+    name,
     ...props
 }: StatefulInputProps) {
     const [focused, setFocused] = useState(false)
     const [touched, setTouched] = useState(false)
+    const genId = React.useId()
+    const fieldId = id || name || `stateful-input-${genId.replace(/:/g, "")}`
 
     const error = touched ? validate(value) : null
     const hasError = !!error
@@ -173,6 +191,8 @@ function StatefulInput({
     return (
         <div className="w-full flex flex-col gap-1.5">
             <input
+                id={fieldId}
+                name={name || fieldId}
                 value={value}
                 onChange={(e) => {
                     setTouched(true)
@@ -305,6 +325,8 @@ function StatefulUsernameInput({
             >
                 <AtSign className="size-3.5 text-white/40" />
                 <input
+                    id="settings-username-input"
+                    name="settingsUsername"
                     value={value}
                     onChange={(e) => {
                         setTouched(true)

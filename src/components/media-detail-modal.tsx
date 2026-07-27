@@ -306,7 +306,12 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
     useEffect(() => {
         const handleResize = () => {
-            setPlayerOffset(window.innerWidth >= 768 ? 160 : 132)
+            const isMobileLandscape = window.innerHeight < 500 && window.innerWidth > window.innerHeight
+            if (isMobileLandscape) {
+                setPlayerOffset(80)
+            } else {
+                setPlayerOffset(window.innerWidth >= 768 ? 160 : 132)
+            }
         }
         handleResize()
         window.addEventListener('resize', handleResize)
@@ -499,23 +504,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
 
 
-    // Prevent body scroll when modal is open and restore exact scroll position on close
-    const savedScrollPosRef = useRef<number>(0)
 
-    useEffect(() => {
-        if (isOpen) {
-            savedScrollPosRef.current = window.scrollY || document.documentElement.scrollTop || 0
-            document.body.style.overflow = "hidden"
-        } else {
-            document.body.style.overflow = ""
-            if (savedScrollPosRef.current > 0) {
-                window.scrollTo({ top: savedScrollPosRef.current, behavior: 'instant' as ScrollBehavior })
-            }
-        }
-        return () => {
-            document.body.style.overflow = ""
-        }
-    }, [isOpen])
 
 
 
@@ -996,7 +985,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                     <BackButton onClick={onClose} />
 
                     {isLoading && !media && (
-                        <div className="w-full h-full flex flex-col relative overflow-hidden">
+                        <div className="w-full h-full flex flex-col relative overflow-hidden rounded-t-[14px] sm:rounded-t-[22px] rounded-b-none">
                             {/* Backdrop skeleton */}
                             <div className="absolute inset-0 bg-zinc-900 animate-pulse" />
                             {/* Left-side gradient mask */}
@@ -1381,6 +1370,8 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                 <BlueprintFrame offsetPx={10} showDecorIcons={true}>
                                                     <div className="relative">
                                                         <select
+                                                            id="season-select"
+                                                            name="seasonSelect"
                                                             value={selectedSeason}
                                                             onChange={(e) => setSelectedSeason(Number(e.target.value))}
                                                             className={cn(

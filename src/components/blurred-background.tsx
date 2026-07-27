@@ -20,14 +20,14 @@ export function BlurredBackground({ imageSrc, alt = "" }: BlurredBackgroundProps
 
     if (!imageUrl) {
         return (
-            <div className="fixed inset-0 w-screen h-screen pointer-events-none overflow-hidden" style={{ zIndex: -1 }}>
+            <div className="fixed inset-0 w-full h-full pointer-events-none overflow-hidden" style={{ zIndex: -1 }}>
                 <div className="w-full h-full bg-[#070707]" />
             </div>
         )
     }
 
     return (
-        <div className="fixed inset-0 w-screen h-screen pointer-events-none overflow-hidden" style={{ zIndex: -1 }}>
+        <div className="fixed inset-0 w-full h-full pointer-events-none overflow-hidden" style={{ zIndex: -1 }}>
             <div className="relative w-full h-full bg-[#070707]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
