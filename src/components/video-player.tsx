@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo, useRef } from "react"
 import { api } from "@/lib/api"
-import { Loader2, AlertCircle, Maximize, Minimize } from "lucide-react"
+import { Loader2, AlertCircle } from "lucide-react"
 import { traceAction } from "@/components/activity-tracker"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useUserContent } from "@/components/user-content-provider"
@@ -142,58 +142,75 @@ export function getProviderUrl(
 
     const progressInt = Math.floor(initialProgress || 0);
 
-    let rawUrl = `https://peachify.top/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?cb=${cb}&autoPlay=true&accent=e50914&cast=hide&pip=hide`;
-    
     if (p.includes('peachify')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        rawUrl = `https://peachify.top${embedPath}?cb=${cb}&autoPlay=true&accent=e50914&cast=hide&pip=hide`;
-        if (progressInt > 0) rawUrl += `&startAt=${progressInt}&progress=${progressInt}`;
-    } else if (p.includes('vidlink')) {
+        let url = `https://peachify.top${embedPath}?cb=${cb}&autoPlay=true&accent=e50914&cast=hide&pip=hide`;
+        if (progressInt > 0) url += `&startAt=${progressInt}&progress=${progressInt}`;
+        return url;
+    }
+    if (p.includes('vidlink')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        rawUrl = `https://vidlink.pro${embedPath}?cb=${cb}&autoplay=true&primaryColor=e50914&secondaryColor=170000&iconColor=e50914&icons=default&title=false&poster=true&player=jw`;
-        if (isTv) rawUrl += `&nextbutton=true`;
-        if (progressInt > 0) rawUrl += `&startAt=${progressInt}`;
-    } else if (p.includes('111movies')) {
+        let url = `https://vidlink.pro${embedPath}?cb=${cb}&autoplay=true&primaryColor=e50914&secondaryColor=170000&iconColor=e50914&icons=default&title=false&poster=true&player=jw`;
+        if (isTv) url += `&nextbutton=true`;
+        if (progressInt > 0) url += `&startAt=${progressInt}`;
+        return url;
+    }
+    if (p.includes('111movies')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        rawUrl = `https://111movies.com${embedPath}?cb=${cb}`;
-    } else if (p.includes('vidsrc')) {
+        return `https://111movies.net${embedPath}?cb=${cb}`;
+    }
+    if (p.includes('vidsrc')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}-${e}` : `/embed/movie/${tmdbId}`;
-        rawUrl = `https://vidsrc-embed.ru${embedPath}?cb=${cb}&autoplay=1`;
-        if (isTv) rawUrl += `&autonext=1`;
-    } else if (p.includes('autoembed')) {
+        let url = `https://vidsrc-embed.ru${embedPath}?cb=${cb}&autoplay=1`;
+        if (isTv) url += `&autonext=1`;
+        return url;
+    }
+    if (p.includes('autoembed')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        rawUrl = `https://player.autoembed.cc${embedPath}?cb=${cb}`;
-    } else if (p.includes('embedmaster')) {
+        return `https://player.autoembed.cc${embedPath}?cb=${cb}`;
+    }
+    if (p.includes('embedmaster')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        rawUrl = `https://embedmaster.link${embedPath}?cb=${cb}`;
-    } else if (p.includes('vidking')) {
+        return `https://embedmaster.link${embedPath}?cb=${cb}`;
+    }
+    if (p.includes('vidking')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        rawUrl = `https://www.vidking.net${embedPath}?cb=${cb}&autoPlay=true&color=e50914`;
-        if (isTv) rawUrl += `&nextEpisode=true&episodeSelector=true`;
-        if (progressInt > 0) rawUrl += `&progress=${progressInt}`;
-    } else if (p.includes('videasy')) {
+        let url = `https://www.vidking.net${embedPath}?cb=${cb}&autoPlay=true&color=e50914`;
+        if (isTv) url += `&nextEpisode=true&episodeSelector=true`;
+        if (progressInt > 0) url += `&progress=${progressInt}`;
+        return url;
+    }
+    if (p.includes('videasy')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        rawUrl = `https://player.videasy.net${embedPath}?cb=${cb}&color=e50914&overlay=true`;
-        if (isTv) rawUrl += `&nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true`;
-        if (progressInt > 0) rawUrl += `&progress=${progressInt}`;
-    } else if (p.includes('vidcore') || p.includes('vidnest')) {
+        let url = `https://player.videasy.net${embedPath}?cb=${cb}&color=e50914&overlay=true`;
+        if (isTv) url += `&nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true`;
+        if (progressInt > 0) url += `&progress=${progressInt}`;
+        return url;
+    }
+    if (p.includes('vidcore') || p.includes('vidnest')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        rawUrl = `https://vidnest.fun${embedPath}?cb=${cb}`;
-        if (progressInt > 0) rawUrl += `&startAt=${progressInt}&progress=${progressInt}`;
-    } else if (p.includes('vidzee')) {
+        let url = `https://vidnest.fun${embedPath}?cb=${cb}`;
+        if (progressInt > 0) url += `&startAt=${progressInt}&progress=${progressInt}`;
+        return url;
+    }
+    if (p.includes('vidzee')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        rawUrl = `https://player.vidzee.wtf${embedPath}?cb=${cb}`;
-    } else if (p.includes('vidrock')) {
+        return `https://player.vidzee.wtf${embedPath}?cb=${cb}`;
+    }
+    if (p.includes('vidrock')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        rawUrl = `https://vidrock.ru${embedPath}?cb=${cb}&autoplay=true&autonext=true&theme=e50914`;
-        if (progressInt > 0) rawUrl += `&progress=${progressInt}`;
-    } else if (p.includes('smashy')) {
+        let url = `https://vidrock.ru${embedPath}?cb=${cb}&autoplay=true&autonext=true&theme=e50914`;
+        if (progressInt > 0) url += `&progress=${progressInt}`;
+        return url;
+    }
+    if (p.includes('smashy')) {
         const embedPath = isTv ? `/tv/${tmdbId}?s=${s}&e=${e}` : `/movie/${tmdbId}`;
-        rawUrl = `https://player.smashy.stream${embedPath}?cb=${cb}`;
+        return `https://player.smashy.stream${embedPath}?cb=${cb}`;
     }
 
-    // Always proxy through stream.hprime.xyz to trigger injection.ts & edge security
-    return `https://stream.hprime.xyz/${rawUrl}`;
+    // Default Fallback
+    const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
+    return `https://peachify.top${embedPath}?cb=${cb}&autoPlay=true&accent=e50914&cast=hide&pip=hide`;
 }
 
 // --- 3. CLEAN MODULAR COMPONENT LAYOUT ---
@@ -226,8 +243,6 @@ export function VideoPlayer({
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [sessionId, setSessionId] = useState<string | null>(null)
-    const [isFullscreen, setIsFullscreen] = useState(false)
-    const [showHud, setShowHud] = useState(false)
     const containerRef = useRef<HTMLDivElement>(null)
 
     // Consolidated State Reference to prevent stale closure bugs & memory leaks
@@ -302,12 +317,8 @@ export function VideoPlayer({
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {
             if (event.data?.source === 'hprime_player_shield' && event.data?.type === 'HPRIME_FULLSCREEN_TOGGLE') {
-                if (containerRef.current) {
-                    if (event.data.isFullscreen && !document.fullscreenElement) {
-                        containerRef.current.requestFullscreen().catch(() => {});
-                    } else if (!event.data.isFullscreen && document.fullscreenElement) {
-                        document.exitFullscreen().catch(() => {});
-                    }
+                if (event.data.isFullscreen && containerRef.current && !document.fullscreenElement) {
+                    containerRef.current.requestFullscreen().catch(() => {});
                 }
             }
 
@@ -573,24 +584,17 @@ export function VideoPlayer({
         };
     }, [embedUrl, tmdbId, type, season, episode, provider]);
 
-    // Handle Screen Orientation & HPRIME HUD upon Fullscreen state change
+    // Handle Screen Orientation upon Fullscreen exit
     useEffect(() => {
-        let hudTimer: ReturnType<typeof setTimeout>;
         const handleFullscreenChange = () => {
-            const active = !!(
+            const isFullscreen = !!(
                 document.fullscreenElement ||
                 (document as any).webkitFullscreenElement ||
                 (document as any).mozFullScreenElement ||
                 (document as any).msFullscreenElement
             );
-            setIsFullscreen(active);
 
-            if (active) {
-                setShowHud(true);
-                clearTimeout(hudTimer);
-                hudTimer = setTimeout(() => setShowHud(false), 3500);
-            } else {
-                setShowHud(false);
+            if (!isFullscreen) {
                 try {
                     if (window.screen && window.screen.orientation) {
                         window.screen.orientation.unlock();
@@ -608,21 +612,11 @@ export function VideoPlayer({
         events.forEach(event => document.addEventListener(event, handleFullscreenChange));
 
         return () => {
-            clearTimeout(hudTimer);
             events.forEach(event => document.removeEventListener(event, handleFullscreenChange));
         };
     }, []);
 
     const finalUrl = useMemo(() => embedUrl || "", [embedUrl]);
-
-    const toggleFullscreen = () => {
-        if (!containerRef.current) return;
-        if (!document.fullscreenElement) {
-            containerRef.current.requestFullscreen().catch(() => {});
-        } else {
-            document.exitFullscreen().catch(() => {});
-        }
-    };
 
     if (isLoading) {
         return (
@@ -646,30 +640,6 @@ export function VideoPlayer({
 
     return (
         <div ref={containerRef} className="group relative aspect-video w-full rounded-lg bg-black border border-white/10 shadow-2xl transform-gpu [&:fullscreen]:rounded-none [&:fullscreen]:border-0" style={{ contain: 'strict' }}>
-            {isFullscreen && showHud && (
-                <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-500 animate-in fade-in slide-in-from-top-4">
-                    <div className="flex items-center gap-2.5 rounded-full bg-black/85 backdrop-blur-md px-4 py-2 text-xs font-semibold text-white shadow-2xl border border-red-500/40">
-                        <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-                        </span>
-                        <span className="tracking-wide uppercase">HPRIME Fullscreen</span>
-                        <span className="text-white/40">•</span>
-                        <span className="text-white/70 font-normal">Press ESC or tap to exit</span>
-                    </div>
-                </div>
-            )}
-
-            {/* HPRIME Custom Fullscreen Controls Button (Positioned Bottom-Right Corner) */}
-            <button
-                onClick={toggleFullscreen}
-                className="absolute bottom-3.5 right-3.5 z-40 opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center p-2 rounded-lg bg-black/85 backdrop-blur-md text-white/90 hover:text-white hover:bg-red-600 hover:scale-105 border border-white/20 shadow-2xl cursor-pointer"
-                title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-                aria-label={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-            >
-                {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
-            </button>
-
             <iframe
                 key={`${refreshKey}-${provider}`}
                 src={finalUrl}
