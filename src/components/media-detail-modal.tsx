@@ -294,7 +294,6 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const handleReplayTour = () => {
         haptics.medium()
         setShowProviderDropdown(false)
-        setShowProviderInfo(false)
         setTourStepIndex(0)
     }
 
