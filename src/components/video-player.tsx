@@ -528,15 +528,22 @@ export function VideoPlayer({
       try {
         const res = await fetch(proxyApiUrl);
         if (res.ok) {
-          const html = await res.text();
+          let html = await res.text();
+          // Inject base tag into head so relative JS/CSS assets resolve to targetUrl domain
+          const baseTag = '<base href="' + targetUrl + '">';
+          if (html.includes('<head>')) {
+            html = html.replace('<head>', '<head>' + baseTag);
+          } else {
+            html = baseTag + html;
+          }
           iframe.srcdoc = html;
         } else {
-          // If provider Cloudflare blocks datacenter IP, fall back to direct unsandboxed iframe src
-          iframe.removeAttribute('sandbox');
+          // Direct embed with strict sandbox protection (blocks all window.open popups)
+          iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
           iframe.src = targetUrl;
         }
       } catch (e) {
-        iframe.removeAttribute('sandbox');
+        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
         iframe.src = targetUrl;
       }
     })();

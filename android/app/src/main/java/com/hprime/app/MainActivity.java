@@ -1,10 +1,13 @@
 package com.hprime.app;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
+import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
@@ -20,7 +23,7 @@ public class MainActivity extends BridgeActivity {
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        // Required by @capgo/capacitor-social-login for Google login intent processing with custom scopes
+        // Required by @capgo/capacitor-social-login for Google login intent processing
         if (requestCode >= GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MIN && requestCode < GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MAX) {
             PluginHandle handle = getBridge().getPlugin("SocialLogin");
             if (handle != null && handle.getInstance() instanceof SocialLoginPlugin) {
@@ -35,13 +38,45 @@ public class MainActivity extends BridgeActivity {
 
         WebView webView = this.getBridge().getWebView();
         if (webView != null) {
-            webView.getSettings().setJavaScriptEnabled(true);
-            webView.getSettings().setDomStorageEnabled(true);
-            webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
-            webView.getSettings().setSupportMultipleWindows(true);
+            WebSettings settings = webView.getSettings();
+            settings.setJavaScriptEnabled(true);
+            settings.setDomStorageEnabled(true);
+            settings.setJavaScriptCanOpenWindowsAutomatically(false);
+            settings.setSupportMultipleWindows(true);
+            settings.setMediaPlaybackRequiresUserGesture(false);
 
-            // 1. Extend BridgeWebViewClient to preserve native bridge while blocking ads
+            // Enable third-party cookies & mixed content for streaming iframe providers
+            CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            }
+
+            // 1. Extend BridgeWebViewClient to preserve native bridge while blocking ads and redirects
             webView.setWebViewClient(new BridgeWebViewClient(this.getBridge()) {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    if (request != null && request.getUrl() != null) {
+                        String host = request.getUrl().getHost();
+                        if (host != null) {
+                            host = host.toLowerCase();
+                            // Allow app internal URLs, local assets, and auth origins
+                            if (host.contains("hprime.xyz") || 
+                                host.contains("localhost") || 
+                                host.contains("127.0.0.1") || 
+                                host.contains("supabase.co") || 
+                                host.contains("accounts.google.com")) {
+                                return super.shouldOverrideUrlLoading(view, request);
+                            }
+                        }
+
+                        // Block popups and ad redirects originating inside streaming player iframes
+                        if (!request.isForMainFrame()) {
+                            return true;
+                        }
+                    }
+                    return super.shouldOverrideUrlLoading(view, request);
+                }
+
                 @Override
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                     if (request != null && request.getUrl() != null) {
@@ -50,7 +85,7 @@ public class MainActivity extends BridgeActivity {
                         // Block anti-sandbox, anti-devtool, ad-injectors, and web-based GSI overlay scripts
                         if (url.contains("disable-devtool") || 
                             url.contains("sbx.html") || 
-                            url.contains("cloudorchestranova.com/f59d610a") || 
+                            url.contains("cloudorchestranova.com") || 
                             url.contains("histats.com") ||
                             url.contains("accounts.google.com/gsi/iframe")) {
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(new byte[0]));
