@@ -520,20 +520,15 @@ export function VideoPlayer({
       return null;
     };
 
-    // 2. Fetch provider HTML from user's IP and sanitize anti-sandbox scripts before rendering
+    // 2. Fetch sanitized provider HTML via HPRIME backend proxy
     (async function sanitizeAndLoad() {
       const iframe = document.getElementById('inner-player');
       const targetUrl = "${streamUrl}";
+      const proxyApiUrl = "https://api.hprime.xyz/v1/proxy/stream?url=" + encodeURIComponent(targetUrl);
       try {
-        const res = await fetch(targetUrl, {
-          headers: { 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }
-        });
+        const res = await fetch(proxyApiUrl);
         if (res.ok) {
-          let html = await res.text();
-          // Strip sbx.js and disable-devtool script tags & functions
-          html = html.replace(/<script[^>]*sbx\.js[^>]*><\/script>/gi, '');
-          html = html.replace(/function\s+dtc_sbx\(\)[\s\S]*?dtc_sbx\(\);/gi, '');
-          html = html.replace(/<script[^>]*disable-devtool[^>]*><\/script>/gi, '');
+          const html = await res.text();
           iframe.srcdoc = html;
         } else {
           iframe.src = targetUrl;
