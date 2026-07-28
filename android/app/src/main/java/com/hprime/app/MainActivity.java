@@ -1,5 +1,6 @@
 package com.hprime.app;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Message;
 import android.webkit.WebResourceRequest;
@@ -8,9 +9,25 @@ import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.BridgeWebChromeClient;
+import com.getcapacitor.PluginHandle;
+import ee.forgr.capacitor.social.login.GoogleProvider;
+import ee.forgr.capacitor.social.login.SocialLoginPlugin;
 import java.io.ByteArrayInputStream;
 
 public class MainActivity extends BridgeActivity {
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        // Required by @capgo/capacitor-social-login for Google login intent processing with custom scopes
+        if (requestCode >= GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MIN && requestCode < GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MAX) {
+            PluginHandle handle = getBridge().getPlugin("SocialLogin");
+            if (handle != null && handle.getInstance() instanceof SocialLoginPlugin) {
+                ((SocialLoginPlugin) handle.getInstance()).handleGoogleLoginIntent(requestCode, data);
+            }
+        }
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
