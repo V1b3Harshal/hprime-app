@@ -6,7 +6,7 @@ import { supabase } from './supabase'
 if (Capacitor.isNativePlatform()) {
   try {
     GoogleAuth.initialize({
-      clientId: '939886475736-v57b328a6f0q7f6424s1m01.apps.googleusercontent.com',
+      clientId: '838924024199-oimmen488tn2k97a5o9eh13olsj2ivc6.apps.googleusercontent.com',
       scopes: ['profile', 'email'],
       grantOfflineAccess: true,
     })
