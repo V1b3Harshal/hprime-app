@@ -510,11 +510,15 @@ export function VideoPlayer({
   <iframe 
     id="inner-player"
     src="${streamUrl}" 
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; share; fullscreen *"
-    allowfullscreen
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
     referrerpolicy="no-referrer-when-downgrade"
   ></iframe>
   <script>
+    // Intercept and neutralize popup ads spawned by third-party iframe providers
+    window.open = function() {
+      console.log('[HPRIME Shield] Neutralized provider popup ad');
+      return null;
+    };
     document.addEventListener('fullscreenchange', () => {
       window.parent.postMessage({
         source: 'hprime_player_shield',
