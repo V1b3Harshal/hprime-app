@@ -64,7 +64,7 @@ export async function checkAndApplyUpdates(): Promise<UpdateManifest | null> {
     return manifest
   } catch (err: any) {
     console.warn('⚠️ [AUTO UPDATER ERROR]:', err)
-    store.setError(err?.message || 'Failed to check for updates')
+    store.setStatus('IDLE')
     return null
   }
 }

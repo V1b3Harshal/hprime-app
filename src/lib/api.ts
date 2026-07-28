@@ -1,4 +1,5 @@
 import axios, { AxiosAdapter, AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import { Capacitor } from '@capacitor/core';
 import { supabase } from '@/lib/supabase';
 import { getFingerprintSync, initFingerprint } from '@/lib/fingerprint';
 
@@ -45,7 +46,7 @@ export const getApiBaseUrl = () => {
     if (envUrl && !envUrl.includes('localhost')) {
         return envUrl;
     }
-    if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
+    if (Capacitor.isNativePlatform() || (typeof window !== 'undefined' && window.location.hostname !== 'localhost')) {
         return 'https://api.hprime.xyz';
     }
     return envUrl || 'http://localhost:3000';
