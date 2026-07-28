@@ -51,32 +51,8 @@ public class MainActivity extends BridgeActivity {
                 settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
             }
 
-            // 1. Extend BridgeWebViewClient to preserve native bridge while blocking ads and redirects
+            // 1. Extend BridgeWebViewClient to preserve native bridge while blocking anti-sandbox/ad scripts
             webView.setWebViewClient(new BridgeWebViewClient(this.getBridge()) {
-                @Override
-                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                    if (request != null && request.getUrl() != null) {
-                        String host = request.getUrl().getHost();
-                        if (host != null) {
-                            host = host.toLowerCase();
-                            // Allow app internal URLs, local assets, and auth origins
-                            if (host.contains("hprime.xyz") || 
-                                host.contains("localhost") || 
-                                host.contains("127.0.0.1") || 
-                                host.contains("supabase.co") || 
-                                host.contains("accounts.google.com")) {
-                                return super.shouldOverrideUrlLoading(view, request);
-                            }
-                        }
-
-                        // Block popups and ad redirects originating inside streaming player iframes
-                        if (!request.isForMainFrame()) {
-                            return true;
-                        }
-                    }
-                    return super.shouldOverrideUrlLoading(view, request);
-                }
-
                 @Override
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                     if (request != null && request.getUrl() != null) {
