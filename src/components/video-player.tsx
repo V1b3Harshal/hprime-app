@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useMemo, useRef } from "react"
 import { api } from "@/lib/api"
+import { supabase } from "@/lib/supabase"
 import { Loader2, AlertCircle } from "lucide-react"
 import { traceAction } from "@/components/activity-tracker"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -383,7 +384,7 @@ export function VideoPlayer({
         return () => {
             window.removeEventListener('message', handleMessage);
 
-            // Resilient 2026 Unmount tracking fallback using navigator.sendBeacon
+            // Resilient unmount tracking fallback using fetch keepalive with auth header
             const { sessionId: finalSession, currentTime: finalTime, duration: finalDur } = stateRef.current;
             if (finalSession && finalTime > 0) {
                 const payload = JSON.stringify({
@@ -394,15 +395,18 @@ export function VideoPlayer({
                 const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3000';
                 const endpointUrl = `${apiBase}/v1/user/session/${finalSession}/progress`;
 
-                if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
-                    const blob = new Blob([payload], { type: 'application/json' });
-                    navigator.sendBeacon(endpointUrl, blob);
-                } else {
-                    api.put(`/v1/user/session/${finalSession}/progress`, {
-                        currentTime: Math.floor(finalTime),
-                        totalDuration: Math.floor(finalDur)
-                    }).catch(err => console.warn("Failed to sync final progress on unmount:", err));
-                }
+                supabase.auth.getSession().then(({ data }) => {
+                    const token = data.session?.access_token;
+                    fetch(endpointUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                        },
+                        body: payload,
+                        keepalive: true
+                    }).catch(() => {});
+                }).catch(() => {});
             }
         };
     }, [season, episode, onEpisodeChange, tmdbId, type, provider, mediaTitle]);
