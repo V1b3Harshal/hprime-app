@@ -42,7 +42,7 @@ public class MainActivity extends BridgeActivity {
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true);
             settings.setJavaScriptCanOpenWindowsAutomatically(false);
-            settings.setSupportMultipleWindows(true);
+            settings.setSupportMultipleWindows(false);
             settings.setMediaPlaybackRequiresUserGesture(false);
 
             // Enable third-party cookies & mixed content for streaming iframe providers

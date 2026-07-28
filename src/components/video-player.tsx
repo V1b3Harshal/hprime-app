@@ -509,44 +509,17 @@ export function VideoPlayer({
 <body>
   <iframe 
     id="inner-player"
+    src="${streamUrl}"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
     sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
     referrerpolicy="no-referrer-when-downgrade"
   ></iframe>
   <script>
-    // 1. Intercept and neutralize popup ads spawned by third-party iframe providers
+    // Neutralize popup ads spawned by third-party iframe providers
     window.open = function() {
       console.log('[HPRIME Shield] Neutralized provider popup ad');
       return null;
     };
-
-    // 2. Fetch sanitized provider HTML via HPRIME backend proxy
-    (async function sanitizeAndLoad() {
-      const iframe = document.getElementById('inner-player');
-      const targetUrl = "${streamUrl}";
-      const proxyApiUrl = "https://api.hprime.xyz/v1/proxy/stream?url=" + encodeURIComponent(targetUrl);
-      try {
-        const res = await fetch(proxyApiUrl);
-        if (res.ok) {
-          let html = await res.text();
-          // Inject base tag into head so relative JS/CSS assets resolve to targetUrl domain
-          const baseTag = '<base href="' + targetUrl + '">';
-          if (html.includes('<head>')) {
-            html = html.replace('<head>', '<head>' + baseTag);
-          } else {
-            html = baseTag + html;
-          }
-          iframe.srcdoc = html;
-        } else {
-          // Direct embed with strict sandbox protection (blocks all window.open popups)
-          iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
-          iframe.src = targetUrl;
-        }
-      } catch (e) {
-        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
-        iframe.src = targetUrl;
-      }
-    })();
 
     document.addEventListener('fullscreenchange', () => {
       window.parent.postMessage({
