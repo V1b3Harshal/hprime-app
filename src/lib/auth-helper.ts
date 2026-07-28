@@ -1,16 +1,16 @@
 import { Capacitor } from '@capacitor/core'
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth'
 import { supabase } from './supabase'
+import { sileo } from './custom-toast'
 
-const ANDROID_CLIENT_ID = '838924024199-isiiq0ljke1ivhl42ukgkvhp09ap62d0.apps.googleusercontent.com'
+// Web Client ID used by Google Play Services to generate server OAuth ID Tokens
 const WEB_CLIENT_ID = '838924024199-oimmen488tn2k97a5o9eh13olsj2ivc6.apps.googleusercontent.com'
 
-// Initialize GoogleAuth for native Android platform with Android Client ID & Web Server Client ID
+// Initialize GoogleAuth for native Android platform
 if (Capacitor.isNativePlatform()) {
   try {
     GoogleAuth.initialize({
-      clientId: ANDROID_CLIENT_ID,
-      serverClientId: WEB_CLIENT_ID,
+      clientId: WEB_CLIENT_ID,
       scopes: ['profile', 'email'],
       grantOfflineAccess: true,
     })
@@ -30,7 +30,7 @@ export async function signOutFromGoogle() {
 }
 
 export async function signInWithGoogle() {
-  // 1. Native Android / iOS 1-Tap Google Auth (No browser redirects, 100% native Android dialog)
+  // 1. Native Android 1-Tap Google Auth
   if (Capacitor.isNativePlatform()) {
     try {
       // Force clear cached account session so native account picker list always appears
@@ -40,7 +40,7 @@ export async function signInWithGoogle() {
       const idToken = googleUser?.authentication?.idToken
 
       if (!idToken) {
-        throw new Error('Google Sign-In failed to retrieve ID token.')
+        throw new Error('Google Sign-In returned empty ID token. Check Google Cloud OAuth setup.')
       }
 
       const { data, error } = await supabase.auth.signInWithIdToken({
@@ -51,8 +51,13 @@ export async function signInWithGoogle() {
       if (error) throw error
       return data
     } catch (nativeErr: any) {
-      console.error('Native Google Auth Error:', nativeErr)
-      throw new Error(nativeErr?.message || 'Native Google Sign-In failed.')
+      console.error('🚨 Native Google Auth Error:', nativeErr)
+      const detail = typeof nativeErr === 'object' ? (nativeErr?.message || nativeErr?.error || JSON.stringify(nativeErr)) : String(nativeErr)
+      sileo.error({
+        title: 'Google Sign-In Diagnostic',
+        description: detail
+      })
+      throw new Error(`Google Sign-In Error: ${detail}`)
     }
   }
 

@@ -23,9 +23,13 @@ export function SiteHeader() {
         const timer = setTimeout(() => setSigningIn(false), 8000)
         try {
             await signInWithGoogle()
-        } catch (err) {
+        } catch (err: any) {
             console.error("Google Sign-In Error:", err)
-            openAuthModal({ title: "Sign in to continue" })
+            const msg = err?.message || "Sign-in failed."
+            openAuthModal({ 
+                title: "Sign in to continue",
+                description: msg
+            })
             setSigningIn(false)
             clearTimeout(timer)
         }
