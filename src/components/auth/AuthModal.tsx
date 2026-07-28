@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { X, Loader2, CheckCircle2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { signInWithGoogle } from '@/lib/auth-helper'
 import { useAuthModalStore } from '@/stores/useAuthModalStore'
 
 export function AuthModal() {
@@ -29,15 +30,18 @@ export function AuthModal() {
     setErrorMsg(null)
     const timer = setTimeout(() => setLoading(false), 8000)
     try {
-      const redirectUrl = `${window.location.origin}/auth/callback`
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: redirectUrl,
-        },
-      })
-
-      if (error) throw error
+      if (provider === 'google') {
+        await signInWithGoogle()
+      } else {
+        const redirectUrl = `${window.location.origin}/auth/callback`
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider,
+          options: {
+            redirectTo: redirectUrl,
+          },
+        })
+        if (error) throw error
+      }
     } catch (err) {
       console.error('OAuth sign-in error:', err)
       const msg = err instanceof Error ? err.message : 'Sign-in failed.'

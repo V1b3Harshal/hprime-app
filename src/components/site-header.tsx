@@ -9,6 +9,7 @@ import { NavbarSettings } from "@/components/navbar-settings"
 import { useSearchModal } from "@/components/search-modal-provider"
 import { useAuthModalStore } from "@/stores/useAuthModalStore"
 import { supabase } from "@/lib/supabase"
+import { signInWithGoogle } from "@/lib/auth-helper"
 import { Search, Loader2 } from "lucide-react"
 
 export function SiteHeader() {
@@ -21,14 +22,7 @@ export function SiteHeader() {
         setSigningIn(true)
         const timer = setTimeout(() => setSigningIn(false), 8000)
         try {
-            const redirectUrl = `${window.location.origin}/auth/callback`
-            const { error } = await supabase.auth.signInWithOAuth({
-                provider: 'google',
-                options: {
-                    redirectTo: redirectUrl,
-                },
-            })
-            if (error) throw error
+            await signInWithGoogle()
         } catch (err) {
             console.error("Google Sign-In Error:", err)
             openAuthModal({ title: "Sign in to continue" })
