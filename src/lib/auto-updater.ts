@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { CapacitorUpdater } from '@capgo/capacitor-updater'
 import { API_BASE_URL } from './api'
 import { sileo } from './custom-toast'
+import { useUpdateStore } from '@/stores/useUpdateStore'
 
 export interface UpdateManifest {
   success: boolean
@@ -18,29 +19,66 @@ export interface UpdateManifest {
 }
 
 export async function checkAndApplyUpdates(): Promise<UpdateManifest | null> {
+  const store = useUpdateStore.getState()
+  store.setStatus('CHECKING')
+
   if (!Capacitor.isNativePlatform()) {
+    store.setStatus('IDLE')
     return null
   }
 
   try {
-    // 1. Notify CapacitorUpdater that app loaded successfully (Safety Checkpoint for Auto-Rollback)
+    // 1. Safety Checkpoint for Auto-Rollback
     await CapacitorUpdater.notifyAppReady().catch(() => {})
 
-    // 2. Fetch Version Manifest from secure backend
+    // Add progress listener
+    CapacitorUpdater.addListener('download' as any, (info: any) => {
+      if (info?.percent !== undefined) {
+        store.setProgress(Math.round(info.percent))
+      }
+    })
+
+    // 2. Fetch Version Manifest
     const currentVersion = '1.0.0'
     const res = await fetch(`${API_BASE_URL}/v1/app/check-update?platform=android&version=${currentVersion}`)
-    if (!res.ok) return null
+    if (!res.ok) {
+      store.setStatus('IDLE')
+      return null
+    }
 
     const manifest: UpdateManifest = await res.json()
-    if (!manifest || !manifest.success) return null
+    if (!manifest || !manifest.success) {
+      store.setStatus('IDLE')
+      return null
+    }
 
-    // 3. Level 1: Over-The-Air (OTA) Instant Web Bundle Update
+    store.setManifest(manifest)
+
+    // Check if any update is available
+    if (manifest.has_ota_update || manifest.has_native_update) {
+      store.setStatus('AVAILABLE')
+    } else {
+      store.setStatus('IDLE')
+    }
+
+    return manifest
+  } catch (err: any) {
+    console.warn('⚠️ [AUTO UPDATER ERROR]:', err)
+    store.setError(err?.message || 'Failed to check for updates')
+    return null
+  }
+}
+
+export async function performUpdateNow(): Promise<void> {
+  const store = useUpdateStore.getState()
+  const manifest = store.manifest
+  if (!manifest) return
+
+  try {
+    // Level 1: Instant OTA Web Bundle Update
     if (manifest.has_ota_update && manifest.download_url) {
-      console.log('🚀 [OTA UPDATER]: New web bundle detected. Downloading...')
-      sileo.info({
-        title: 'Update Available',
-        description: 'Downloading latest HPRIME performance improvements in background...'
-      })
+      store.setStatus('DOWNLOADING')
+      store.setProgress(10)
 
       const versionObj = await CapacitorUpdater.download({
         url: manifest.download_url,
@@ -49,26 +87,24 @@ export async function checkAndApplyUpdates(): Promise<UpdateManifest | null> {
       })
 
       if (versionObj) {
-        console.log('✅ [OTA UPDATER]: Bundle verified & downloaded. Applying update...')
+        store.setStatus('APPLYING')
+        store.setProgress(100)
         await CapacitorUpdater.set({ id: versionObj.id })
+        store.setStatus('SUCCESS')
         sileo.success({
-          title: 'Update Ready',
-          description: 'HPRIME updated successfully!'
+          title: 'Update Installed',
+          description: 'HPRIME has been updated to the latest version!'
         })
       }
+    } 
+    // Level 2: Native APK Download & PackageInstaller
+    else if (manifest.has_native_update && manifest.apk_url) {
+      store.setStatus('DOWNLOADING')
+      window.open(manifest.apk_url, '_system')
+      store.setStatus('SUCCESS')
     }
-
-    // 4. Level 2: Native APK Auto-Installer Prompt
-    if (manifest.has_native_update && manifest.apk_url) {
-      sileo.info({
-        title: 'New HPRIME App Version',
-        description: `v${manifest.latest_version} available. Tap to update your app.`
-      })
-    }
-
-    return manifest
-  } catch (err) {
-    console.warn('⚠️ [AUTO UPDATER ERROR]:', err)
-    return null
+  } catch (err: any) {
+    console.error('Update install error:', err)
+    store.setError(err?.message || 'Update failed to install.')
   }
 }

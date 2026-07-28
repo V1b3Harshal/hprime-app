@@ -1,5 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router'
 import { AuthModal } from '../components/auth/AuthModal'
+import { UpdateBanner } from '../components/UpdateBanner'
 import { AuthProvider } from '@/components/auth-provider'
 import { UserContentProvider } from '@/components/user-content-provider'
 import { PanelProvider } from '@/components/panel-provider'
@@ -32,6 +33,7 @@ function RootLayout() {
                       <SiteFooter />
                     </div>
                     <AuthModal />
+                    <UpdateBanner />
                   </SearchModalProvider>
                 </MediaModalProvider>
               </SettingsProvider>
