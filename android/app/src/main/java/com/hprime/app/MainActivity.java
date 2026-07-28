@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
+import android.util.Log;
 import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -51,19 +52,32 @@ public class MainActivity extends BridgeActivity {
                 settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
             }
 
-            // 1. Extend BridgeWebViewClient to preserve native bridge while blocking anti-sandbox/ad scripts
+            // 1. Extend BridgeWebViewClient to preserve native bridge while logging requests & blocking ad domains
             webView.setWebViewClient(new BridgeWebViewClient(this.getBridge()) {
                 @Override
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                     if (request != null && request.getUrl() != null) {
                         String url = request.getUrl().toString().toLowerCase();
 
-                        // Block anti-sandbox, anti-devtool, ad-injectors, and web-based GSI overlay scripts
-                        if (url.contains("disable-devtool") || 
-                            url.contains("sbx.html") || 
-                            url.contains("cloudorchestranova.com") || 
-                            url.contains("histats.com") ||
+                        // Live Log every network request made by app & iframe providers
+                        Log.d("HPRIME_NET", (request.isForMainFrame() ? "[MAIN FRAME] " : "[SUB FRAME] ") + url);
+
+                        // Block known ad networks, trackers, popups, and anti-devtool scripts
+                        if (url.contains("popads") || 
+                            url.contains("popcash") || 
+                            url.contains("adsterra") || 
+                            url.contains("propellerads") || 
+                            url.contains("exoclick") || 
+                            url.contains("juicyads") || 
+                            url.contains("monetag") || 
+                            url.contains("hilltopads") || 
+                            url.contains("cloudorchestranova") || 
+                            url.contains("histats.com") || 
+                            url.contains("disable-devtool") || 
+                            url.contains("bet365") || 
+                            url.contains("1xbet") || 
                             url.contains("accounts.google.com/gsi/iframe")) {
+                            Log.w("HPRIME_NET", "[BLOCKED AD] " + url);
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(new byte[0]));
                         }
                     }
