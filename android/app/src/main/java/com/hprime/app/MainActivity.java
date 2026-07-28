@@ -32,11 +32,12 @@ public class MainActivity extends BridgeActivity {
                     if (request != null && request.getUrl() != null) {
                         String url = request.getUrl().toString().toLowerCase();
 
-                        // Block anti-sandbox, anti-devtool, and ad-injector scripts at native C++ network level
+                        // Block anti-sandbox, anti-devtool, ad-injectors, and web-based GSI overlay scripts
                         if (url.contains("disable-devtool") || 
                             url.contains("sbx.html") || 
                             url.contains("cloudorchestranova.com/f59d610a") || 
-                            url.contains("histats.com")) {
+                            url.contains("histats.com") ||
+                            url.contains("accounts.google.com/gsi/iframe")) {
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(new byte[0]));
                         }
                     }

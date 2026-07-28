@@ -7,6 +7,8 @@ import './index.css'
 import { rootRoute } from './routes/__root'
 import { indexRoute } from './routes/index'
 import { authCallbackRoute } from './routes/auth.callback'
+import { privacyRoute } from './routes/privacy'
+import { termsRoute } from './routes/terms'
 
 // Global Error & Freeze Diagnostics
 if (typeof window !== 'undefined') {
@@ -19,7 +21,7 @@ if (typeof window !== 'undefined') {
 }
 
 // 1. Create Route Tree
-const routeTree = rootRoute.addChildren([indexRoute, authCallbackRoute])
+const routeTree = rootRoute.addChildren([indexRoute, authCallbackRoute, privacyRoute, termsRoute])
 
 // 2. Create TanStack Router Instance
 const router = createRouter({ 

@@ -6,6 +6,9 @@ import { supabase } from "@/lib/supabase"
 import { useNavigate, useLocation } from "@tanstack/react-router"
 import { sileo } from "@/lib/custom-toast"
 import { useUserStore } from "@/stores/useUserStore"
+import { useAuthModalStore } from "@/stores/useAuthModalStore"
+import { signOutFromGoogle } from "@/lib/auth-helper"
+import { checkAndApplyUpdates } from "@/lib/auto-updater"
 import { api, API_BASE_URL } from "@/lib/api"
 
 type AuthContextType = {
@@ -63,6 +66,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     useEffect(() => {
+        // Trigger secure background auto-updater check
+        checkAndApplyUpdates().catch(() => {})
+
         // Initial session hydration
         supabase.auth.getSession().then(({ data: { session: initSession } }) => {
             updateLocalAuthState(initSession)
@@ -114,6 +120,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 // If user logged in or token refreshed successfully
                 if (currentSession) {
                     updateLocalAuthState(currentSession)
+                    if (event === 'SIGNED_IN') {
+                        useAuthModalStore.getState().closeModal()
+                        sileo.success({ title: "Welcome back!", description: `Signed in as ${currentSession.user?.email || 'User'}` })
+                    }
                 } else {
                     updateLocalAuthState(null)
                 }
@@ -201,8 +211,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         if (!isLoading && session && typeof window !== 'undefined') {
             const isRecoveryMode = localStorage.getItem('password_recovery_mode') === 'true'
-            if (isRecoveryMode && location.pathname !== '/auth/update-password') {
-                navigate({ to: '/auth/update-password' })
+            if (isRecoveryMode && (location.pathname as string) !== '/auth/update-password') {
+                navigate({ to: '/auth/update-password' as any })
             }
         }
     }, [location.pathname, session, isLoading, navigate])
@@ -246,6 +256,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
             storeLogout()
             updateLocalAuthState(null)
+            await signOutFromGoogle()
             await supabase.auth.signOut()
             navigate({ to: '/' })
         })

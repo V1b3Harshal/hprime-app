@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { X, Loader2, CheckCircle2 } from 'lucide-react'
+import { X, Loader2, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { supabase } from '@/lib/supabase'
 import { signInWithGoogle } from '@/lib/auth-helper'
 import { useAuthModalStore } from '@/stores/useAuthModalStore'
@@ -28,10 +29,14 @@ export function AuthModal() {
   const handleOAuthLogin = async (provider: 'google' | 'facebook') => {
     setLoading(true)
     setErrorMsg(null)
-    const timer = setTimeout(() => setLoading(false), 8000)
+    const timer = setTimeout(() => setLoading(false), 10000)
     try {
       if (provider === 'google') {
-        await signInWithGoogle()
+        const result = await signInWithGoogle()
+        // If native GoogleAuth or Supabase auth completed successfully, close modal
+        if (result && 'session' in result && result.session) {
+          closeModal()
+        }
       } else {
         const redirectUrl = `${window.location.origin}/auth/callback`
         const { error } = await supabase.auth.signInWithOAuth({
@@ -53,8 +58,8 @@ export function AuthModal() {
 
   if (!isOpen) return null
 
-  const displayTitle = title || "Sign in to continue"
-  const displayDesc = description || "Sign in to sync your progress, save your watchlist, and continue watching seamlessly across your devices."
+  const displayTitle = title || "Welcome to HPRIME"
+  const displayDesc = description || "Sign in to sync your watch history, access your saved watchlist, and enjoy seamless streaming across all your devices."
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
     e.stopPropagation()
@@ -72,69 +77,76 @@ export function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/20 pointer-events-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md pointer-events-auto animate-in fade-in duration-300"
       onClick={handleBackdropClick}
       onMouseDown={(e) => e.stopPropagation()}
       onTouchStart={(e) => e.stopPropagation()}
     >
       <div 
-        className="relative w-full max-w-[420px] rounded-3xl bg-[#0a0a0a]/94 backdrop-blur-2xl border-none shadow-2xl shadow-black/90 overflow-hidden text-white p-7 sm:p-9"
+        className="relative w-full max-w-[420px] rounded-3xl bg-zinc-950/90 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-purple-950/20 overflow-hidden text-white p-7 sm:p-9 animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        {/* Close Button - 50% opacity, rounded-full hover background */}
+        {/* Subtle Ambient Glow Effect */}
+        <div className="absolute -top-24 -left-24 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
+
+        {/* Close Button */}
         <button
           onClick={handleCloseButtonClick}
           disabled={loading}
-          className="absolute right-5 top-5 rounded-full p-2 text-white/50 hover:bg-white/10 hover:text-white transition-all border-none bg-transparent cursor-pointer z-20 focus:outline-none disabled:opacity-30"
+          className="absolute right-5 top-5 rounded-full p-2 text-zinc-400 hover:bg-white/10 hover:text-white transition-all border-none bg-transparent cursor-pointer z-20 focus:outline-none disabled:opacity-30"
           aria-label="Close modal"
         >
           <X className="h-4 w-4" />
         </button>
 
-        {/* Header with Breathing Room */}
-        <div className="flex flex-col items-center text-center mt-1 mb-6">
+        {/* Header Icon & Title */}
+        <div className="flex flex-col items-center text-center mt-2 mb-6">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-500/20 to-indigo-500/20 border border-purple-500/30 flex items-center justify-center mb-4 text-purple-400 shadow-inner">
+            <Sparkles className="w-6 h-6" />
+          </div>
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug">
             {displayTitle}
           </h2>
-          <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-zinc-400 max-w-[320px]">
+          <p className="mt-2 text-xs sm:text-sm leading-relaxed text-zinc-400 max-w-[320px]">
             {displayDesc}
           </p>
         </div>
 
-        {/* Account Utility Value-Props (Neutral Icons, Account-Focused Copy) */}
-        <div className="my-6 rounded-xl bg-white/[0.03] p-4 space-y-3 border-none">
+        {/* Value Propositions */}
+        <div className="my-6 rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4 space-y-3">
           <div className="flex items-center gap-3 text-xs sm:text-sm text-zinc-300 font-medium">
-            <CheckCircle2 className="w-4 h-4 text-white/70 shrink-0" />
-            <span>Resume watching where you left off</span>
+            <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" />
+            <span>Sync watch progress across devices</span>
           </div>
           <div className="flex items-center gap-3 text-xs sm:text-sm text-zinc-300 font-medium">
-            <CheckCircle2 className="w-4 h-4 text-white/70 shrink-0" />
-            <span>Save your favorites and watchlist</span>
+            <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" />
+            <span>Save unlimited movies & shows</span>
           </div>
           <div className="flex items-center gap-3 text-xs sm:text-sm text-zinc-300 font-medium">
-            <CheckCircle2 className="w-4 h-4 text-white/70 shrink-0" />
-            <span>Get personalized recommendations</span>
+            <ShieldCheck className="w-4 h-4 text-purple-400 shrink-0" />
+            <span>1-Tap secure native login</span>
           </div>
         </div>
 
         {errorMsg && (
-          <div className="mb-4 rounded-md bg-red-500/10 p-3 text-center text-xs text-red-400 border-none">
+          <div className="mb-4 rounded-xl bg-red-500/10 border border-red-500/20 p-3 text-center text-xs text-red-400">
             {errorMsg}
           </div>
         )}
 
-        {/* Official High-Contrast White Google CTA Button */}
+        {/* Premium Google Sign-In Button */}
         <div className="mt-6">
           <button
             onClick={() => handleOAuthLogin('google')}
             disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-lg bg-white hover:bg-zinc-100 active:scale-[0.98] px-5 py-3 text-sm font-semibold text-zinc-950 transition-all border-none cursor-pointer disabled:opacity-60 shadow-md shadow-black/20"
+            className="group relative flex w-full items-center justify-center gap-3 rounded-xl bg-white hover:bg-zinc-100 active:scale-[0.98] px-5 py-3.5 text-sm font-semibold text-zinc-950 transition-all border-none cursor-pointer disabled:opacity-60 shadow-lg shadow-white/5"
           >
             {loading ? (
-              <div className="flex items-center gap-2 text-zinc-950">
+              <div className="flex items-center gap-2 text-zinc-950 font-medium">
                 <Loader2 className="h-4 w-4 animate-spin text-zinc-950" />
-                <span>Signing in...</span>
+                <span>Signing in with Google...</span>
               </div>
             ) : (
               <>
@@ -162,9 +174,25 @@ export function AuthModal() {
           </button>
         </div>
 
-        {/* Tiny Reassuring Privacy / Terms Note */}
+        {/* Working In-App Links for Terms & Privacy Policy */}
         <p className="mt-5 text-center text-[11px] text-zinc-500 font-normal leading-normal">
-          By continuing, you agree to our Terms and Privacy Policy.
+          By continuing, you agree to our{' '}
+          <Link
+            to="/terms"
+            onClick={closeModal}
+            className="text-zinc-400 hover:text-white underline underline-offset-2 transition-colors cursor-pointer"
+          >
+            Terms of Service
+          </Link>{' '}
+          and{' '}
+          <Link
+            to="/privacy"
+            onClick={closeModal}
+            className="text-zinc-400 hover:text-white underline underline-offset-2 transition-colors cursor-pointer"
+          >
+            Privacy Policy
+          </Link>
+          .
         </p>
       </div>
     </div>
