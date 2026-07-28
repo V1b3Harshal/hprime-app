@@ -31,9 +31,6 @@ export async function signInWithGoogle() {
   // 1. Native Android 1-Tap Google Auth (Android 14/15 Credential Manager)
   if (Capacitor.isNativePlatform()) {
     try {
-      // Clear cached session so account picker bottom sheet pops up every time
-      await SocialLogin.logout({ provider: 'google' }).catch(() => {})
-
       const response = await SocialLogin.login({
         provider: 'google',
         options: {
