@@ -183,25 +183,6 @@ export function GlobalActivityTracker() {
         }
         window.addEventListener('app-trace', handleTrace)
 
-        // 4. DevTools Detection
-        let devtoolsOpen = false;
-        const detectDevTools = () => {
-            const widthThreshold = window.outerWidth - window.innerWidth > 160;
-            const heightThreshold = window.outerHeight - window.innerHeight > 160;
-            
-            if (widthThreshold || heightThreshold) {
-                if (!devtoolsOpen) {
-                    devtoolsOpen = true;
-                    trackEvent('Opened DevTools', { path: window.location.pathname });
-                }
-            } else {
-                devtoolsOpen = false;
-            }
-        };
-
-        window.addEventListener('resize', detectDevTools);
-        detectDevTools();
-
         // Update on path or search params change
         const currentParamsStr = searchParams.toString()
         if (lastTrackedPath.current !== pathname || lastTrackedParams.current !== currentParamsStr) {
@@ -219,7 +200,6 @@ export function GlobalActivityTracker() {
             window.removeEventListener('keydown', resetIdle)
             window.removeEventListener('scroll', resetIdle)
             window.removeEventListener('click', resetIdle)
-            window.removeEventListener('resize', detectDevTools)
             document.removeEventListener('visibilitychange', onVisibilityChange)
         }
     }, [user?.id, pathname, searchParams, loading, sendSyncSession])

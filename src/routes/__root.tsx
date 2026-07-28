@@ -9,7 +9,6 @@ import { MediaModalProvider } from '@/components/media-modal-provider'
 import { SearchModalProvider } from '@/components/search-modal-provider'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
-import { SecurityShield } from '@/components/security-shield'
 
 export const rootRoute = createRootRoute({
   component: RootLayout,
@@ -33,7 +32,6 @@ function RootLayout() {
                       <SiteFooter />
                     </div>
                     <AuthModal />
-                    <SecurityShield />
                   </SearchModalProvider>
                 </MediaModalProvider>
               </SettingsProvider>
