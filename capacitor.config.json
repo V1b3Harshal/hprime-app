@@ -3,10 +3,10 @@
   "appName": "HPRIME",
   "webDir": "dist",
   "plugins": {
-    "GoogleAuth": {
-      "scopes": ["profile", "email"],
-      "serverClientId": "838924024199-oimmen488tn2k97a5o9eh13olsj2ivc6.apps.googleusercontent.com",
-      "forceCodeForRefreshToken": true
+    "SocialLogin": {
+      "providers": {
+        "google": true
+      }
     },
     "CapacitorUpdater": {
       "autoUpdate": false,

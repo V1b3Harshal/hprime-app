@@ -8,7 +8,6 @@ import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.BridgeWebChromeClient;
-import com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth;
 import java.io.ByteArrayInputStream;
 
 public class MainActivity extends BridgeActivity {

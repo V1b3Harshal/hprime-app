@@ -1,46 +1,50 @@
 import { Capacitor } from '@capacitor/core'
-import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth'
+import { SocialLogin } from '@capgo/capacitor-social-login'
 import { supabase } from './supabase'
 import { sileo } from './custom-toast'
 
-// Web Client ID used by Google Play Services to generate server OAuth ID Tokens
+// Web Client ID registered in Google Cloud Console
 const WEB_CLIENT_ID = '838924024199-oimmen488tn2k97a5o9eh13olsj2ivc6.apps.googleusercontent.com'
 
-// Initialize GoogleAuth for native Android platform
+// Initialize SocialLogin for native Android platform using modern Credential Manager
 if (Capacitor.isNativePlatform()) {
-  try {
-    GoogleAuth.initialize({
-      clientId: WEB_CLIENT_ID,
-      scopes: ['profile', 'email'],
-      grantOfflineAccess: true,
-    })
-  } catch (e) {
-    console.warn('GoogleAuth init failed:', e)
-  }
+  SocialLogin.initialize({
+    google: {
+      webClientId: WEB_CLIENT_ID,
+    },
+  }).catch((e) => {
+    console.warn('SocialLogin init failed:', e)
+  })
 }
 
 export async function signOutFromGoogle() {
   if (Capacitor.isNativePlatform()) {
     try {
-      await GoogleAuth.signOut()
+      await SocialLogin.logout({ provider: 'google' })
     } catch (e) {
-      console.warn('GoogleAuth signOut failed/ignored:', e)
+      console.warn('SocialLogin logout failed/ignored:', e)
     }
   }
 }
 
 export async function signInWithGoogle() {
-  // 1. Native Android 1-Tap Google Auth
+  // 1. Native Android 1-Tap Google Auth (Android 14/15 Credential Manager)
   if (Capacitor.isNativePlatform()) {
     try {
-      // Force clear cached account session so native account picker list always appears
-      await GoogleAuth.signOut().catch(() => {})
+      // Clear cached session so account picker bottom sheet pops up every time
+      await SocialLogin.logout({ provider: 'google' }).catch(() => {})
 
-      const googleUser = await GoogleAuth.signIn()
-      const idToken = googleUser?.authentication?.idToken
+      const response = await SocialLogin.login({
+        provider: 'google',
+        options: {
+          scopes: ['profile', 'email'],
+        },
+      })
 
+      const res = response.result as any
+      const idToken = res?.idToken || res?.token || res?.authentication?.idToken
       if (!idToken) {
-        throw new Error('Google Sign-In returned empty ID token. Check Google Cloud OAuth setup.')
+        throw new Error('Google Sign-In returned empty ID token.')
       }
 
       const { data, error } = await supabase.auth.signInWithIdToken({
@@ -54,7 +58,7 @@ export async function signInWithGoogle() {
       console.error('🚨 Native Google Auth Error:', nativeErr)
       const detail = typeof nativeErr === 'object' ? (nativeErr?.message || nativeErr?.error || JSON.stringify(nativeErr)) : String(nativeErr)
       sileo.error({
-        title: 'Google Sign-In Diagnostic',
+        title: 'Google Sign-In Error',
         description: detail
       })
       throw new Error(`Google Sign-In Error: ${detail}`)
