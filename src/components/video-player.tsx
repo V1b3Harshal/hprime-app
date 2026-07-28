@@ -531,9 +531,12 @@ export function VideoPlayer({
           const html = await res.text();
           iframe.srcdoc = html;
         } else {
+          // If provider Cloudflare blocks datacenter IP, fall back to direct unsandboxed iframe src
+          iframe.removeAttribute('sandbox');
           iframe.src = targetUrl;
         }
       } catch (e) {
+        iframe.removeAttribute('sandbox');
         iframe.src = targetUrl;
       }
     })();
