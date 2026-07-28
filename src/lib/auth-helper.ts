@@ -33,9 +33,7 @@ export async function signInWithGoogle() {
     try {
       const response = await SocialLogin.login({
         provider: 'google',
-        options: {
-          scopes: ['profile', 'email'],
-        },
+        options: {},
       })
 
       const res = response.result as any
