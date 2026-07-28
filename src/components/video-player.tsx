@@ -509,7 +509,6 @@ export function VideoPlayer({
 <body>
   <iframe 
     id="inner-player"
-    src="${streamUrl}" 
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
     sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
     referrerpolicy="no-referrer-when-downgrade"
@@ -521,20 +520,28 @@ export function VideoPlayer({
       return null;
     };
 
-    // 2. Neutralize sbx.js anti-sandbox detector traps
-    try {
-      const origErrorToString = Error.prototype.toString;
-      Error.prototype.toString = function() {
-        return origErrorToString.call(this).replace(/sandbox/gi, 'protected');
-      };
-      if (navigator.plugins) {
-        try {
-          Object.defineProperty(navigator, 'plugins', {
-            get: () => ({ namedItem: () => null })
-          });
-        } catch(e) {}
+    // 2. Fetch provider HTML from user's IP and sanitize anti-sandbox scripts before rendering
+    (async function sanitizeAndLoad() {
+      const iframe = document.getElementById('inner-player');
+      const targetUrl = "${streamUrl}";
+      try {
+        const res = await fetch(targetUrl, {
+          headers: { 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }
+        });
+        if (res.ok) {
+          let html = await res.text();
+          // Strip sbx.js and disable-devtool script tags & functions
+          html = html.replace(/<script[^>]*sbx\.js[^>]*><\/script>/gi, '');
+          html = html.replace(/function\s+dtc_sbx\(\)[\s\S]*?dtc_sbx\(\);/gi, '');
+          html = html.replace(/<script[^>]*disable-devtool[^>]*><\/script>/gi, '');
+          iframe.srcdoc = html;
+        } else {
+          iframe.src = targetUrl;
+        }
+      } catch (e) {
+        iframe.src = targetUrl;
       }
-    } catch(e) {}
+    })();
 
     document.addEventListener('fullscreenchange', () => {
       window.parent.postMessage({
