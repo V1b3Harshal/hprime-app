@@ -8,12 +8,14 @@ import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.BridgeWebChromeClient;
+import com.codetrixstudio.capacitor.GoogleAuth.GoogleAuth;
 import java.io.ByteArrayInputStream;
 
 public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(GoogleAuth.class);
         super.onCreate(savedInstanceState);
 
         WebView webView = this.getBridge().getWebView();
