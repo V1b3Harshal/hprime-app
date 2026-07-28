@@ -511,6 +511,7 @@ export function VideoPlayer({
     id="inner-player"
     src="${streamUrl}" 
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+    sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
     referrerpolicy="no-referrer-when-downgrade"
   ></iframe>
   <script>
