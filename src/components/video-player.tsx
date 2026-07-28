@@ -511,14 +511,31 @@ export function VideoPlayer({
     id="inner-player"
     src="${streamUrl}" 
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+    sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
     referrerpolicy="no-referrer-when-downgrade"
   ></iframe>
   <script>
-    // Intercept and neutralize popup ads spawned by third-party iframe providers
+    // 1. Intercept and neutralize popup ads spawned by third-party iframe providers
     window.open = function() {
       console.log('[HPRIME Shield] Neutralized provider popup ad');
       return null;
     };
+
+    // 2. Neutralize sbx.js anti-sandbox detector traps
+    try {
+      const origErrorToString = Error.prototype.toString;
+      Error.prototype.toString = function() {
+        return origErrorToString.call(this).replace(/sandbox/gi, 'protected');
+      };
+      if (navigator.plugins) {
+        try {
+          Object.defineProperty(navigator, 'plugins', {
+            get: () => ({ namedItem: () => null })
+          });
+        } catch(e) {}
+      }
+    } catch(e) {}
+
     document.addEventListener('fullscreenchange', () => {
       window.parent.postMessage({
         source: 'hprime_player_shield',
