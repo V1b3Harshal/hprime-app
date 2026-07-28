@@ -1,0 +1,9 @@
+{
+  "appId": "com.hprime.app",
+  "appName": "HPRIME",
+  "webDir": "dist",
+  "server": {
+    "url": "https://hprime.xyz",
+    "cleartext": true
+  }
+}
