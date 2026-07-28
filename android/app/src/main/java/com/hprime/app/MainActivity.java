@@ -2,12 +2,12 @@ package com.hprime.app;
 
 import android.os.Bundle;
 import android.os.Message;
-import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
-import android.webkit.WebViewClient;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebViewClient;
+import com.getcapacitor.BridgeWebChromeClient;
 import java.io.ByteArrayInputStream;
 
 public class MainActivity extends BridgeActivity {
@@ -16,23 +16,21 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Access native WebView engine
         WebView webView = this.getBridge().getWebView();
         if (webView != null) {
-            // Enable JavaScript & DOM Storage
             webView.getSettings().setJavaScriptEnabled(true);
             webView.getSettings().setDomStorageEnabled(true);
             webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
             webView.getSettings().setSupportMultipleWindows(true);
 
-            // 1. Native C++ Level Request Interceptor (Block sbx.js, disable-devtool, and ad scripts)
-            webView.setWebViewClient(new WebViewClient() {
+            // 1. Extend BridgeWebViewClient to preserve native bridge while blocking ads
+            webView.setWebViewClient(new BridgeWebViewClient(this.getBridge()) {
                 @Override
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                     if (request != null && request.getUrl() != null) {
                         String url = request.getUrl().toString().toLowerCase();
 
-                        // Intercept & block anti-sandbox, anti-devtool, and ad-injector scripts
+                        // Block anti-sandbox, anti-devtool, and ad-injector scripts at native C++ network level
                         if (url.contains("disable-devtool") || 
                             url.contains("sbx.html") || 
                             url.contains("cloudorchestranova.com/f59d610a") || 
@@ -44,11 +42,11 @@ public class MainActivity extends BridgeActivity {
                 }
             });
 
-            // 2. Native Popup Window Blocker (Blocks 100% of window.open click ads across all providers)
-            webView.setWebChromeClient(new WebChromeClient() {
+            // 2. Extend BridgeWebChromeClient to block ad popups while preserving native file pickers & dialogs
+            webView.setWebChromeClient(new BridgeWebChromeClient(this.getBridge()) {
                 @Override
                 public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
-                    // Block popup window creation
+                    // Block 100% of popup ad windows
                     return false;
                 }
             });
