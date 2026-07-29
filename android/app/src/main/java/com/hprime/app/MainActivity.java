@@ -128,11 +128,16 @@ public class MainActivity extends BridgeActivity {
                                 Map<String, String> headers = request.getRequestHeaders();
                                 if (headers != null) {
                                     for (Map.Entry<String, String> entry : headers.entrySet()) {
-                                        conn.setRequestProperty(entry.getKey(), entry.getValue());
+                                        if (!entry.getKey().equalsIgnoreCase("X-Requested-With")) {
+                                            conn.setRequestProperty(entry.getKey(), entry.getValue());
+                                        }
                                     }
                                 }
                                 conn.setRequestProperty("Referer", "https://vidsrc-embed.ru/");
                                 conn.setRequestProperty("Origin", "https://vidsrc-embed.ru");
+                                conn.setRequestProperty("Sec-Fetch-Dest", "iframe");
+                                conn.setRequestProperty("Sec-Fetch-Mode", "navigate");
+                                conn.setRequestProperty("Sec-Fetch-Site", "cross-site");
 
                                 String mimeType = "text/html";
                                 String encoding = "UTF-8";
