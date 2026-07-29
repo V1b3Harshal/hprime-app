@@ -121,6 +121,10 @@ public class MainActivity extends BridgeActivity {
                             url.contains("clarity.ms") || 
                             url.contains("yandex.ru") || 
                             url.contains("ecologystoter") || 
+                            url.contains("developdomicile") || 
+                            url.contains("dolesdao") || 
+                            url.contains("kinesiskaleidoscope") || 
+                            url.contains("whilstmiaoued") || 
                             url.contains("accounts.google.com/gsi/iframe")) {
                             Log.w("HPRIME_NET", "[BLOCKED AD] " + url);
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(new byte[0]));
