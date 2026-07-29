@@ -17,6 +17,9 @@ import com.getcapacitor.PluginHandle;
 import ee.forgr.capacitor.social.login.GoogleProvider;
 import ee.forgr.capacitor.social.login.SocialLoginPlugin;
 import java.io.ByteArrayInputStream;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.List;
 
 public class MainActivity extends BridgeActivity {
 
@@ -111,6 +114,49 @@ public class MainActivity extends BridgeActivity {
                             Log.w("HPRIME_NET", "[STUBBED DISABLE-DEVTOOL] " + url);
                             byte[] stub = "window.DisableDevtool=function(){};window.disableDevtool=function(){};".getBytes(java.nio.charset.StandardCharsets.UTF_8);
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(stub));
+                        }
+
+                        // Override Referer header for VidSrc key exchange scripts so they never block WebView/android-app origins
+                        if (url.contains("cloudorchestranova.com") || url.contains("vsembed.ru")) {
+                            try {
+                                java.net.URL requestUrl = new java.net.URL(request.getUrl().toString());
+                                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) requestUrl.openConnection();
+                                conn.setRequestMethod(request.getMethod());
+                                conn.setConnectTimeout(8000);
+                                conn.setReadTimeout(8000);
+
+                                Map<String, String> headers = request.getRequestHeaders();
+                                if (headers != null) {
+                                    for (Map.Entry<String, String> entry : headers.entrySet()) {
+                                        conn.setRequestProperty(entry.getKey(), entry.getValue());
+                                    }
+                                }
+                                conn.setRequestProperty("Referer", "https://vidsrc-embed.ru/");
+                                conn.setRequestProperty("Origin", "https://vidsrc-embed.ru");
+
+                                String mimeType = "text/html";
+                                String encoding = "UTF-8";
+                                String contentType = conn.getContentType();
+                                if (contentType != null) {
+                                    String[] parts = contentType.split(";");
+                                    mimeType = parts[0].trim();
+                                    if (parts.length > 1 && parts[1].contains("charset=")) {
+                                        encoding = parts[1].split("=")[1].trim();
+                                    }
+                                }
+
+                                Map<String, String> responseHeaders = new HashMap<>();
+                                for (Map.Entry<String, List<String>> header : conn.getHeaderFields().entrySet()) {
+                                    if (header.getKey() != null && !header.getValue().isEmpty()) {
+                                        responseHeaders.put(header.getKey(), header.getValue().get(0));
+                                    }
+                                }
+
+                                Log.w("HPRIME_NET", "[SPOOFED VIDSRC REFERER] " + url);
+                                return new WebResourceResponse(mimeType, encoding, conn.getResponseCode(), conn.getResponseMessage(), responseHeaders, conn.getInputStream());
+                            } catch (Exception e) {
+                                Log.e("HPRIME_NET", "VidSrc proxy error for " + url, e);
+                            }
                         }
 
                         // Block known ad networks, trackers, popups, and intrusive ad scripts
