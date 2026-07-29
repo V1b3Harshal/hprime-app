@@ -10,3 +10,12 @@
 -keepclassmembers class com.hprime.app.MainActivity {
     public *;
 }
+
+# Strip all Android Log statements completely from release bytecode
+-assumenosideeffects class android.util.Log {
+    public static *** d(...);
+    public static *** v(...);
+    public static *** i(...);
+    public static *** w(...);
+    public static *** e(...);
+}

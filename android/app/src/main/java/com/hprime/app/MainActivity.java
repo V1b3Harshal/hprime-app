@@ -54,7 +54,6 @@ public class MainActivity extends BridgeActivity {
             if (defaultUA != null) {
                 String cleanUA = defaultUA.replace("Version/4.0 ", "").replace("Version/4.0", "");
                 settings.setUserAgentString(cleanUA);
-                Log.d("HPRIME_NET", "[CLEAN USER-AGENT] " + cleanUA);
             }
 
             // Enable third-party cookies & mixed content for streaming iframe providers
@@ -63,7 +62,7 @@ public class MainActivity extends BridgeActivity {
                 settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
             }
 
-            // 1. Extend BridgeWebViewClient to log network requests, block ad domains, and block sub-frame ad intents
+            // 1. Extend BridgeWebViewClient to handle network requests, block ad domains, and block sub-frame ad intents
             webView.setWebViewClient(new BridgeWebViewClient(this.getBridge()) {
                 @Override
                 public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
@@ -107,7 +106,6 @@ public class MainActivity extends BridgeActivity {
 
                         // 1. Block non-HTTP/HTTPS custom intents (e.g. intent://, market://, brave://)
                         if (scheme != null && !scheme.equals("http") && !scheme.equals("https") && !scheme.equals("about") && !scheme.equals("data") && !scheme.equals("blob")) {
-                            Log.w("HPRIME_NET", "[BLOCKED INTENT SCHEME] " + url);
                             return true;
                         }
 
@@ -116,7 +114,6 @@ public class MainActivity extends BridgeActivity {
                             url.contains("popads") || url.contains("popcash") || url.contains("adsterra") || 
                             url.contains("propellerads") || url.contains("exoclick") || url.contains("juicyads") || 
                             url.contains("monetag") || url.contains("hilltopads") || url.contains("bet365") || url.contains("1xbet")) {
-                            Log.w("HPRIME_NET", "[BLOCKED AD REDIRECT] " + url);
                             return true;
                         }
 
@@ -136,7 +133,6 @@ public class MainActivity extends BridgeActivity {
                                 host.contains("accounts.google.com"))) {
                                 return super.shouldOverrideUrlLoading(view, request);
                             }
-                            Log.w("HPRIME_NET", "[BLOCKED MAIN FRAME ESCAPE] " + url);
                             return true;
                         }
                     }
@@ -149,12 +145,8 @@ public class MainActivity extends BridgeActivity {
                         String url = request.getUrl().toString().toLowerCase();
                         String host = request.getUrl().getHost();
 
-                        // Live Log every network request made by app & iframe providers
-                        Log.d("HPRIME_NET", (request.isForMainFrame() ? "[MAIN FRAME] " : "[SUB FRAME] ") + url);
-
                         // Stub anti-devtool scripts with valid no-op functions so provider players don't crash/stall
                         if (url.contains("disable-devtool")) {
-                            Log.w("HPRIME_NET", "[STUBBED DISABLE-DEVTOOL] " + url);
                             byte[] stub = "window.DisableDevtool=function(){};window.disableDevtool=function(){};".getBytes(java.nio.charset.StandardCharsets.UTF_8);
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(stub));
                         }
@@ -211,10 +203,8 @@ public class MainActivity extends BridgeActivity {
                                 int responseCode = conn.getResponseCode();
                                 java.io.InputStream stream = (responseCode >= 400) ? conn.getErrorStream() : conn.getInputStream();
 
-                                Log.w("HPRIME_NET", "[SPOOFED VIDSRC REFERER] " + responseCode + " " + url);
                                 return new WebResourceResponse(mimeType, encoding, responseCode, conn.getResponseMessage(), responseHeaders, stream);
                             } catch (Exception e) {
-                                Log.e("HPRIME_NET", "VidSrc proxy error for " + url, e);
                             }
                         }
 
@@ -243,7 +233,6 @@ public class MainActivity extends BridgeActivity {
                             url.contains("kinesiskaleidoscope") || 
                             url.contains("whilstmiaoued") || 
                             url.contains("accounts.google.com/gsi/iframe")) {
-                            Log.w("HPRIME_NET", "[BLOCKED AD] " + url);
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(new byte[0]));
                         }
                     }
@@ -255,12 +244,10 @@ public class MainActivity extends BridgeActivity {
             webView.setWebChromeClient(new BridgeWebChromeClient(this.getBridge()) {
                 @Override
                 public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
-                    Log.w("HPRIME_NET", "[POPUP CREATED & ABSORBED]");
                     WebView dummyWebView = new WebView(view.getContext());
                     dummyWebView.setWebViewClient(new android.webkit.WebViewClient() {
                         @Override
                         public boolean shouldOverrideUrlLoading(WebView dummyView, WebResourceRequest request) {
-                            Log.w("HPRIME_NET", "[ABSORBED POPUP URL] " + (request != null && request.getUrl() != null ? request.getUrl().toString() : "null"));
                             return true;
                         }
                     });
