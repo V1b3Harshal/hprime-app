@@ -58,24 +58,35 @@ public class MainActivity extends BridgeActivity {
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     if (request != null && request.getUrl() != null) {
                         String url = request.getUrl().toString().toLowerCase();
+                        String scheme = request.getUrl().getScheme();
                         String host = request.getUrl().getHost();
 
-                        // Block sub-frame top-level redirects & intents (prevents iframe player ads from launching Brave/Chrome)
-                        if (!request.isForMainFrame()) {
-                            if (host != null && (host.contains("hprime.xyz") || host.contains("localhost") || host.contains("127.0.0.1"))) {
-                                return super.shouldOverrideUrlLoading(view, request);
-                            }
-                            Log.w("HPRIME_NET", "[BLOCKED SUBFRAME REDIRECT] " + url);
+                        // 1. Block non-HTTP/HTTPS custom intents (e.g. intent://, market://, brave://)
+                        if (scheme != null && !scheme.equals("http") && !scheme.equals("https") && !scheme.equals("about") && !scheme.equals("data") && !scheme.equals("blob")) {
+                            Log.w("HPRIME_NET", "[BLOCKED INTENT SCHEME] " + url);
                             return true;
                         }
 
-                        // Allow main-frame app navigations
-                        if (host != null && (host.contains("hprime.xyz") || 
-                            host.contains("localhost") || 
-                            host.contains("127.0.0.1") || 
-                            host.contains("supabase.co") || 
-                            host.contains("accounts.google.com"))) {
-                            return super.shouldOverrideUrlLoading(view, request);
+                        // 2. Block known ad domains from navigating top-level or sub-frames
+                        if (url.contains("luugy") || url.contains("adexchangerapid") || url.contains("usrpubtrk") || 
+                            url.contains("popads") || url.contains("popcash") || url.contains("adsterra") || 
+                            url.contains("propellerads") || url.contains("exoclick") || url.contains("juicyads") || 
+                            url.contains("monetag") || url.contains("hilltopads") || url.contains("bet365") || url.contains("1xbet")) {
+                            Log.w("HPRIME_NET", "[BLOCKED AD REDIRECT] " + url);
+                            return true;
+                        }
+
+                        // 3. Main-frame navigation guard: prevent main app window from leaving hprime origins
+                        if (request.isForMainFrame()) {
+                            if (host != null && (host.contains("hprime.xyz") || 
+                                host.contains("localhost") || 
+                                host.contains("127.0.0.1") || 
+                                host.contains("supabase.co") || 
+                                host.contains("accounts.google.com"))) {
+                                return super.shouldOverrideUrlLoading(view, request);
+                            }
+                            Log.w("HPRIME_NET", "[BLOCKED MAIN FRAME ESCAPE] " + url);
+                            return true;
                         }
                     }
                     return super.shouldOverrideUrlLoading(view, request);
