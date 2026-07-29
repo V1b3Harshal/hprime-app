@@ -91,6 +91,10 @@ public class MainActivity extends BridgeActivity {
                             "  try { Object.defineProperty(navigator, 'userAgentData', { get: function(){ return uad; } }); } catch(e){}" +
                             "}";
                         view.evaluateJavascript(clientHintsScript, null);
+
+                        // Disarm JS window.open popups inline
+                        String popupDisarmScript = "try{window.open=function(){return null;};}catch(e){}";
+                        view.evaluateJavascript(popupDisarmScript, null);
                     }
                 }
 
@@ -261,6 +265,14 @@ public class MainActivity extends BridgeActivity {
                     WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
                     transport.setWebView(dummyWebView);
                     resultMsg.sendToTarget();
+
+                    // Self-destruct dummy view after 3s to free memory
+                    dummyWebView.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            try { dummyWebView.destroy(); } catch (Exception ignored) {}
+                        }
+                    }, 3000);
                     return true;
                 }
             });
