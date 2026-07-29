@@ -110,6 +110,9 @@ public class MainActivity extends BridgeActivity {
                             url.contains("monetag") || 
                             url.contains("hilltopads") || 
                             url.contains("cloudorchestranova") || 
+                            url.contains("cloudnestra") || 
+                            url.contains(".cfd") || 
+                            url.contains(".rest") || 
                             url.contains("histats.com") || 
                             url.contains("disable-devtool") || 
                             url.contains("bet365") || 
