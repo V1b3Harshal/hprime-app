@@ -76,9 +76,14 @@ public class MainActivity extends BridgeActivity {
                             return true;
                         }
 
-                        // 3. Main-frame navigation guard: prevent main app window from leaving hprime origins
+                        // 3. Main-frame navigation guard: prevent main app window from leaving app/stealth origins
                         if (request.isForMainFrame()) {
-                            if (host != null && (host.contains("hprime.xyz") || 
+                            String currentUrl = view.getUrl();
+                            String currentHost = (currentUrl != null) ? android.net.Uri.parse(currentUrl).getHost() : null;
+
+                            if (host != null && (
+                                (currentHost != null && host.equalsIgnoreCase(currentHost)) ||
+                                host.contains("hprime.xyz") || 
                                 host.contains("localhost") || 
                                 host.contains("127.0.0.1") || 
                                 host.contains("supabase.co") || 
