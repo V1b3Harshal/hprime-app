@@ -495,6 +495,9 @@ export function VideoPlayer({
                 const cb = Math.floor(Math.random() * 10000000);
                 const streamUrl = getProviderUrl(provider, tmdbId, type, season, episode, cb, initialProgress);
 
+                const isVidsrc = streamUrl.includes('vidsrc');
+                const refPolicy = isVidsrc ? 'no-referrer' : 'no-referrer-when-downgrade';
+
                 const htmlShield = `<!DOCTYPE html>
 <html>
 <head>
@@ -511,7 +514,7 @@ export function VideoPlayer({
     id="inner-player"
     src="${streamUrl}"
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-    referrerpolicy="no-referrer-when-downgrade"
+    referrerpolicy="${refPolicy}"
   ></iframe>
   <script>
     // Neutralize popup ads spawned by third-party iframe providers
