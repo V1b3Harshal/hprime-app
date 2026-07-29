@@ -117,7 +117,7 @@ public class MainActivity extends BridgeActivity {
                         }
 
                         // Override Referer header for VidSrc key exchange scripts so they never block WebView/android-app origins
-                        if (url.contains("cloudorchestranova.com") || url.contains("vsembed.ru")) {
+                        if (url.contains("cloudorchestranova.com") || url.contains("vsembed.ru") || url.contains("cloudnestra.com") || url.contains("vidsrc")) {
                             try {
                                 java.net.URL requestUrl = new java.net.URL(request.getUrl().toString());
                                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) requestUrl.openConnection();
