@@ -116,12 +116,36 @@ public class MainActivity extends BridgeActivity {
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(stub));
                         }
 
-                        Map<String, String> reqHeaders = request.getRequestHeaders();
-                        String parentReferer = reqHeaders != null ? (reqHeaders.get("Referer") != null ? reqHeaders.get("Referer") : reqHeaders.get("referer")) : null;
-                        boolean isVidSrc = url.contains("cloudorchestranova.com") || url.contains("vsembed.ru") || url.contains("cloudnestra.com") || url.contains("vidsrc") || (parentReferer != null && (parentReferer.contains("vidsrc") || parentReferer.contains("vsembed") || parentReferer.contains("cloudorchestranova")));
+                        // Block known ad networks, trackers, popups, and intrusive ad scripts
+                        if (url.contains("popads") || 
+                            url.contains("popcash") || 
+                            url.contains("adsterra") || 
+                            url.contains("propellerads") || 
+                            url.contains("pemsrv") || 
+                            url.contains("exoclick") || 
+                            url.contains("juicyads") || 
+                            url.contains("monetag") || 
+                            url.contains("hilltopads") || 
+                            url.contains("histats.com") || 
+                            url.contains("bet365") || 
+                            url.contains("1xbet") || 
+                            url.contains("luugy") || 
+                            url.contains("adexchangerapid") || 
+                            url.contains("usrpubtrk") || 
+                            url.contains("llvpn") || 
+                            url.contains("clarity.ms") || 
+                            url.contains("yandex.ru") || 
+                            url.contains("ecologystoter") || 
+                            url.contains("interlinecustomroofingllc") || 
+                            url.contains("developdomicile") || 
+                            url.contains("kinesiskaleidoscope")) {
+                            Log.w("HPRIME_NET", "[BLOCKED AD] " + url);
+                            byte[] empty = new byte[0];
+                            return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(empty));
+                        }
 
-                        // Override Referer header for VidSrc key exchange scripts and subframes so they never block WebView/android-app origins
-                        if (isVidSrc) {
+                        // Universal Stealth Proxy for all third-party video providers and embed subframes
+                        if (host != null && !host.contains("hprime.xyz") && !host.contains("posthog.com") && !host.contains("localhost")) {
                             try {
                                 java.net.URL requestUrl = new java.net.URL(request.getUrl().toString());
                                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) requestUrl.openConnection();
@@ -138,10 +162,11 @@ public class MainActivity extends BridgeActivity {
                                     }
                                 }
 
-                                // Preserve existing HTTPS Referer if present, otherwise default to VidSrc root
+                                String parentReferer = headers != null ? (headers.get("Referer") != null ? headers.get("Referer") : headers.get("referer")) : null;
                                 if (parentReferer == null || parentReferer.startsWith("android-app://") || parentReferer.trim().isEmpty()) {
-                                    conn.setRequestProperty("Referer", "https://vidsrc-embed.ru/");
-                                    conn.setRequestProperty("Origin", "https://vidsrc-embed.ru");
+                                    String targetOrigin = "https://" + host;
+                                    conn.setRequestProperty("Referer", targetOrigin + "/");
+                                    conn.setRequestProperty("Origin", targetOrigin);
                                 } else {
                                     conn.setRequestProperty("Referer", parentReferer);
                                 }
@@ -171,10 +196,10 @@ public class MainActivity extends BridgeActivity {
                                 int responseCode = conn.getResponseCode();
                                 java.io.InputStream stream = (responseCode >= 400) ? conn.getErrorStream() : conn.getInputStream();
 
-                                Log.w("HPRIME_NET", "[SPOOFED VIDSRC REFERER] " + responseCode + " " + url);
+                                Log.w("HPRIME_NET", "[STEALTH PROXIED] " + responseCode + " " + url);
                                 return new WebResourceResponse(mimeType, encoding, responseCode, conn.getResponseMessage(), responseHeaders, stream);
                             } catch (Exception e) {
-                                Log.e("HPRIME_NET", "VidSrc proxy error for " + url, e);
+                                Log.e("HPRIME_NET", "Stealth proxy error for " + url, e);
                             }
                         }
 
