@@ -145,8 +145,7 @@ public class MainActivity extends BridgeActivity {
                         }
 
                         // Universal Stealth Proxy for third-party video providers (excluding app infra & auth)
-                        boolean isAppInfra = host.contains("bflix.net") || 
-                                             host.contains("hprime.xyz") || 
+                        boolean isAppInfra = host.contains("hprime.xyz") || 
                                              host.contains("supabase.co") || 
                                              host.contains("google.com") || 
                                              host.contains("googleapis.com") || 
