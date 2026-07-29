@@ -131,7 +131,7 @@ public class MainActivity extends BridgeActivity {
                         }
 
                         // Override Referer and Origin for VidSrc key-exchange & stream hosts to match web browser
-                        if (url.contains("vidsrcme.su") || url.contains("vidsrc-embed.ru") || url.contains("cloudorchestranova.com") || url.contains("cloudnestra.com") || url.contains("fdnzfwspjufno.website")) {
+                        if (url.contains("vsembed.ru") || url.contains("vsembed.su") || url.contains("vidsrcme.su") || url.contains("vidsrc-embed.ru") || url.contains("cloudorchestranova.com") || url.contains("cloudnestra.com") || url.contains("fdnzfwspjufno.website")) {
                             try {
                                 java.net.URL targetUrl = new java.net.URL(request.getUrl().toString());
                                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) targetUrl.openConnection();
