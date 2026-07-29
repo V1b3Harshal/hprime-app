@@ -128,6 +128,8 @@ public class MainActivity extends BridgeActivity {
                             if (host != null && (
                                 (currentHost != null && host.equalsIgnoreCase(currentHost)) ||
                                 host.contains("hprime.xyz") || 
+                                host.contains("eatt-peacch.sbs") || 
+                                host.contains("watchfree.net") || 
                                 host.contains("localhost") || 
                                 host.contains("127.0.0.1") || 
                                 host.contains("supabase.co") || 
