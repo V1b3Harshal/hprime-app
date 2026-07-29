@@ -161,8 +161,8 @@ export function getProviderUrl(
         return `https://111movies.net${embedPath}?cb=${cb}`;
     }
     if (p.includes('vidsrc')) {
-        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}-${e}` : `/embed/movie/${tmdbId}`;
-        let url = `https://vidsrc-embed.ru${embedPath}?cb=${cb}&autoplay=1`;
+        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
+        let url = `https://vidsrc.me${embedPath}?cb=${cb}&autoplay=1`;
         if (isTv) url += `&autonext=1`;
         return url;
     }
