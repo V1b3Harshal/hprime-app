@@ -116,8 +116,12 @@ public class MainActivity extends BridgeActivity {
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(stub));
                         }
 
-                        // Override Referer header for VidSrc key exchange scripts so they never block WebView/android-app origins
-                        if (url.contains("cloudorchestranova.com") || url.contains("vsembed.ru") || url.contains("cloudnestra.com") || url.contains("vidsrc")) {
+                        Map<String, String> reqHeaders = request.getRequestHeaders();
+                        String parentReferer = reqHeaders != null ? (reqHeaders.get("Referer") != null ? reqHeaders.get("Referer") : reqHeaders.get("referer")) : null;
+                        boolean isVidSrc = url.contains("cloudorchestranova.com") || url.contains("vsembed.ru") || url.contains("cloudnestra.com") || url.contains("vidsrc") || (parentReferer != null && (parentReferer.contains("vidsrc") || parentReferer.contains("vsembed") || parentReferer.contains("cloudorchestranova")));
+
+                        // Override Referer header for VidSrc key exchange scripts and subframes so they never block WebView/android-app origins
+                        if (isVidSrc) {
                             try {
                                 java.net.URL requestUrl = new java.net.URL(request.getUrl().toString());
                                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) requestUrl.openConnection();
