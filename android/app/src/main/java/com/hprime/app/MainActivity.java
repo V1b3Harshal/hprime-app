@@ -146,10 +146,6 @@ public class MainActivity extends BridgeActivity {
                                     conn.setRequestProperty("Referer", parentReferer);
                                 }
 
-                                conn.setRequestProperty("Sec-Fetch-Dest", "iframe");
-                                conn.setRequestProperty("Sec-Fetch-Mode", "navigate");
-                                conn.setRequestProperty("Sec-Fetch-Site", "cross-site");
-
                                 String mimeType = "text/html";
                                 String encoding = "UTF-8";
                                 String contentType = conn.getContentType();
