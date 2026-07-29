@@ -42,8 +42,8 @@ public class MainActivity extends BridgeActivity {
             WebSettings settings = webView.getSettings();
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true);
-            settings.setJavaScriptCanOpenWindowsAutomatically(false);
-            settings.setSupportMultipleWindows(false);
+            settings.setJavaScriptCanOpenWindowsAutomatically(true);
+            settings.setSupportMultipleWindows(true);
             settings.setMediaPlaybackRequiresUserGesture(false);
 
             // Enable third-party cookies & mixed content for streaming iframe providers
@@ -146,12 +146,23 @@ public class MainActivity extends BridgeActivity {
                 }
             });
 
-            // 2. Extend BridgeWebChromeClient to block ad popups while preserving native file pickers & dialogs
+            // 2. Extend BridgeWebChromeClient to absorb popup window requests into a silent dummy WebView so play button click handlers don't crash
             webView.setWebChromeClient(new BridgeWebChromeClient(this.getBridge()) {
                 @Override
-                public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
-                    // Block 100% of popup ad windows
-                    return false;
+                public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
+                    Log.w("HPRIME_NET", "[POPUP CREATED & ABSORBED]");
+                    WebView dummyWebView = new WebView(view.getContext());
+                    dummyWebView.setWebViewClient(new android.webkit.WebViewClient() {
+                        @Override
+                        public boolean shouldOverrideUrlLoading(WebView dummyView, WebResourceRequest request) {
+                            Log.w("HPRIME_NET", "[ABSORBED POPUP URL] " + (request != null && request.getUrl() != null ? request.getUrl().toString() : "null"));
+                            return true;
+                        }
+                    });
+                    WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                    transport.setWebView(dummyWebView);
+                    resultMsg.sendToTarget();
+                    return true;
                 }
             });
         }
