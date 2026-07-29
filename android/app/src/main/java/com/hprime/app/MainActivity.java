@@ -49,6 +49,14 @@ public class MainActivity extends BridgeActivity {
             settings.setSupportMultipleWindows(true);
             settings.setMediaPlaybackRequiresUserGesture(false);
 
+            // Strip 'Version/4.0' from User-Agent to remove Android WebView signature and present authentic Chrome Mobile UA
+            String defaultUA = settings.getUserAgentString();
+            if (defaultUA != null) {
+                String cleanUA = defaultUA.replace("Version/4.0 ", "").replace("Version/4.0", "");
+                settings.setUserAgentString(cleanUA);
+                Log.d("HPRIME_NET", "[CLEAN USER-AGENT] " + cleanUA);
+            }
+
             // Enable third-party cookies & mixed content for streaming iframe providers
             CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
