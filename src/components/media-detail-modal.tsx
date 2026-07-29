@@ -98,6 +98,12 @@ const PROVIDERS = [
         badge: 'Alt',
         icon: Globe,
     },
+    {
+        id: 'vixsrc',
+        label: 'VixSrc',
+        badge: 'NextGen',
+        icon: Sparkles,
+    },
 ]
 
 const PLAYER_TOUR_STEPS: TourStep[] = [

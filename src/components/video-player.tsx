@@ -166,6 +166,10 @@ export function getProviderUrl(
         if (isTv) url += `&autonext=1`;
         return url;
     }
+    if (p.includes('vixsrc')) {
+        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
+        return `https://vixsrc.to${embedPath}?cb=${cb}`;
+    }
     if (p.includes('autoembed')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
         return `https://player.autoembed.cc${embedPath}?cb=${cb}`;
