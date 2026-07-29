@@ -118,10 +118,17 @@ public class MainActivity extends BridgeActivity {
 
                         Map<String, String> reqHeaders = request.getRequestHeaders();
                         String parentReferer = reqHeaders != null ? (reqHeaders.get("Referer") != null ? reqHeaders.get("Referer") : reqHeaders.get("referer")) : null;
-                        boolean isVidSrc = url.contains("cloudorchestranova.com") || url.contains("vsembed.ru") || url.contains("cloudnestra.com") || url.contains("vidsrc") || (parentReferer != null && (parentReferer.contains("vidsrc") || parentReferer.contains("vsembed") || parentReferer.contains("cloudorchestranova")));
 
-                        // Override Referer header for VidSrc key exchange scripts and subframes so they never block WebView/android-app origins
-                        if (isVidSrc) {
+                        // Identify third-party embed/stream requests (excluding app internal APIs)
+                        boolean isInternalAppReq = host != null && (host.contains("hprime.xyz") || host.contains("localhost") || host.contains("127.0.0.1") || host.contains("supabase.co") || host.contains("google.com"));
+                        boolean isThirdPartyStream = !isInternalAppReq && (
+                            url.contains("vidsrc") || url.contains("vsembed.ru") || url.contains("cloudorchestranova.com") || url.contains("cloudnestra.com") ||
+                            url.contains("vidking") || url.contains("videasy") || url.contains("peachify") || url.contains("eat-peach") || url.contains("superstream") ||
+                            (parentReferer != null && (parentReferer.contains("vidsrc") || parentReferer.contains("vsembed") || parentReferer.contains("cloudorchestranova") || parentReferer.contains("vidking") || parentReferer.contains("videasy") || parentReferer.contains("peachify") || parentReferer.contains("superstream")))
+                        );
+
+                        // Universal Stealth Proxy: Strip X-Requested-With & spoof clean web Referer chains for all providers
+                        if (isThirdPartyStream) {
                             try {
                                 java.net.URL requestUrl = new java.net.URL(request.getUrl().toString());
                                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) requestUrl.openConnection();
@@ -138,10 +145,11 @@ public class MainActivity extends BridgeActivity {
                                     }
                                 }
 
-                                // Preserve existing HTTPS Referer if present, otherwise default to VidSrc root
+                                // Preserve existing HTTPS Referer if present; fallback to clean https:// domain origin if android-app:// or missing
                                 if (parentReferer == null || parentReferer.startsWith("android-app://") || parentReferer.trim().isEmpty()) {
-                                    conn.setRequestProperty("Referer", "https://vidsrc-embed.ru/");
-                                    conn.setRequestProperty("Origin", "https://vidsrc-embed.ru");
+                                    String fallbackOrigin = url.contains("vidsrc") || url.contains("cloudorchestranova") ? "https://vidsrc-embed.ru/" : (host != null ? "https://" + host + "/" : "https://vidsrc-embed.ru/");
+                                    conn.setRequestProperty("Referer", fallbackOrigin);
+                                    conn.setRequestProperty("Origin", fallbackOrigin.replaceAll("/$", ""));
                                 } else {
                                     conn.setRequestProperty("Referer", parentReferer);
                                 }
