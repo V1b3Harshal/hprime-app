@@ -195,7 +195,7 @@ export function getProviderUrl(
         return url;
     }
     if (p.includes('vidzee')) {
-        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
+        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
         return `https://player.vidzee.wtf${embedPath}?cb=${cb}`;
     }
     if (p.includes('vidrock')) {
