@@ -162,7 +162,7 @@ export function getProviderUrl(
     }
     if (p.includes('vidsrc')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        let url = `https://vsembed.ru${embedPath}?cb=${cb}&autoplay=1`;
+        let url = `https://vsembed.su${embedPath}?cb=${cb}&autoplay=1`;
         if (isTv) url += `&autonext=1`;
         return url;
     }
