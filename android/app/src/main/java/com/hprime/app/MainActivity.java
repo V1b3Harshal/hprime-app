@@ -137,8 +137,15 @@ public class MainActivity extends BridgeActivity {
                                         }
                                     }
                                 }
-                                conn.setRequestProperty("Referer", "https://vidsrc-embed.ru/");
-                                conn.setRequestProperty("Origin", "https://vidsrc-embed.ru");
+
+                                // Preserve existing HTTPS Referer if present, otherwise default to VidSrc root
+                                if (parentReferer == null || parentReferer.startsWith("android-app://") || parentReferer.trim().isEmpty()) {
+                                    conn.setRequestProperty("Referer", "https://vidsrc-embed.ru/");
+                                    conn.setRequestProperty("Origin", "https://vidsrc-embed.ru");
+                                } else {
+                                    conn.setRequestProperty("Referer", parentReferer);
+                                }
+
                                 conn.setRequestProperty("Sec-Fetch-Dest", "iframe");
                                 conn.setRequestProperty("Sec-Fetch-Mode", "navigate");
                                 conn.setRequestProperty("Sec-Fetch-Site", "cross-site");
