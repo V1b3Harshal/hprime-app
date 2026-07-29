@@ -1,122 +1,104 @@
 package com.hprime.app;
 
 import android.content.Intent;
-import android.os.Build;
+import android.net.Uri;
 import android.os.Bundle;
-import android.os.Message;
 import android.util.Log;
-import android.webkit.CookieManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
-import android.webkit.WebSettings;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 import com.getcapacitor.BridgeWebChromeClient;
-import com.getcapacitor.PluginHandle;
-import ee.forgr.capacitor.social.login.GoogleProvider;
-import ee.forgr.capacitor.social.login.SocialLoginPlugin;
 import java.io.ByteArrayInputStream;
-import java.util.Map;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MainActivity extends BridgeActivity {
 
     @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        handleDeepLink(getIntent());
 
-        // Required by @capgo/capacitor-social-login for Google login intent processing
-        if (requestCode >= GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MIN && requestCode < GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MAX) {
-            PluginHandle handle = getBridge().getPlugin("SocialLogin");
-            if (handle != null && handle.getInstance() instanceof SocialLoginPlugin) {
-                ((SocialLoginPlugin) handle.getInstance()).handleGoogleLoginIntent(requestCode, data);
+        // Intercept provider popups and override referer headers for VidSrc key exchange subframes
+        setupCustomWebViewClients();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleDeepLink(intent);
+    }
+
+    private void handleDeepLink(Intent intent) {
+        if (intent == null) return;
+        Uri data = intent.getData();
+        if (data != null && "hprime".equals(data.getScheme())) {
+            String targetUrl = convertDeepLinkToWebUrl(data);
+            if (targetUrl != null && bridge != null && bridge.getWebView() != null) {
+                bridge.getWebView().loadUrl(targetUrl);
             }
         }
     }
 
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    private String convertDeepLinkToWebUrl(Uri uri) {
+        String host = uri.getHost();
+        String path = uri.getPath();
+        if (host == null) return null;
 
-        WebView webView = this.getBridge().getWebView();
-        if (webView != null) {
-            WebSettings settings = webView.getSettings();
-            settings.setJavaScriptEnabled(true);
-            settings.setDomStorageEnabled(true);
-            settings.setJavaScriptCanOpenWindowsAutomatically(true);
-            settings.setSupportMultipleWindows(true);
-            settings.setMediaPlaybackRequiresUserGesture(false);
+        StringBuilder webUrl = new StringBuilder("https://hprime.xyz/");
 
-            // Enable third-party cookies & mixed content for streaming iframe providers
-            CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-            }
+        switch (host) {
+            case "movie":
+                webUrl.append("movie/").append(path != null ? path.replaceAll("^/", "") : "");
+                break;
+            case "tv":
+                webUrl.append("tv/").append(path != null ? path.replaceAll("^/", "") : "");
+                break;
+            case "search":
+                webUrl.append("search");
+                if (uri.getQuery() != null) {
+                    webUrl.append("?").append(uri.getQuery());
+                }
+                break;
+            case "player":
+                webUrl.append("player");
+                if (uri.getQuery() != null) {
+                    webUrl.append("?").append(uri.getQuery());
+                }
+                break;
+            case "auth":
+                if ("/callback".equals(path)) {
+                    webUrl.append("auth/callback");
+                    if (uri.getQuery() != null) {
+                        webUrl.append("?").append(uri.getQuery());
+                    }
+                } else {
+                    return null;
+                }
+                break;
+            default:
+                return null;
+        }
 
-            // 1. Extend BridgeWebViewClient to log network requests, block ad domains, and block sub-frame ad intents
+        return webUrl.toString();
+    }
+
+    private void setupCustomWebViewClients() {
+        if (bridge != null && bridge.getWebView() != null) {
+            WebView webView = bridge.getWebView();
+
+            // 1. Extend BridgeWebViewClient to intercept popups, ad redirects & spoof Referer for VidSrc sub-resources
             webView.setWebViewClient(new BridgeWebViewClient(this.getBridge()) {
+
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     if (request != null && request.getUrl() != null) {
                         String url = request.getUrl().toString().toLowerCase();
-                        String scheme = request.getUrl().getScheme();
-                        String host = request.getUrl().getHost();
 
-                        // 1. Block non-HTTP/HTTPS custom intents (e.g. intent://, market://, brave://)
-                        if (scheme != null && !scheme.equals("http") && !scheme.equals("https") && !scheme.equals("about") && !scheme.equals("data") && !scheme.equals("blob")) {
-                            Log.w("HPRIME_NET", "[BLOCKED INTENT SCHEME] " + url);
-                            return true;
-                        }
-
-                        // 2. Block known ad domains from navigating top-level or sub-frames
-                        if (url.contains("luugy") || url.contains("adexchangerapid") || url.contains("usrpubtrk") || 
-                            url.contains("popads") || url.contains("popcash") || url.contains("adsterra") || 
-                            url.contains("propellerads") || url.contains("exoclick") || url.contains("juicyads") || 
-                            url.contains("monetag") || url.contains("hilltopads") || url.contains("bet365") || url.contains("1xbet")) {
-                            Log.w("HPRIME_NET", "[BLOCKED AD REDIRECT] " + url);
-                            return true;
-                        }
-
-                        // 3. Main-frame navigation guard: prevent main app window from leaving app/stealth origins
-                        if (request.isForMainFrame()) {
-                            String currentUrl = view.getUrl();
-                            String currentHost = (currentUrl != null) ? android.net.Uri.parse(currentUrl).getHost() : null;
-
-                            if (host != null && (
-                                (currentHost != null && host.equalsIgnoreCase(currentHost)) ||
-                                host.contains("hprime.xyz") || 
-                                host.contains("localhost") || 
-                                host.contains("127.0.0.1") || 
-                                host.contains("supabase.co") || 
-                                host.contains("accounts.google.com"))) {
-                                return super.shouldOverrideUrlLoading(view, request);
-                            }
-                            Log.w("HPRIME_NET", "[BLOCKED MAIN FRAME ESCAPE] " + url);
-                            return true;
-                        }
-                    }
-                    return super.shouldOverrideUrlLoading(view, request);
-                }
-
-                @Override
-                public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                    if (request != null && request.getUrl() != null) {
-                        String url = request.getUrl().toString().toLowerCase();
-                        String host = request.getUrl().getHost();
-
-                        // Live Log every network request made by app & iframe providers
-                        Log.d("HPRIME_NET", (request.isForMainFrame() ? "[MAIN FRAME] " : "[SUB FRAME] ") + url);
-
-                        // Stub anti-devtool scripts with valid no-op functions so provider players don't crash/stall
-                        if (url.contains("disable-devtool")) {
-                            Log.w("HPRIME_NET", "[STUBBED DISABLE-DEVTOOL] " + url);
-                            byte[] stub = "window.DisableDevtool=function(){};window.disableDevtool=function(){};".getBytes(java.nio.charset.StandardCharsets.UTF_8);
-                            return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(stub));
-                        }
-
-                        // Block known ad networks, trackers, popups, and intrusive ad scripts
+                        // Intercept external ad popups & unwanted redirects, keep user inside app
                         if (url.contains("popads") || 
                             url.contains("popcash") || 
                             url.contains("adsterra") || 
@@ -136,26 +118,38 @@ public class MainActivity extends BridgeActivity {
                             url.contains("clarity.ms") || 
                             url.contains("yandex.ru") || 
                             url.contains("ecologystoter") || 
-                            url.contains("interlinecustomroofingllc") || 
                             url.contains("developdomicile") || 
-                            url.contains("kinesiskaleidoscope")) {
-                            Log.w("HPRIME_NET", "[BLOCKED AD] " + url);
-                            byte[] empty = new byte[0];
-                            return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(empty));
+                            url.contains("dolesdao") || 
+                            url.contains("kinesiskaleidoscope") || 
+                            url.contains("whilstmiaoued")) {
+                            Log.w("HPRIME_NET", "[BLOCKED OVERRIDE REDIRECT] " + url);
+                            return true;
+                        }
+                    }
+                    return super.shouldOverrideUrlLoading(view, request);
+                }
+
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                    if (request != null && request.getUrl() != null) {
+                        String url = request.getUrl().toString().toLowerCase();
+
+                        // Live Log every network request made by app & iframe providers
+                        Log.d("HPRIME_NET", (request.isForMainFrame() ? "[MAIN FRAME] " : "[SUB FRAME] ") + url);
+
+                        // Stub anti-devtool scripts with valid no-op functions so provider players don't crash/stall
+                        if (url.contains("disable-devtool")) {
+                            Log.w("HPRIME_NET", "[STUBBED DISABLE-DEVTOOL] " + url);
+                            byte[] stub = "window.DisableDevtool=function(){};window.disableDevtool=function(){};".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                            return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(stub));
                         }
 
-                        // Universal Stealth Proxy for third-party video providers (excluding app infra & auth)
-                        boolean isAppInfra = host.contains("hprime.xyz") || 
-                                             host.contains("supabase.co") || 
-                                             host.contains("google.com") || 
-                                             host.contains("googleapis.com") || 
-                                             host.contains("gstatic.com") || 
-                                             host.contains("googleusercontent.com") || 
-                                             host.contains("posthog.com") || 
-                                             host.contains("localhost") || 
-                                             host.contains("127.0.0.1");
+                        Map<String, String> reqHeaders = request.getRequestHeaders();
+                        String parentReferer = reqHeaders != null ? (reqHeaders.get("Referer") != null ? reqHeaders.get("Referer") : reqHeaders.get("referer")) : null;
+                        boolean isVidSrc = url.contains("cloudorchestranova.com") || url.contains("vsembed.ru") || url.contains("cloudnestra.com") || url.contains("vidsrc") || (parentReferer != null && (parentReferer.contains("vidsrc") || parentReferer.contains("vsembed") || parentReferer.contains("cloudorchestranova")));
 
-                        if (host != null && !isAppInfra) {
+                        // Override Referer header for VidSrc key exchange scripts and subframes so they never block WebView/android-app origins
+                        if (isVidSrc) {
                             try {
                                 java.net.URL requestUrl = new java.net.URL(request.getUrl().toString());
                                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) requestUrl.openConnection();
@@ -172,11 +166,10 @@ public class MainActivity extends BridgeActivity {
                                     }
                                 }
 
-                                String parentReferer = headers != null ? (headers.get("Referer") != null ? headers.get("Referer") : headers.get("referer")) : null;
+                                // Preserve existing HTTPS Referer if present, otherwise default to VidSrc root
                                 if (parentReferer == null || parentReferer.startsWith("android-app://") || parentReferer.trim().isEmpty()) {
-                                    String targetOrigin = "https://" + host;
-                                    conn.setRequestProperty("Referer", targetOrigin + "/");
-                                    conn.setRequestProperty("Origin", targetOrigin);
+                                    conn.setRequestProperty("Referer", "https://vidsrc-embed.ru/");
+                                    conn.setRequestProperty("Origin", "https://vidsrc-embed.ru");
                                 } else {
                                     conn.setRequestProperty("Referer", parentReferer);
                                 }
@@ -206,10 +199,10 @@ public class MainActivity extends BridgeActivity {
                                 int responseCode = conn.getResponseCode();
                                 java.io.InputStream stream = (responseCode >= 400) ? conn.getErrorStream() : conn.getInputStream();
 
-                                Log.w("HPRIME_NET", "[STEALTH PROXIED] " + responseCode + " " + url);
+                                Log.w("HPRIME_NET", "[SPOOFED VIDSRC REFERER] " + responseCode + " " + url);
                                 return new WebResourceResponse(mimeType, encoding, responseCode, conn.getResponseMessage(), responseHeaders, stream);
                             } catch (Exception e) {
-                                Log.e("HPRIME_NET", "Stealth proxy error for " + url, e);
+                                Log.e("HPRIME_NET", "VidSrc proxy error for " + url, e);
                             }
                         }
 
@@ -248,13 +241,14 @@ public class MainActivity extends BridgeActivity {
 
             // 2. Extend BridgeWebChromeClient to absorb popup window requests into a silent dummy WebView so play button click handlers don't crash
             webView.setWebChromeClient(new BridgeWebChromeClient(this.getBridge()) {
+
                 @Override
                 public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
                     Log.w("HPRIME_NET", "[POPUP CREATED & ABSORBED]");
                     WebView dummyWebView = new WebView(view.getContext());
                     dummyWebView.setWebViewClient(new android.webkit.WebViewClient() {
                         @Override
-                        public boolean shouldOverrideUrlLoading(WebView dummyView, WebResourceRequest request) {
+                        public boolean shouldOverrideUrlLoading(WebView dummyWebView, WebResourceRequest request) {
                             Log.w("HPRIME_NET", "[ABSORBED POPUP URL] " + (request != null && request.getUrl() != null ? request.getUrl().toString() : "null"));
                             return true;
                         }
