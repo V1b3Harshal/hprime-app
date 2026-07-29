@@ -130,45 +130,6 @@ public class MainActivity extends BridgeActivity {
                             Log.w("HPRIME_NET", "[BLOCKED AD] " + url);
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(new byte[0]));
                         }
-
-                        // 4. Dynamic Self-Referential Stealth Engine: Every provider & sub-frame sees its OWN domain (or primary provider domain) as Referer
-                        if (!request.isForMainFrame() && host != null && 
-                            !host.contains("localhost") && !host.contains("127.0.0.1") && 
-                            !host.contains("hprime.xyz") && !host.contains("supabase.co")) {
-                            try {
-                                String targetUrlStr = request.getUrl().toString();
-                                java.net.URL targetUrl = new java.net.URL(targetUrlStr);
-                                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) targetUrl.openConnection();
-                                conn.setRequestMethod(request.getMethod());
-                                if (request.getRequestHeaders() != null) {
-                                    for (java.util.Map.Entry<String, String> entry : request.getRequestHeaders().entrySet()) {
-                                        conn.setRequestProperty(entry.getKey(), entry.getValue());
-                                    }
-                                }
-
-                                // Determine optimal self-referential domain
-                                String selfDomain = "https://" + host;
-                                if (host.contains("cloudorchestranova") || host.contains("cloudnestra") || host.contains("fdnzfwspjufno")) {
-                                    selfDomain = "https://vsembed.ru";
-                                }
-
-                                conn.setRequestProperty("Referer", selfDomain + "/");
-                                conn.setRequestProperty("Origin", selfDomain);
-                                conn.setConnectTimeout(8000);
-                                conn.setReadTimeout(8000);
-
-                                String contentType = conn.getContentType();
-                                String encoding = conn.getContentEncoding();
-                                java.io.InputStream is = conn.getInputStream();
-                                if (contentType != null && contentType.contains(";")) {
-                                    contentType = contentType.split(";")[0].trim();
-                                }
-                                return new WebResourceResponse(contentType != null ? contentType : "text/html", encoding != null ? encoding : "UTF-8", is);
-                            } catch (Exception e) {
-                                // Fallback to standard request handler if connection stream fails
-                                Log.d("HPRIME_NET", "Self-referential proxy fallback for: " + host + " (" + e.getMessage() + ")");
-                            }
-                        }
                     }
                     return super.shouldInterceptRequest(view, request);
                 }
