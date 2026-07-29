@@ -66,6 +66,35 @@ public class MainActivity extends BridgeActivity {
             // 1. Extend BridgeWebViewClient to log network requests, block ad domains, and block sub-frame ad intents
             webView.setWebViewClient(new BridgeWebViewClient(this.getBridge()) {
                 @Override
+                public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                    super.onPageStarted(view, url, favicon);
+                    if (view != null) {
+                        // Inject Client Hints object (navigator.userAgentData) to ensure Cloudflare/Turnstile JS checks see authentic Chrome Mobile
+                        String clientHintsScript = 
+                            "if(!navigator.userAgentData){" +
+                            "  var uad = {" +
+                            "    brands: [{brand:'Chromium',version:'150'},{brand:'Not?A_Brand',version:'8'},{brand:'Google Chrome',version:'150'}]," +
+                            "    mobile: true," +
+                            "    platform: 'Android'," +
+                            "    getHighEntropyValues: function(hints){" +
+                            "      return Promise.resolve({" +
+                            "        brands: this.brands," +
+                            "        mobile: true," +
+                            "        platform: 'Android'," +
+                            "        platformVersion: '15.0.0'," +
+                            "        architecture: 'arm'," +
+                            "        model: ''," +
+                            "        bitness: '64'" +
+                            "      });" +
+                            "    }" +
+                            "  };" +
+                            "  try { Object.defineProperty(navigator, 'userAgentData', { get: function(){ return uad; } }); } catch(e){}" +
+                            "}";
+                        view.evaluateJavascript(clientHintsScript, null);
+                    }
+                }
+
+                @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     if (request != null && request.getUrl() != null) {
                         String url = request.getUrl().toString().toLowerCase();
