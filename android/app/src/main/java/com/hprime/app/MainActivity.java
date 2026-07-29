@@ -129,6 +129,33 @@ public class MainActivity extends BridgeActivity {
                             Log.w("HPRIME_NET", "[BLOCKED AD] " + url);
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(new byte[0]));
                         }
+
+                        // Override Referer and Origin for VidSrc key-exchange & stream hosts to match web browser
+                        if (url.contains("vidsrcme.su") || url.contains("vidsrc-embed.ru") || url.contains("cloudorchestranova.com") || url.contains("cloudnestra.com") || url.contains("fdnzfwspjufno.website")) {
+                            try {
+                                java.net.URL targetUrl = new java.net.URL(request.getUrl().toString());
+                                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) targetUrl.openConnection();
+                                conn.setRequestMethod(request.getMethod());
+                                if (request.getRequestHeaders() != null) {
+                                    for (java.util.Map.Entry<String, String> entry : request.getRequestHeaders().entrySet()) {
+                                        conn.setRequestProperty(entry.getKey(), entry.getValue());
+                                    }
+                                }
+                                conn.setRequestProperty("Referer", "https://hprime.xyz/");
+                                conn.setRequestProperty("Origin", "https://hprime.xyz");
+                                conn.setConnectTimeout(8000);
+                                conn.setReadTimeout(8000);
+                                String contentType = conn.getContentType();
+                                String encoding = conn.getContentEncoding();
+                                java.io.InputStream is = conn.getInputStream();
+                                if (contentType != null && contentType.contains(";")) {
+                                    contentType = contentType.split(";")[0].trim();
+                                }
+                                return new WebResourceResponse(contentType != null ? contentType : "text/html", encoding != null ? encoding : "UTF-8", is);
+                            } catch (Exception e) {
+                                Log.e("HPRIME_NET", "VidSrc header spoof error: " + e.getMessage());
+                            }
+                        }
                     }
                     return super.shouldInterceptRequest(view, request);
                 }
