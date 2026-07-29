@@ -101,7 +101,14 @@ public class MainActivity extends BridgeActivity {
                         // Live Log every network request made by app & iframe providers
                         Log.d("HPRIME_NET", (request.isForMainFrame() ? "[MAIN FRAME] " : "[SUB FRAME] ") + url);
 
-                        // Block known ad networks, trackers, popups, and anti-devtool scripts
+                        // Stub anti-devtool scripts with valid no-op functions so provider players don't crash/stall
+                        if (url.contains("disable-devtool")) {
+                            Log.w("HPRIME_NET", "[STUBBED DISABLE-DEVTOOL] " + url);
+                            byte[] stub = "window.DisableDevtool=function(){};window.disableDevtool=function(){};".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                            return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(stub));
+                        }
+
+                        // Block known ad networks, trackers, popups, and intrusive ad scripts
                         if (url.contains("popads") || 
                             url.contains("popcash") || 
                             url.contains("adsterra") || 
@@ -112,7 +119,6 @@ public class MainActivity extends BridgeActivity {
                             url.contains("monetag") || 
                             url.contains("hilltopads") || 
                             url.contains("histats.com") || 
-                            url.contains("disable-devtool") || 
                             url.contains("bet365") || 
                             url.contains("1xbet") || 
                             url.contains("luugy") || 
