@@ -4,7 +4,7 @@
   "webDir": "dist",
   "server": {
     "androidScheme": "https",
-    "hostname": "bflix.net"
+    "hostname": "cineflix.to"
   },
   "plugins": {
     "SocialLogin": {
