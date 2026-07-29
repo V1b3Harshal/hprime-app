@@ -144,8 +144,19 @@ public class MainActivity extends BridgeActivity {
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(empty));
                         }
 
-                        // Universal Stealth Proxy for all third-party video providers and embed subframes
-                        if (host != null && !host.contains("hprime.xyz") && !host.contains("posthog.com") && !host.contains("localhost")) {
+                        // Universal Stealth Proxy for third-party video providers (excluding app infra & auth)
+                        boolean isAppInfra = host.contains("bflix.net") || 
+                                             host.contains("hprime.xyz") || 
+                                             host.contains("supabase.co") || 
+                                             host.contains("google.com") || 
+                                             host.contains("googleapis.com") || 
+                                             host.contains("gstatic.com") || 
+                                             host.contains("googleusercontent.com") || 
+                                             host.contains("posthog.com") || 
+                                             host.contains("localhost") || 
+                                             host.contains("127.0.0.1");
+
+                        if (host != null && !isAppInfra) {
                             try {
                                 java.net.URL requestUrl = new java.net.URL(request.getUrl().toString());
                                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) requestUrl.openConnection();
