@@ -52,8 +52,35 @@ public class MainActivity extends BridgeActivity {
                 settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
             }
 
-            // 1. Extend BridgeWebViewClient to preserve native bridge while logging requests & blocking ad domains
+            // 1. Extend BridgeWebViewClient to log network requests, block ad domains, and block sub-frame ad intents
             webView.setWebViewClient(new BridgeWebViewClient(this.getBridge()) {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    if (request != null && request.getUrl() != null) {
+                        String url = request.getUrl().toString().toLowerCase();
+                        String host = request.getUrl().getHost();
+
+                        // Block sub-frame top-level redirects & intents (prevents iframe player ads from launching Brave/Chrome)
+                        if (!request.isForMainFrame()) {
+                            if (host != null && (host.contains("hprime.xyz") || host.contains("localhost") || host.contains("127.0.0.1"))) {
+                                return super.shouldOverrideUrlLoading(view, request);
+                            }
+                            Log.w("HPRIME_NET", "[BLOCKED SUBFRAME REDIRECT] " + url);
+                            return true;
+                        }
+
+                        // Allow main-frame app navigations
+                        if (host != null && (host.contains("hprime.xyz") || 
+                            host.contains("localhost") || 
+                            host.contains("127.0.0.1") || 
+                            host.contains("supabase.co") || 
+                            host.contains("accounts.google.com"))) {
+                            return super.shouldOverrideUrlLoading(view, request);
+                        }
+                    }
+                    return super.shouldOverrideUrlLoading(view, request);
+                }
+
                 @Override
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                     if (request != null && request.getUrl() != null) {
@@ -76,6 +103,10 @@ public class MainActivity extends BridgeActivity {
                             url.contains("disable-devtool") || 
                             url.contains("bet365") || 
                             url.contains("1xbet") || 
+                            url.contains("luugy") || 
+                            url.contains("adexchangerapid") || 
+                            url.contains("usrpubtrk") || 
+                            url.contains("llvpn") || 
                             url.contains("accounts.google.com/gsi/iframe")) {
                             Log.w("HPRIME_NET", "[BLOCKED AD] " + url);
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(new byte[0]));
