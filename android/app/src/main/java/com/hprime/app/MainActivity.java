@@ -121,7 +121,8 @@ public class MainActivity extends BridgeActivity {
                         boolean isVidSrc = url.contains("cloudorchestranova.com") || url.contains("vsembed.ru") || url.contains("cloudnestra.com") || url.contains("vidsrc") || (parentReferer != null && (parentReferer.contains("vidsrc") || parentReferer.contains("vsembed") || parentReferer.contains("cloudorchestranova")));
 
                         // Override Referer header for VidSrc key exchange scripts and subframes so they never block WebView/android-app origins
-                        if (isVidSrc) {
+                        // ONLY proxy GET requests (POST requests must pass through WebView natively to preserve POST body payload)
+                        if (isVidSrc && "GET".equalsIgnoreCase(request.getMethod())) {
                             try {
                                 java.net.URL requestUrl = new java.net.URL(request.getUrl().toString());
                                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) requestUrl.openConnection();
