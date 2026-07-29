@@ -105,6 +105,7 @@ public class MainActivity extends BridgeActivity {
                             url.contains("popcash") || 
                             url.contains("adsterra") || 
                             url.contains("propellerads") || 
+                            url.contains("pemsrv") || 
                             url.contains("exoclick") || 
                             url.contains("juicyads") || 
                             url.contains("monetag") || 
@@ -117,6 +118,9 @@ public class MainActivity extends BridgeActivity {
                             url.contains("adexchangerapid") || 
                             url.contains("usrpubtrk") || 
                             url.contains("llvpn") || 
+                            url.contains("clarity.ms") || 
+                            url.contains("yandex.ru") || 
+                            url.contains("ecologystoter") || 
                             url.contains("accounts.google.com/gsi/iframe")) {
                             Log.w("HPRIME_NET", "[BLOCKED AD] " + url);
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(new byte[0]));
