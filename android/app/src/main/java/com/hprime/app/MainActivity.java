@@ -152,8 +152,11 @@ public class MainActivity extends BridgeActivity {
                                     }
                                 }
 
-                                Log.w("HPRIME_NET", "[SPOOFED VIDSRC REFERER] " + url);
-                                return new WebResourceResponse(mimeType, encoding, conn.getResponseCode(), conn.getResponseMessage(), responseHeaders, conn.getInputStream());
+                                int responseCode = conn.getResponseCode();
+                                java.io.InputStream stream = (responseCode >= 400) ? conn.getErrorStream() : conn.getInputStream();
+
+                                Log.w("HPRIME_NET", "[SPOOFED VIDSRC REFERER] " + responseCode + " " + url);
+                                return new WebResourceResponse(mimeType, encoding, responseCode, conn.getResponseMessage(), responseHeaders, stream);
                             } catch (Exception e) {
                                 Log.e("HPRIME_NET", "VidSrc proxy error for " + url, e);
                             }
