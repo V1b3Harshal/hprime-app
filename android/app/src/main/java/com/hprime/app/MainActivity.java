@@ -96,6 +96,7 @@ public class MainActivity extends BridgeActivity {
                 public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                     if (request != null && request.getUrl() != null) {
                         String url = request.getUrl().toString().toLowerCase();
+                        String host = request.getUrl().getHost();
 
                         // Live Log every network request made by app & iframe providers
                         Log.d("HPRIME_NET", (request.isForMainFrame() ? "[MAIN FRAME] " : "[SUB FRAME] ") + url);
@@ -130,10 +131,13 @@ public class MainActivity extends BridgeActivity {
                             return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(new byte[0]));
                         }
 
-                        // Override Referer and Origin for VidSrc key-exchange & stream hosts to match web browser
-                        if (url.contains("vsembed.ru") || url.contains("vsembed.su") || url.contains("vidsrcme.su") || url.contains("vidsrc-embed.ru") || url.contains("cloudorchestranova.com") || url.contains("cloudnestra.com") || url.contains("fdnzfwspjufno.website")) {
+                        // 4. Dynamic Self-Referential Stealth Engine: Every provider & sub-frame sees its OWN domain (or primary provider domain) as Referer
+                        if (!request.isForMainFrame() && host != null && 
+                            !host.contains("localhost") && !host.contains("127.0.0.1") && 
+                            !host.contains("hprime.xyz") && !host.contains("supabase.co")) {
                             try {
-                                java.net.URL targetUrl = new java.net.URL(request.getUrl().toString());
+                                String targetUrlStr = request.getUrl().toString();
+                                java.net.URL targetUrl = new java.net.URL(targetUrlStr);
                                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) targetUrl.openConnection();
                                 conn.setRequestMethod(request.getMethod());
                                 if (request.getRequestHeaders() != null) {
@@ -141,10 +145,18 @@ public class MainActivity extends BridgeActivity {
                                         conn.setRequestProperty(entry.getKey(), entry.getValue());
                                     }
                                 }
-                                conn.setRequestProperty("Referer", "https://hprime.xyz/");
-                                conn.setRequestProperty("Origin", "https://hprime.xyz");
+
+                                // Determine optimal self-referential domain
+                                String selfDomain = "https://" + host;
+                                if (host.contains("cloudorchestranova") || host.contains("cloudnestra") || host.contains("fdnzfwspjufno")) {
+                                    selfDomain = "https://vsembed.ru";
+                                }
+
+                                conn.setRequestProperty("Referer", selfDomain + "/");
+                                conn.setRequestProperty("Origin", selfDomain);
                                 conn.setConnectTimeout(8000);
                                 conn.setReadTimeout(8000);
+
                                 String contentType = conn.getContentType();
                                 String encoding = conn.getContentEncoding();
                                 java.io.InputStream is = conn.getInputStream();
@@ -153,7 +165,8 @@ public class MainActivity extends BridgeActivity {
                                 }
                                 return new WebResourceResponse(contentType != null ? contentType : "text/html", encoding != null ? encoding : "UTF-8", is);
                             } catch (Exception e) {
-                                Log.e("HPRIME_NET", "VidSrc header spoof error: " + e.getMessage());
+                                // Fallback to standard request handler if connection stream fails
+                                Log.d("HPRIME_NET", "Self-referential proxy fallback for: " + host + " (" + e.getMessage() + ")");
                             }
                         }
                     }
