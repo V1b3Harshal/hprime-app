@@ -2,10 +2,6 @@
   "appId": "com.hprime.app",
   "appName": "HPRIME",
   "webDir": "dist",
-  "server": {
-    "androidScheme": "https",
-    "hostname": "hprime.xyz"
-  },
   "plugins": {
     "SocialLogin": {
       "providers": {
