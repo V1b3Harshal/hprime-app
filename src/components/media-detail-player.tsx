@@ -98,11 +98,17 @@ export function MediaDetailPlayer({
     useEffect(() => {
         if (showOverlay) {
             StatusBar.show().catch(() => {})
+            if (typeof window !== "undefined" && (window as any).AndroidNativeUI?.setImmersiveMode) {
+                (window as any).AndroidNativeUI.setImmersiveMode(false)
+            }
             if (typeof document !== "undefined" && document.exitFullscreen && document.fullscreenElement) {
                 document.exitFullscreen().catch(() => {})
             }
         } else {
             StatusBar.hide().catch(() => {})
+            if (typeof window !== "undefined" && (window as any).AndroidNativeUI?.setImmersiveMode) {
+                (window as any).AndroidNativeUI.setImmersiveMode(true)
+            }
             if (typeof document !== "undefined" && document.documentElement.requestFullscreen) {
                 document.documentElement.requestFullscreen().catch(() => {})
             }
@@ -225,7 +231,7 @@ export function MediaDetailPlayer({
             {!checking && !conflict && (
                 <div
                     className={cn(
-                        "absolute inset-x-0 top-0 z-20 pointer-events-none transition-opacity duration-300 ease-out p-3 sm:p-5 flex items-center justify-between bg-gradient-to-b from-black/85 via-black/40 to-transparent",
+                        "absolute inset-x-0 top-0 z-20 pointer-events-none transition-opacity duration-300 ease-out pt-[max(16px,env(safe-area-inset-top,0px))] pb-3 px-4 sm:px-8 flex items-center justify-between bg-gradient-to-b from-black/90 via-black/50 to-transparent",
                         showOverlay || showProviderDropdown ? "opacity-100" : "opacity-0"
                     )}
                 >
