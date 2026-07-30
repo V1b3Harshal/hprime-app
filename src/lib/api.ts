@@ -18,8 +18,44 @@ declare module 'axios' {
 const cache = new Map<string, { data: unknown; expiry: number }>();
 const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
 
+export function clearApiCache() {
+    cache.clear();
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+        try {
+            const keysToRemove: string[] = [];
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const key = sessionStorage.key(i);
+                if (key && (key.startsWith('hp_c_') || key.startsWith('hprime_') || key.startsWith('cache_'))) {
+                    keysToRemove.push(key);
+                }
+            }
+            keysToRemove.forEach(k => sessionStorage.removeItem(k));
+        } catch { }
+    }
+}
+
+function getNormalizedBaseUrl(url: string, currentBaseUrl: string): string {
+    const isContentWorkerRoute = (
+        url.includes('/movies/') ||
+        url.includes('/tv-series/') ||
+        url.includes('/discover') ||
+        url.includes('/trakt/') ||
+        url.includes('/trending/') ||
+        url.startsWith('/movie/') ||
+        url.startsWith('/tv/') ||
+        url.includes('/movie/') ||
+        url.includes('/tv/')
+    );
+    if (isContentWorkerRoute) {
+        return process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz';
+    }
+    return currentBaseUrl;
+}
+
 function getCacheKey(config: InternalAxiosRequestConfig): string {
-    return `${config.baseURL}${config.url}${JSON.stringify(config.params || {})}`;
+    const url = config.url || '';
+    const baseURL = getNormalizedBaseUrl(url, config.baseURL || getApiBaseUrl());
+    return `${baseURL}${url}${JSON.stringify(config.params || {})}`;
 }
 
 function tryReadCache(config: InternalAxiosRequestConfig): unknown | undefined {

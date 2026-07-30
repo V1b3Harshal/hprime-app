@@ -3,6 +3,7 @@
 import React, { useState, useRef, useCallback, useEffect } from "react"
 import { Loader2, ArrowDown, Check } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
+import { clearApiCache } from "@/lib/api"
 import { haptics } from "@/lib/haptics"
 
 const PULL_TOP_THRESHOLD = 50
@@ -196,19 +197,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 const startTime = Date.now()
 
                 try {
-                    if (typeof window !== "undefined") {
-                        try {
-                            const keysToRemove: string[] = []
-                            for (let i = 0; i < sessionStorage.length; i++) {
-                                const key = sessionStorage.key(i)
-                                if (key && (key.startsWith("hprime_") || key.startsWith("cache_"))) {
-                                    keysToRemove.push(key)
-                                }
-                            }
-                            keysToRemove.forEach(k => sessionStorage.removeItem(k))
-                        } catch {}
-                    }
-
+                    clearApiCache()
                     await queryClient.invalidateQueries()
                     window.dispatchEvent(new CustomEvent("hprime:refresh-data"))
 
