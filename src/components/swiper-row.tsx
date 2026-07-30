@@ -130,7 +130,7 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
                         {/* Native Snap Horizontal Scroll List */}
                         <div
                             ref={containerRef}
-                            className="swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scroll-smooth snap-x snap-mandatory scrollbar-none [transform:translateZ(0)] px-[0.25rem] scroll-pl-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]"
+                            className="swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scroll-smooth snap-x snap-proximity scrollbar-none [transform:translateZ(0)] px-[0.25rem] scroll-pl-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]"
                             onScroll={checkScroll}
                         >
                             {displayItems.map((item, index) => {
