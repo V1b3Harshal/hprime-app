@@ -130,15 +130,12 @@ export function EpisodeSwiperRow({
                 `}} />
 
                 {/* Viewport wrapper: matches standard page layout and margins exactly */}
-                <div className={cn(
-                    "mx-auto w-full relative overflow-hidden",
-                    !noPadding ? "max-w-[calc(100%-3rem)] md:max-w-[calc(100%-8rem)] lg:max-w-[calc(100%-18.5rem)]" : "max-w-full"
-                )}>
+                <div className="mx-auto w-full relative overflow-hidden">
                     {/* Native Snap Horizontal Scroll List */}
                     <div
                         ref={containerRef}
                         className={cn(
-                            "episode-swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scroll-smooth snap-x snap-mandatory scrollbar-none [transform:translateZ(0)] pl-[0.5rem] pr-[1.75rem] md:pr-[2.25rem] lg:pr-[2.5rem] scroll-pl-[0.5rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]",
+                            "episode-swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scroll-smooth snap-x snap-mandatory scrollbar-none [transform:translateZ(0)] pl-[0.25rem] pr-[1.25rem] md:pr-[2rem] scroll-pl-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]",
                             isBeginning && "is-beginning",
                             isEnd && "is-end"
                         )}

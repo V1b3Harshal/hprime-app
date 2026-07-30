@@ -103,10 +103,10 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
     return (
         <div className={cn(
             "w-full max-w-[1920px] mx-auto my-0 overflow-hidden",
-            !noPadding ? "px-3 sm:px-4 md:px-12 lg:px-[9.25rem]" : "px-1 sm:px-2 md:px-4"
+            !noPadding ? "px-2 sm:px-4 md:px-8 lg:px-[9.25rem]" : "px-1 sm:px-2 md:px-4"
         )}>
-            <BlueprintFrame showDecorIcons={true} hideBottomLine={true} hideBottomCorners={true} offsetPx={14} className="w-full">
-                <div className={cn("relative w-full flex flex-col gap-1.5 md:gap-2 py-1.5 md:py-2 group/slider overflow-hidden rounded-xl", className)}>
+            <BlueprintFrame showDecorIcons={true} hideBottomLine={true} hideBottomCorners={true} offsetPx={10} className="w-full">
+                <div className={cn("relative w-full flex flex-col gap-1.5 md:gap-2 py-1 md:py-2 group/slider overflow-hidden rounded-xl", className)}>
                     {/* Ambient Brand Glow Background */}
                     <div
                         className={cn(
@@ -119,7 +119,7 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
                         }}
                     />
                     {/* Title - Fluid H2 */}
-                    <div className="w-full px-3 md:px-5 relative z-10">
+                    <div className="w-full px-2 md:px-4 relative z-10">
                         <h2 className="text-white flex items-center gap-3 group/title cursor-pointer w-fit leading-tight text-base md:text-lg lg:text-xl font-semibold tracking-wide font-sans">
                             {title}
                         </h2>
@@ -160,7 +160,7 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
                     <div
                         ref={containerRef}
                         className={cn(
-                            "swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scroll-smooth snap-x snap-mandatory scrollbar-none [transform:translateZ(0)] pl-[0.5rem] pr-[1.75rem] md:pr-[2.25rem] lg:pr-[2.5rem] scroll-pl-[0.5rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]",
+                            "swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scroll-smooth snap-x snap-mandatory scrollbar-none [transform:translateZ(0)] pl-[0.25rem] pr-[1.25rem] md:pr-[2rem] scroll-pl-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]",
                             isBeginning && "is-beginning",
                             isEnd && "is-end"
                         )}
@@ -186,7 +186,7 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
                             return (
                                 <div
                                     key={`${item.id}-${index}`}
-                                    className="flex-shrink-0 w-[calc((100%-1.0rem)/3)] max-w-[7rem] md:w-[calc((100%-3.0rem)/5)] md:max-w-[8.75rem] lg:w-[calc((100%-6.0rem)/7)] lg:max-w-[11.25rem] h-auto aspect-[2/3] snap-start relative overflow-visible font-sans py-2"
+                                    className="flex-shrink-0 w-[calc((100%-0.75rem)/2.3)] max-w-[9.25rem] sm:w-[calc((100%-1.5rem)/3.3)] sm:max-w-[10.5rem] md:w-[calc((100%-2.5rem)/4.5)] md:max-w-[12rem] lg:w-[calc((100%-4rem)/6)] lg:max-w-[12.5rem] h-auto aspect-[2/3] snap-start relative overflow-visible font-sans py-1.5"
                                 >
                                     <div className="h-full">
                                         <MediaCard
