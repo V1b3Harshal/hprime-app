@@ -17,7 +17,7 @@
       "statsUrl": ""
     },
     "SplashScreen": {
-      "launchShowDuration": 0,
+      "launchShowDuration": 500,
       "launchAutoHide": false,
       "launchFadeOutDuration": 200,
       "backgroundColor": "#09090b",
