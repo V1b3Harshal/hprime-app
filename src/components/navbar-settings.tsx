@@ -495,7 +495,7 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
         notificationSupported,
         isTogglingNotifications, setIsTogglingNotifications,
         contentRegion, setContentRegion,
-        setIsTogglingRegion
+        isTogglingRegion, setIsTogglingRegion
     } = useSettings()
 
     // Inline field edit tracking state
@@ -985,16 +985,21 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
                                         className="opacity-50 cursor-not-allowed border-dashed"
                                     />
                                 </Field>
-                                <Field label="Content Region" htmlFor="p-region">
-                                    <SettingsSelect
-                                        id="p-region"
-                                        value={contentRegion}
-                                        onChange={(e) => handleRegionChange(e.target.value)}
-                                    >
-                                        <option value="GLOBAL" className="bg-[#141414]">Global (All content catalog)</option>
-                                        <option value="IN" className="bg-[#141414]">India (Region Only content)</option>
-                                    </SettingsSelect>
-                                </Field>
+
+                                <div className="flex items-center justify-between bg-zinc-900/10 p-5 rounded-2xl border border-white/5">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-2xl select-none">🇮🇳</span>
+                                        <div>
+                                            <h4 className="text-white font-extrabold text-sm sm:text-base leading-snug">Indian Regional Content</h4>
+                                            <p className="text-white/40 text-xs sm:text-sm font-medium mt-0.5">Include Bollywood, South Indian & Indian OTT originals</p>
+                                        </div>
+                                    </div>
+                                    <Switch 
+                                        checked={contentRegion === 'IN'} 
+                                        onChange={() => handleRegionChange(contentRegion === 'IN' ? 'GLOBAL' : 'IN')} 
+                                        disabled={isTogglingRegion}
+                                    />
+                                </div>
                             </Section>
 
                             {/* Preferences Section */}

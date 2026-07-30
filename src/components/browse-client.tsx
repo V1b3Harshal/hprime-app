@@ -5,6 +5,8 @@ import { PAGE_CONFIG, CatalogData } from "@/lib/content-config"
 import { ContentPageLayout } from "@/components/layouts/content-page-layout"
 import { UserContentRows } from "@/components/user-content-rows"
 
+import { useSettings } from "@/components/settings-provider"
+
 interface BrowseClientProps {
   catalog?: CatalogData
   region?: string
@@ -16,7 +18,9 @@ export default function BrowseClient({
   region = 'GLOBAL',
   initialBatchData = {},
 }: BrowseClientProps) {
-  const activeConfig = region === 'IN' ? PAGE_CONFIG.INDIAN_BROWSE : PAGE_CONFIG.GLOBAL_BROWSE
+  const { contentRegion } = useSettings()
+  const currentRegion = contentRegion || region
+  const activeConfig = currentRegion === 'IN' ? PAGE_CONFIG.INDIAN_BROWSE : PAGE_CONFIG.GLOBAL_BROWSE
 
   const mappedRows = catalog?.rows && catalog.rows.length > 0
     ? catalog.rows.map(row => ({
