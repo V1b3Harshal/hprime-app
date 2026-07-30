@@ -209,6 +209,7 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
 
     const openPanel = useCallback((panel: PanelType, payload?: PanelPayload | null) => {
         if (!panel) return
+        haptics.light()
         if (typeof window !== 'undefined') {
             window.history.pushState({ hprimePanel: panel }, '')
         }
@@ -233,6 +234,7 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
     }, [])
 
     const goBack = useCallback(() => {
+        haptics.soft()
         setHistoryStack(prev => {
             if (prev.length <= 1) return []
             return prev.slice(0, prev.length - 1)
@@ -243,6 +245,7 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
     }, [])
 
     const closePanel = useCallback(() => {
+        haptics.soft()
         setHistoryStack(prev => {
             if (prev.length <= 1) return []
             return prev.slice(0, prev.length - 1)
@@ -253,6 +256,7 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
     }, [])
 
     const closeAllPanels = useCallback(() => {
+        haptics.soft()
         setHistoryStack([])
         if (typeof window !== 'undefined' && window.history.state?.hprimePanel) {
             window.history.back()

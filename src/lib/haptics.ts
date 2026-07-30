@@ -1,29 +1,71 @@
-import { WebHaptics } from "web-haptics";
+import { Capacitor } from '@capacitor/core'
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
 
-// Lazy initialize so it doesn't break SSR
-let hapticsInstance: WebHaptics | null = null;
-
-export const getHaptics = () => {
-    if (typeof window === 'undefined') return null;
-    if (!hapticsInstance) {
-        hapticsInstance = new WebHaptics();
-    }
-    return hapticsInstance;
-};
-
-// Predefined patterns matching the library's defaults and our custom needs
+/**
+ * HPRIME Native Haptic Feedback Engine
+ * Powered by @capacitor/haptics for Android/iOS linear resonant actuators & Taptic Engine.
+ */
 export const haptics = {
-    light: () => getHaptics()?.trigger([{ duration: 15 }], { intensity: 0.4 }),
-    medium: () => getHaptics()?.trigger([{ duration: 25 }], { intensity: 0.7 }),
-    heavy: () => getHaptics()?.trigger([{ duration: 35 }], { intensity: 1 }),
-    soft: () => getHaptics()?.trigger([{ duration: 40 }]),
-    rigid: () => getHaptics()?.trigger([{ duration: 10 }], { intensity: 1 }),
-    success: () => getHaptics()?.trigger([{ duration: 30 }, { delay: 60, duration: 40, intensity: 1 }]),
-    warning: () => getHaptics()?.trigger([{ duration: 40, intensity: 0.8 }, { delay: 100, duration: 40, intensity: 0.6 }]),
-    error: () => getHaptics()?.trigger([
-        { duration: 40, intensity: 0.7 },
-        { delay: 40, duration: 40, intensity: 0.7 },
-        { delay: 40, duration: 40, intensity: 0.9 },
-        { delay: 40, duration: 50, intensity: 0.6 },
-    ]),
-};
+  /** Light tap for cards, buttons, item selects */
+  light: () => {
+    if (Capacitor.isNativePlatform()) {
+      Haptics.impact({ style: ImpactStyle.Light }).catch(() => {})
+    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(10)
+    }
+  },
+
+  /** Medium tap for toggling lists, bookmarks, play actions */
+  medium: () => {
+    if (Capacitor.isNativePlatform()) {
+      Haptics.impact({ style: ImpactStyle.Medium }).catch(() => {})
+    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(20)
+    }
+  },
+
+  /** Heavy tap for destructive actions or important modal confirms */
+  heavy: () => {
+    if (Capacitor.isNativePlatform()) {
+      Haptics.impact({ style: ImpactStyle.Heavy }).catch(() => {})
+    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(35)
+    }
+  },
+
+  /** Soft subtle feedback for drawer opens / closes */
+  soft: () => {
+    if (Capacitor.isNativePlatform()) {
+      Haptics.impact({ style: ImpactStyle.Light }).catch(() => {})
+    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(8)
+    }
+  },
+
+  /** Success notification pattern for downloads, bookmarks, shares */
+  success: () => {
+    if (Capacitor.isNativePlatform()) {
+      Haptics.notification({ type: NotificationType.Success }).catch(() => {})
+    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate([15, 30, 15])
+    }
+  },
+
+  /** Warning notification pattern */
+  warning: () => {
+    if (Capacitor.isNativePlatform()) {
+      Haptics.notification({ type: NotificationType.Warning }).catch(() => {})
+    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate([25, 40, 25])
+    }
+  },
+
+  /** Error notification pattern */
+  error: () => {
+    if (Capacitor.isNativePlatform()) {
+      Haptics.notification({ type: NotificationType.Error }).catch(() => {})
+    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate([35, 40, 35, 40, 45])
+    }
+  },
+}

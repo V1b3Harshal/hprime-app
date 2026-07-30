@@ -6,7 +6,7 @@ import { useMediaModal } from "@/components/media-modal-provider"
 import { useKillSwitch } from "@/hooks/use-kill-switch"
 import { useState, useEffect } from "react"
 import { encodeShareToken } from "@/lib/obfuscation"
-import { SmoothCorners } from "@lisse/react"
+import { haptics } from "@/lib/haptics"
 
 interface MediaCardProps {
     data?: MovieMetadata
@@ -115,6 +115,7 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
             <button
                 onClick={(e) => {
                     e.preventDefault();
+                    haptics.light()
                     onClick?.();
                 }}
                 className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer", className)}
@@ -133,6 +134,7 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
             onClick={(e) => {
                 if (isBanned(data.id)) return;
                 e.preventDefault()
+                haptics.light()
                 modal.openModal(data.id, (data.type || type || 'movie') as any)
             }}
             onMouseEnter={() => {
