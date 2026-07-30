@@ -383,9 +383,15 @@ export function VideoPlayer({
     // Global Message Handler Coordinator
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {
-            if (event.data?.source === 'hprime_player_shield' && event.data?.type === 'HPRIME_FULLSCREEN_TOGGLE') {
-                if (event.data.isFullscreen && containerRef.current && !document.fullscreenElement) {
-                    containerRef.current.requestFullscreen().catch(() => {});
+            if (event.data?.source === 'hprime_player_shield') {
+                if (event.data?.type === 'HPRIME_FULLSCREEN_TOGGLE') {
+                    if (event.data.isFullscreen && containerRef.current && !document.fullscreenElement) {
+                        containerRef.current.requestFullscreen().catch(() => {});
+                    }
+                } else if (event.data?.type === 'HPRIME_PLAYER_INTERACT') {
+                    if (typeof window !== 'undefined') {
+                        window.dispatchEvent(new CustomEvent('hprime-player-interact'));
+                    }
                 }
             }
 
@@ -596,6 +602,16 @@ export function VideoPlayer({
         isFullscreen: !!document.fullscreenElement
       }, '*');
     });
+
+    ['touchstart', 'click', 'mousemove', 'pointerdown'].forEach(function(evt) {
+      document.addEventListener(evt, function() {
+        window.parent.postMessage({
+          source: 'hprime_player_shield',
+          type: 'HPRIME_PLAYER_INTERACT'
+        }, '*');
+      }, { passive: true });
+    });
+
     window.addEventListener('message', (event) => {
       window.parent.postMessage({
         source: 'hprime_player_shield',
@@ -717,11 +733,20 @@ export function VideoPlayer({
     }
 
     return (
-        <div ref={containerRef} className="group relative aspect-video w-full rounded-lg bg-black border border-white/10 shadow-2xl transform-gpu [&:fullscreen]:rounded-none [&:fullscreen]:border-0" style={{ contain: 'strict' }}>
+        <div
+            ref={containerRef}
+            className="group relative bg-black flex items-center justify-center m-auto overflow-hidden shadow-2xl"
+            style={{
+                width: 'min(100dvw, calc(100dvh * 16 / 9))',
+                height: 'min(100dvh, calc(100dvw * 9 / 16))',
+                aspectRatio: '16 / 9',
+                contain: 'strict'
+            }}
+        >
             <iframe
                 key={`${refreshKey}-${provider}`}
                 src={finalUrl}
-                className="absolute inset-0 w-full h-full [&:fullscreen]:w-screen [&:fullscreen]:h-screen"
+                className="w-full h-full border-0 transform-gpu"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; share; fullscreen *"
                 loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"

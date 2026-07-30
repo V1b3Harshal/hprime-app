@@ -60,12 +60,14 @@ export function MediaDetailPlayer({
     const [showOverlay, setShowOverlay] = useState(true)
     const hideTimerRef = useRef<NodeJS.Timeout | null>(null)
 
-    // Force Native Android Landscape orientation, Hide Status Bar & Enter Full Immersive Screen
+    // Force Native Android Landscape orientation (supports 180° dual-side landscape), Hide Status Bar & Enter Full Immersive Screen
     useEffect(() => {
-        ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
-            if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
-                (window.screen.orientation as any).lock("landscape").catch(() => {})
-            }
+        ScreenOrientation.lock({ orientation: "sensor-landscape" as any }).catch(() => {
+            ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
+                if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
+                    (window.screen.orientation as any).lock("landscape").catch(() => {})
+                }
+            })
         })
 
         StatusBar.hide().catch(() => {})
@@ -104,8 +106,16 @@ export function MediaDetailPlayer({
 
     useEffect(() => {
         resetHideTimer()
+
+        const handleIframeInteract = () => {
+            resetHideTimer()
+        }
+
+        window.addEventListener("hprime-player-interact", handleIframeInteract)
+
         return () => {
             if (hideTimerRef.current) clearTimeout(hideTimerRef.current)
+            window.removeEventListener("hprime-player-interact", handleIframeInteract)
         }
     }, [resetHideTimer])
 
