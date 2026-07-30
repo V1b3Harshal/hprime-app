@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { createRootRoute, Outlet } from '@tanstack/react-router'
+import { SplashScreen } from '@capacitor/splash-screen'
 import { AuthModal } from '../components/auth/AuthModal'
 import { UpdateBanner } from '../components/UpdateBanner'
 import { AuthProvider } from '@/components/auth-provider'
@@ -15,6 +17,10 @@ export const rootRoute = createRootRoute({
 })
 
 function RootLayout() {
+  useEffect(() => {
+    // Hide native Android splash as soon as fully-styled App Shell is mounted
+    SplashScreen.hide().catch(() => {})
+  }, [])
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-[#E50914] selection:text-white">
       <AuthProvider>

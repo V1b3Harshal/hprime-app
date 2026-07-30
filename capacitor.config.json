@@ -15,6 +15,14 @@
     "CapacitorUpdater": {
       "autoUpdate": false,
       "statsUrl": ""
+    },
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": false,
+      "launchFadeOutDuration": 200,
+      "backgroundColor": "#09090b",
+      "androidSplashResourceName": "splash",
+      "showSpinner": false
     }
   }
 }

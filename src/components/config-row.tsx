@@ -101,12 +101,14 @@ export const ConfigRow = memo(function ConfigRow({ config, onDataLoaded, initial
     }
 
     return (
-        <SwiperRow
-            title={config.title}
-            items={items}
-            type={config.type}
-            noPadding={noPadding}
-            isPriorityRow={isPriorityRow}
-        />
+        <div className="animate-in fade-in duration-500 ease-out">
+            <SwiperRow
+                title={config.title}
+                items={items}
+                type={config.type}
+                noPadding={noPadding}
+                isPriorityRow={isPriorityRow}
+            />
+        </div>
     )
 })

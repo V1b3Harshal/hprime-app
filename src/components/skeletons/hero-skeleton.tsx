@@ -7,12 +7,12 @@ export function HeroSkeleton({ className }: { className?: string }) {
     return (
         <div className={cn("relative w-full z-0", className)} data-uia="hero-skeleton">
             <div className="px-2 sm:px-4 md:px-8">
-                <div className="relative h-[calc(100dvh-56px)] sm:portrait:h-[calc(100dvh-68px)] md:h-[calc(100dvh-88px)] min-h-0 portrait:min-h-[420px] sm:portrait:min-h-[520px] max-h-[880px] w-full">
+                <div className="relative h-[62dvh] sm:h-[64dvh] md:h-[65dvh] min-h-[380px] sm:min-h-[440px] max-h-[640px] w-full">
                     <AppleSquirclePanel
                         radius={22}
                         topOnly={true}
                         bgColor="rgba(9, 9, 11, 0.96)"
-                        className="w-full h-full backdrop-blur-2xl rounded-t-[14px] sm:rounded-t-[22px] rounded-b-none overflow-hidden shadow-2xl skeleton-box"
+                        className="w-full h-full rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none overflow-hidden shadow-none border-none skeleton-box"
                     >
                         {/* Shimmer Base Background */}
                         <div className="absolute inset-0 bg-[#121215]" />
