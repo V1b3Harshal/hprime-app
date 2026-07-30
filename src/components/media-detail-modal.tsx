@@ -826,12 +826,12 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                     </button>
 
                                     {showProviderDropdown && (
-                                        <div className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 w-[320px] sm:w-[380px] bg-[#121214] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-150 flex flex-col">
+                                        <div className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 w-[340px] sm:w-[420px] bg-[#121214] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-150 flex flex-col">
                                             <div className="px-4 py-2.5 border-b border-white/5 shrink-0 flex items-center justify-between">
-                                                <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Select Streaming Server (15)</p>
+                                                <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Select Streaming Server ({availableProviders.length})</p>
                                                 <span className="text-[9px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">100% Online</span>
                                             </div>
-                                            <div className="flex-1 max-h-[340px] overflow-y-auto scrollbar-thin grid grid-cols-3 gap-1.5 p-2.5 bg-zinc-950/40">
+                                            <div className="flex-1 max-h-[360px] overflow-y-auto scrollbar-thin grid grid-cols-4 gap-1.5 p-2 bg-zinc-950/40">
                                                 {availableProviders.map(p => (
                                                     <button
                                                         key={p.id}
