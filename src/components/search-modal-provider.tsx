@@ -453,7 +453,7 @@ function SearchPanelInner({ onClose, isMobile }: { onClose: () => void; isMobile
             </div>
 
             {/* ── Search Input ── */}
-            <div className="relative shrink-0 flex bg-black max-w-6xl mx-auto w-full px-4 sm:px-8 md:px-[5vw] py-4" ref={containerRef}>
+            <div className="relative shrink-0 flex bg-transparent max-w-6xl mx-auto w-full px-4 sm:px-8 md:px-[5vw] py-4" ref={containerRef}>
                 <div className="w-full max-w-2xl relative">
                     <form
                         onSubmit={handleSearch}

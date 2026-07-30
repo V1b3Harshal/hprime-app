@@ -229,7 +229,7 @@ function NotificationPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () =
                                     <p className="text-[10px] font-black uppercase tracking-[0.3em]">No Notifications</p>
                                 </div>
                             ) : (
-                                <div className="divide-y divide-white/5 border border-white/5 bg-[#141414] rounded-2xl overflow-hidden">
+                                <div className="divide-y divide-white/5 border border-white/5 bg-white/[0.03] rounded-2xl overflow-hidden">
                                     {filteredNotifications.map((n: Notification) => (
                                         <NotificationListItem key={n.id} n={n} isRead={readIds.has(n.id)} onClick={() => { setActiveId(n.id); markAsRead(n.id); }} />
                                     ))}

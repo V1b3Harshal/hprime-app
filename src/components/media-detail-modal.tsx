@@ -1073,7 +1073,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                     )}
 
                     {media && (
-                        <div className="w-full h-full flex flex-col relative overflow-y-auto overflow-x-hidden bg-[#09090b] rounded-none scrollbar-none">
+                        <div className="w-full h-full flex flex-col relative overflow-y-auto overflow-x-hidden bg-transparent rounded-none scrollbar-none">
                             {/* Hero Header Section */}
                             <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
                                 {/* Background Image */}
@@ -1086,8 +1086,8 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                     <div className="absolute inset-0 bg-zinc-900" />
                                 )}
                                 
-                                {/* Gradient Overlay Masks */}
-                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-t from-[#09090b] via-[#09090b]/20 to-transparent" />
+                                {/* Modern Glass Gradient Overlays */}
+                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-t from-zinc-950/80 via-zinc-950/20 to-transparent" />
                                 <div className="absolute inset-0 w-[80%] pointer-events-none z-10 bg-gradient-to-r from-black/30 via-black/10 to-transparent" />
 
                                 {/* Hero Info Content Layer */}

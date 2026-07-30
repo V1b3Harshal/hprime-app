@@ -97,8 +97,8 @@ export function UnifiedDrawerShell() {
                 <AppleSquirclePanel
                     radius={22}
                     topOnly={true}
-                    bgColor="rgba(9, 9, 11, 0.96)"
-                    className="w-full h-full backdrop-blur-2xl rounded-t-[14px] sm:rounded-t-[22px] rounded-b-none overflow-hidden shadow-2xl"
+                    bgColor="rgba(10, 10, 14, 0.65)"
+                    className="w-full h-full backdrop-blur-2xl sm:backdrop-blur-3xl rounded-t-[14px] sm:rounded-t-[22px] rounded-b-none overflow-hidden shadow-2xl border-t border-white/10"
                 >
                     {/* Active Scrollable Content Mount Target */}
                     <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[14px] sm:rounded-t-[22px] rounded-b-none" />
