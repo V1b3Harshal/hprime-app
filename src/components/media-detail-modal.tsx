@@ -237,6 +237,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [isOverviewExpanded, setIsOverviewExpanded] = useState(false)
 
     // TV-specific TV states
     const [selectedSeason, setSelectedSeason] = useState(1)
@@ -544,6 +545,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     // Fetch full supplementary media details (genres, runtime, cast, crew, creators)
     useEffect(() => {
         if (!isOpen || !mediaId || !mediaType) return
+        setIsOverviewExpanded(false)
 
         const controller = new AbortController()
 
@@ -1277,9 +1279,26 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                 <div className="w-[90%] h-3 sm:h-4 bg-white/5 rounded animate-pulse"></div>
                                             </div>
                                         ) : (
-                                            <p className="text-white/80 text-sm leading-relaxed font-normal">
-                                                {media.overview || "No overview details are currently available for this title."}
-                                            </p>
+                                            <div>
+                                                <p className={cn(
+                                                    "text-white/80 text-sm leading-relaxed font-normal transition-all duration-300",
+                                                    !isOverviewExpanded && "line-clamp-2 md:line-clamp-3"
+                                                )}>
+                                                    {media.overview || "No overview details are currently available for this title."}
+                                                </p>
+                                                {media.overview && media.overview.length > 130 && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            haptics.soft()
+                                                            setIsOverviewExpanded(!isOverviewExpanded)
+                                                        }}
+                                                        className="mt-1 text-xs font-bold text-red-400 hover:text-red-300 uppercase tracking-wider focus:outline-none cursor-pointer"
+                                                    >
+                                                        {isOverviewExpanded ? "Show Less" : "Read More"}
+                                                    </button>
+                                                )}
+                                            </div>
                                         )}
                                     </div>
                                     <div className="col-span-1 flex flex-col gap-3 text-xs">
