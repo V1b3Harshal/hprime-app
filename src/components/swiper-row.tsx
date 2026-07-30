@@ -153,7 +153,7 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
                                 return (
                                     <div
                                         key={`${item.id}-${index}`}
-                                        className="flex-shrink-0 w-[calc((100%-0.75rem)/2.3)] max-w-[9.25rem] sm:w-[calc((100%-1.5rem)/3.3)] sm:max-w-[10.5rem] md:w-[calc((100%-2.5rem)/4.5)] md:max-w-[12rem] lg:w-[calc((100%-4rem)/6)] lg:max-w-[12.5rem] h-auto aspect-[2/3] relative overflow-visible font-sans pt-0.5 pb-1.5"
+                                        className="flex-shrink-0 w-[calc((100%-0.75rem)/2.3)] max-w-[9.25rem] sm:w-[calc((100%-1.5rem)/3.3)] sm:max-w-[10.5rem] md:w-[calc((100%-2.5rem)/4.5)] md:max-w-[12rem] lg:w-[calc((100%-4rem)/6)] lg:max-w-[12.5rem] landscape:w-[calc((100%-3rem)/4.8)] landscape:max-w-[10.5rem] h-auto aspect-[2/3] relative overflow-visible font-sans pt-0.5 pb-1.5"
                                     >
                                         <div className="h-full">
                                             <MediaCard

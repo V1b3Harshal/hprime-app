@@ -36,15 +36,15 @@ export function ContentPageLayout({
                 <BlurredBackground imageSrc={backgroundImage} />
             )}
 
-            {/* Hero: sits cleanly below the fixed site header */}
+            {/* Hero: sits cleanly below the fixed site header in both portrait and landscape */}
             {hero && (
-                <div className="pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px]">
+                <div className="pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[76px] landscape:pt-[calc(54px+env(safe-area-inset-top,0px))]">
                     {hero}
                 </div>
             )}
 
             {/* Main content: generous breathing room after hero header */}
-            <main className={hero ? 'mt-4 md:mt-6' : 'pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px]'}>
+            <main className={hero ? 'mt-4 md:mt-6 landscape:mt-4' : 'pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[76px] landscape:pt-[calc(54px+env(safe-area-inset-top,0px))]'}>
                 {children}
             </main>
 
