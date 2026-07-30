@@ -207,7 +207,7 @@ export function SiteFooter({ hidden }: SiteFooterProps) {
                         </a>
                       ) : (
                         <Link
-                          href={link.href}
+                          to={link.href as any}
                           className="text-zinc-400 hover:text-white text-sm transition-colors font-medium font-sans"
                         >
                           {link.label}
