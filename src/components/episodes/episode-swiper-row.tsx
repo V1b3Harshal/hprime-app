@@ -104,27 +104,13 @@ export function EpisodeSwiperRow({
             <div className="relative w-full font-sans mx-auto">
                 <style dangerouslySetInnerHTML={{ __html: `
                     .episode-swiper-mask {
-                        --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.0rem, rgba(0, 0, 0, 1) 2.5rem;
-                        --right-mask: rgba(0, 0, 0, 1) calc(100% - 2.5rem), rgba(0, 0, 0, 0) calc(100% - 1.0rem), rgba(0, 0, 0, 0) 100%;
-                        -webkit-mask-image: linear-gradient(to right, var(--left-mask), var(--right-mask));
-                        mask-image: linear-gradient(to right, var(--left-mask), var(--right-mask));
-                    }
-                    .episode-swiper-mask.is-beginning {
-                        --left-mask: rgba(0, 0, 0, 1) 0px;
-                    }
-                    .episode-swiper-mask.is-end {
-                        --right-mask: rgba(0, 0, 0, 1) 100%;
+                        -webkit-mask-image: linear-gradient(to right, transparent 0px, black 14px, black calc(100% - 14px), transparent 100%);
+                        mask-image: linear-gradient(to right, transparent 0px, black 14px, black calc(100% - 14px), transparent 100%);
                     }
                     @media (min-width: 768px) {
                         .episode-swiper-mask {
-                            --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.5rem, rgba(0, 0, 0, 1) 3.6rem;
-                            --right-mask: rgba(0, 0, 0, 1) calc(100% - 3.6rem), rgba(0, 0, 0, 0) calc(100% - 1.5rem), rgba(0, 0, 0, 0) 100%;
-                        }
-                    }
-                    @media (min-width: 1024px) {
-                        .episode-swiper-mask {
-                            --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.75rem, rgba(0, 0, 0, 1) 4.5rem;
-                            --right-mask: rgba(0, 0, 0, 1) calc(100% - 4.5rem), rgba(0, 0, 0, 0) calc(100% - 1.75rem), rgba(0, 0, 0, 0) 100%;
+                            -webkit-mask-image: linear-gradient(to right, transparent 0px, black 20px, black calc(100% - 20px), transparent 100%);
+                            mask-image: linear-gradient(to right, transparent 0px, black 20px, black calc(100% - 20px), transparent 100%);
                         }
                     }
                 `}} />
@@ -134,11 +120,7 @@ export function EpisodeSwiperRow({
                     {/* Native Snap Horizontal Scroll List */}
                     <div
                         ref={containerRef}
-                        className={cn(
-                            "episode-swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scroll-smooth snap-x snap-mandatory scrollbar-none [transform:translateZ(0)] pl-[0.25rem] pr-[1.25rem] md:pr-[2rem] scroll-pl-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]",
-                            isBeginning && "is-beginning",
-                            isEnd && "is-end"
-                        )}
+                        className="episode-swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scroll-smooth snap-x snap-mandatory scrollbar-none [transform:translateZ(0)] px-[0.25rem] scroll-pl-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]"
                         onScroll={checkScroll}
                     >
                         {isLoadingSeason ? (
