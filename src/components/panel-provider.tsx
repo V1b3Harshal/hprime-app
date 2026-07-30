@@ -43,18 +43,24 @@ export function UnifiedDrawerShell() {
         setMounted(true)
     }, [])
 
-    // Prevent background body scroll when drawer opens/closes without altering body position or causing scroll jumps
+    // Prevent background body & html scroll bleed when drawer opens/closes
     useEffect(() => {
         if (!mounted || typeof window === 'undefined') return
 
         if (isOpen) {
             document.body.style.overflow = 'hidden'
+            document.documentElement.style.overflow = 'hidden'
+            document.body.style.touchAction = 'none'
         } else {
             document.body.style.overflow = ''
+            document.documentElement.style.overflow = ''
+            document.body.style.touchAction = ''
         }
 
         return () => {
             document.body.style.overflow = ''
+            document.documentElement.style.overflow = ''
+            document.body.style.touchAction = ''
         }
     }, [isOpen, mounted])
 
@@ -63,7 +69,7 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px] px-2 sm:px-4 md:px-8 pb-0 pointer-events-none",
+                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px] px-2 sm:px-4 md:px-8 pb-0 pointer-events-none touch-none",
                 isOpen ? "visible" : "invisible"
             )}
             aria-labelledby="modal-title" 
@@ -73,10 +79,11 @@ export function UnifiedDrawerShell() {
             {/* Backdrop Overlay (Starts below SiteHeader so header stays 100% visible and un-dimmed) */}
             <div 
                 className={cn(
-                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-black/70 backdrop-blur-md transition-opacity duration-300 pointer-events-auto z-0",
+                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-black/70 backdrop-blur-md transition-opacity duration-300 pointer-events-auto touch-none select-none z-0",
                     isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                 )}
                 onClick={closeAllPanels}
+                onTouchMove={(e) => e.preventDefault()}
             />
 
             {/* Modal Body Container (Strict mathematical height: never extends behind header) */}
