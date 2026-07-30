@@ -1,7 +1,6 @@
 "use client"
 
 import React from "react"
-import { cn } from "@/lib/utils"
 import { MediaItem, MediaType, getMediaTitle, isMovie } from "@/types/media"
 import { getTmdbImage } from "@/lib/image-utils"
 import { HeroSkeleton } from "@/components/skeletons/hero-skeleton"
@@ -24,8 +23,6 @@ interface HeroHeaderProps {
 export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPlay }: HeroHeaderProps) {
     const modal = useMediaModal()
     const [dynamicLogo, setDynamicLogo] = React.useState<string | null>(null)
-    const [isBackdropLoaded, setIsBackdropLoaded] = React.useState(false)
-    const [isLogoLoaded, setIsLogoLoaded] = React.useState(false)
 
     React.useEffect(() => {
         setDynamicLogo(null)
@@ -78,28 +75,19 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                     radius={22}
                     topOnly={true}
                     bgColor="transparent"
-                    className="relative h-[62dvh] sm:h-[64dvh] md:h-[65dvh] min-h-[380px] sm:min-h-[440px] max-h-[640px] overflow-hidden rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none w-full border-none bg-zinc-900"
+                    className="relative h-[62dvh] sm:h-[64dvh] md:h-[65dvh] min-h-[380px] sm:min-h-[440px] max-h-[640px] overflow-hidden rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none w-full border-none"
                 >
-                    {/* ── LAYER 1 · BACKDROP IMAGE (SMOOTH FADE-IN & STEEP BOTTOM DISSOLVE) ── */}
+
+                    {/* ── LAYER 1 · BACKDROP IMAGE (STEEP BOTTOM DISSOLVE) ───────────────── */}
                     {backdropUrl && (
-                        <div className="absolute inset-0 z-0 bg-zinc-900 overflow-hidden">
-                            {!isBackdropLoaded && (
-                                <div className="absolute inset-0 bg-zinc-900 animate-pulse z-0" />
-                            )}
-                            <img
-                                src={backdropUrl}
-                                alt={title || ""}
-                                onLoad={() => setIsBackdropLoaded(true)}
-                                className={cn(
-                                    "w-full h-full object-cover object-center md:object-top transition-opacity duration-700 ease-out select-none pointer-events-none",
-                                    isBackdropLoaded ? "opacity-100" : "opacity-0"
-                                )}
-                                style={{
-                                    WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
-                                    maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
-                                }}
-                            />
-                        </div>
+                        <div
+                            className="absolute inset-0 z-0 bg-cover bg-center md:bg-top animate-in fade-in duration-1000"
+                            style={{
+                                backgroundImage: `url(${backdropUrl})`,
+                                WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                            }}
+                        />
                     )}
 
                     {/* ── LAYER 3 · CONTENT OVERLAY ─────────────────────────────────── */}
@@ -111,11 +99,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                                     <img
                                         src={logoUrl}
                                         alt={title || ""}
-                                        onLoad={() => setIsLogoLoaded(true)}
-                                        className={cn(
-                                            "object-contain object-left drop-shadow-2xl w-auto max-w-[170px] sm:max-w-[220px] md:max-w-[300px] lg:max-w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px] transition-opacity duration-500 ease-out",
-                                            isLogoLoaded ? "opacity-100" : "opacity-0"
-                                        )}
+                                        className="object-contain object-left drop-shadow-2xl w-auto max-w-[170px] sm:max-w-[220px] md:max-w-[300px] lg:max-w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px]"
                                     />
                                 ) : (
                                     <h1 className="text-white text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tighter drop-shadow-2xl leading-none text-left line-clamp-2">
