@@ -70,6 +70,14 @@ export function parseProviderMessage(origin: string, rawData: any, tmdbId: numbe
         } else if (payload.type === 'cinesrc:loadedmetadata') {
             extractedDuration = payload.duration;
         }
+    } else if ((trueOrigin === 'https://player.zxcstream.xyz' || trueOrigin === 'https://zxcstream.xyz') && payload) {
+        if (payload.type === 'PLAYER_EVENT' && payload.data) {
+            extractedTime = payload.data.currentTime;
+            extractedDuration = payload.data.duration;
+        } else {
+            extractedTime = payload.currentTime;
+            extractedDuration = payload.duration;
+        }
     }
 
     if (typeof extractedTime === 'number' && !isNaN(extractedTime)) stats.currentTime = extractedTime;
@@ -135,6 +143,15 @@ export function parseProviderMessage(origin: string, rawData: any, tmdbId: numbe
             stats.isEnded = true;
         } else if (payload?.type === 'cinesrc:error') {
             stats.genericError = typeof payload.error === 'string' ? payload.error : 'CineSrc stream error';
+        }
+    } else if (trueOrigin === 'https://player.zxcstream.xyz' || trueOrigin === 'https://zxcstream.xyz') {
+        if (payload?.type === 'MEDIA_DATA' && payload.data?.[tmdbId]) {
+            const item = payload.data[tmdbId];
+            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
+        } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
+            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
+        } else if (payload?.type === 'ended') {
+            stats.isEnded = true;
         }
     }
 
@@ -227,6 +244,12 @@ export function getProviderUrl(
         const embedPath = isTv ? `/embed/tv/${tmdbId}?s=${s}&e=${e}` : `/embed/movie/${tmdbId}`;
         let url = `https://cinesrc.st${embedPath}${isTv ? '&' : '?'}color=%23e50914&autoplay=true&autoskip=true`;
         if (progressInt > 0) url += `&seek=${progressInt}`;
+        return url;
+    }
+    if (p.includes('zxcstream') || p.includes('zxc')) {
+        const embedPath = isTv ? `/player/tv/${tmdbId}/${s}/${e}` : `/player/movie/${tmdbId}`;
+        let url = `https://player.zxcstream.xyz${embedPath}?cb=${cb}`;
+        if (progressInt > 0) url += `&startAt=${progressInt}&progress=${progressInt}`;
         return url;
     }
     if (p.includes('smashy')) {

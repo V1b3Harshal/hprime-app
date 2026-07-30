@@ -45,6 +45,12 @@ const PROVIDERS = [
         icon: Sparkles,
     },
     {
+        id: 'zxcstream',
+        label: 'ZXCStream',
+        badge: 'HLS',
+        icon: PlayCircle,
+    },
+    {
         id: 'vidcore',
         label: 'VidCore',
         badge: 'Stable',
