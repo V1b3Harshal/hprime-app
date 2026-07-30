@@ -10,6 +10,37 @@ export interface TourStep {
     iconType?: "provider" | "fix" | "play_ad" | "fullscreen_back"
 }
 
+export const PLAYER_TOUR_STEPS: TourStep[] = [
+    {
+        id: "provider_selector",
+        title: "Switch Streaming Server",
+        body: "If the stream is buffering or failing to load, tap here to switch to another server provider.",
+        align: "bottom",
+        iconType: "provider"
+    },
+    {
+        id: "fix_stream",
+        title: "Fix Stream Helper",
+        body: "Click 'Fix Stream' anytime to clear cache, refresh sources, or force reload the stream.",
+        align: "bottom",
+        iconType: "fix"
+    },
+    {
+        id: "play_ad_instruction",
+        title: "Play & Pop-up Ad Guide",
+        body: "",
+        align: "center",
+        iconType: "play_ad"
+    },
+    {
+        id: "fullscreen_back_instruction",
+        title: "Fullscreen & Back Gesture",
+        body: "",
+        align: "top-right",
+        iconType: "fullscreen_back"
+    }
+]
+
 interface PlayerTourBeaconProps {
     currentStepIndex: number
     stepId: string
