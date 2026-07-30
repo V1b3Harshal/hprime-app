@@ -7,66 +7,65 @@ export function HeroSkeleton({ className }: { className?: string }) {
     return (
         <div className={cn("relative w-full z-0", className)} data-uia="hero-skeleton">
             <div className="px-2 sm:px-4 md:px-8">
-                <div className="relative h-[62dvh] sm:h-[64dvh] md:h-[65dvh] min-h-[380px] sm:min-h-[440px] max-h-[640px] w-full">
-                    <AppleSquirclePanel
-                        radius={22}
-                        topOnly={true}
-                        bgColor="rgba(9, 9, 11, 0.96)"
-                        className="w-full h-full rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none overflow-hidden shadow-none border-none skeleton-box"
-                    >
-                        {/* Shimmer Base Background */}
-                        <div className="absolute inset-0 bg-[#121215]" />
+                <AppleSquirclePanel
+                    radius={22}
+                    topOnly={true}
+                    bgColor="transparent"
+                    className="relative h-[62dvh] sm:h-[64dvh] md:h-[65dvh] min-h-[380px] sm:min-h-[440px] max-h-[640px] overflow-hidden rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none w-full border-none bg-zinc-950"
+                >
+                    {/* Shimmer Base Background */}
+                    <div className="absolute inset-0 bg-zinc-950 animate-pulse z-0" />
 
-                        {/* Mask Image Dissolve Overlay matching HeroHeader */}
-                        <div 
-                            className="absolute inset-0 z-0 bg-gradient-to-b from-transparent via-black/40 to-black/90 pointer-events-none"
-                            style={{
-                                maskImage: 'linear-gradient(to bottom, black 0%, black 55%, rgba(0, 0, 0, 0.5) 78%, transparent 95%)',
-                                WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 55%, rgba(0, 0, 0, 0.5) 78%, transparent 95%)'
-                            }}
-                        />
+                    {/* Gradient Dissolve Overlay matching HeroHeader */}
+                    <div 
+                        className="absolute inset-0 z-0 bg-gradient-to-b from-transparent via-black/40 to-black/90 pointer-events-none"
+                        style={{
+                            maskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)'
+                        }}
+                    />
 
-                        {/* Inner Content Grid */}
-                        <div className="relative z-10 w-full h-full flex flex-col justify-end p-4 sm:p-6 md:p-8 lg:p-14 lg:pl-[7.25rem]">
-                            <div className="flex flex-col gap-3 sm:gap-4 max-w-full sm:max-w-[480px] md:max-w-[560px] lg:max-w-[640px]">
-                                
-                                {/* Logo / Title Placeholder */}
-                                <div className="w-[180px] sm:w-[240px] md:w-[320px] h-[50px] sm:h-[70px] md:h-[84px] bg-white/10 rounded-xl mb-1 skeleton-box" />
+                    {/* Content Overlay (Exact 1:1 match with HeroHeader layout) */}
+                    <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-4 sm:p-6 md:p-8 lg:p-12 lg:pl-[7.25rem]">
+                        <div className="w-full max-w-[620px] pointer-events-auto flex flex-col items-start gap-2.5 sm:gap-3">
+                            
+                            {/* Logo / Title Placeholder */}
+                            <div className="w-[170px] sm:w-[220px] md:w-[300px] lg:w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px] bg-white/10 rounded-xl skeleton-box" />
 
-                                {/* Metadata Chips Placeholder */}
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <div className="w-16 h-6 bg-white/10 rounded-md skeleton-box" />
-                                    <div className="w-12 h-6 bg-white/10 rounded-md skeleton-box" />
-                                    <div className="w-14 h-6 bg-white/10 rounded-md skeleton-box" />
-                                    <div className="w-20 h-6 bg-white/10 rounded-md skeleton-box" />
-                                </div>
+                            {/* Metadata Row Placeholder */}
+                            <div className="flex flex-row items-center gap-2.5">
+                                <BlueprintFrame offsetPx={9}>
+                                    <div className="flex items-center bg-zinc-950/80 px-2.5 py-0.5 select-none w-14 h-5 sm:h-6 bg-white/10 skeleton-box" />
+                                </BlueprintFrame>
+                                <BlueprintFrame offsetPx={9} linesColor="bg-amber-500/40" decorColor="stroke-amber-500 text-amber-500">
+                                    <div className="flex items-center bg-amber-500/10 px-2.5 py-0.5 select-none w-16 h-5 sm:h-6 bg-amber-500/20 skeleton-box" />
+                                </BlueprintFrame>
+                                <BlueprintFrame offsetPx={9}>
+                                    <div className="flex items-center bg-zinc-950/80 px-2.5 py-0.5 select-none w-10 h-5 sm:h-6 bg-white/10 skeleton-box" />
+                                </BlueprintFrame>
+                            </div>
 
-                                {/* Overview / Blurb Lines Placeholder */}
-                                <div className="flex flex-col gap-2 w-full mt-1">
-                                    <div className="w-full h-4 bg-white/10 rounded skeleton-box" />
-                                    <div className="w-[85%] h-4 bg-white/10 rounded skeleton-box" />
-                                    <div className="w-[60%] h-4 bg-white/10 rounded skeleton-box hidden sm:block" />
-                                </div>
+                            {/* Blurb Overview Placeholder */}
+                            <div className="flex flex-col gap-1.5 w-full max-w-[520px]">
+                                <div className="w-full h-3.5 sm:h-4 bg-white/10 rounded skeleton-box" />
+                                <div className="w-[85%] h-3.5 sm:h-4 bg-white/10 rounded skeleton-box" />
+                            </div>
 
-                                {/* Action Buttons Placeholder (Exact BlueprintFrame h-11 match) */}
-                                <div className="flex items-center gap-3.5 pt-2 sm:pt-3">
-                                    {/* Play Button Skeleton */}
-                                    <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
-                                        <div className="h-11 w-32 sm:w-36 bg-red-950/30 skeleton-box rounded-none" />
-                                    </BlueprintFrame>
-                                    {/* My List Button Skeleton */}
-                                    <BlueprintFrame offsetPx={14} linesColor="bg-blue-500/40">
-                                        <div className="h-11 w-11 bg-blue-950/30 skeleton-box rounded-none" />
-                                    </BlueprintFrame>
-                                    {/* Share Button Skeleton */}
-                                    <BlueprintFrame offsetPx={14} linesColor="bg-emerald-500/40">
-                                        <div className="h-11 w-11 bg-emerald-950/30 skeleton-box rounded-none" />
-                                    </BlueprintFrame>
-                                </div>
+                            {/* Action Buttons Placeholder */}
+                            <div className="flex items-center gap-3 w-full pt-1">
+                                <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
+                                    <div className="h-11 px-5 sm:px-6 w-[120px] sm:w-[140px] bg-red-950/30 skeleton-box rounded-none" />
+                                </BlueprintFrame>
+                                <BlueprintFrame offsetPx={14} linesColor="bg-zinc-700/40">
+                                    <div className="h-11 w-11 bg-zinc-900/60 skeleton-box rounded-none" />
+                                </BlueprintFrame>
+                                <BlueprintFrame offsetPx={14} linesColor="bg-zinc-700/40">
+                                    <div className="h-11 w-11 bg-zinc-900/60 skeleton-box rounded-none" />
+                                </BlueprintFrame>
                             </div>
                         </div>
-                    </AppleSquirclePanel>
-                </div>
+                    </div>
+                </AppleSquirclePanel>
             </div>
         </div>
     )
