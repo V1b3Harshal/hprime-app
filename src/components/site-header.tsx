@@ -10,11 +10,13 @@ import { useSearchModal } from "@/components/search-modal-provider"
 import { useAuthModalStore } from "@/stores/useAuthModalStore"
 import { supabase } from "@/lib/supabase"
 import { signInWithGoogle } from "@/lib/auth-helper"
-import { Search, Loader2 } from "lucide-react"
+import { usePanel } from "@/components/panel-provider"
+import { Search, Loader2, ArrowLeft, X } from "lucide-react"
 
 export function SiteHeader() {
     const { user, isLoading } = useAuth()
     const { openSearch, triggerRef } = useSearchModal()
+    const { activePanel, canGoBack, goBack, closeAllPanels } = usePanel()
     const openAuthModal = useAuthModalStore((s) => s.openModal)
     const [signingIn, setSigningIn] = useState(false)
 
@@ -46,13 +48,37 @@ export function SiteHeader() {
             <div className="relative flex justify-between items-center w-full max-w-[1920px] mx-auto px-4 sm:px-6 md:px-16 lg:px-[9.25rem] h-14 md:h-[72px] pointer-events-auto">
 
                 <div className="animate-in fade-in slide-in-from-top-2 duration-700 lg:translate-x-[1.5px] pointer-events-auto">
-                    <Link to="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
-                        <img
-                            src="/logo3.svg"
-                            alt="Logo"
-                            className="w-24 h-7 md:w-52 md:h-14 object-contain"
-                        />
-                    </Link>
+                    {activePanel ? (
+                        <div className="flex items-center gap-2">
+                            {canGoBack && (
+                                <button
+                                    type="button"
+                                    onClick={goBack}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white/90 hover:text-white rounded-full text-xs font-bold transition-all border border-white/15 outline-none cursor-pointer"
+                                >
+                                    <ArrowLeft className="w-4 h-4" />
+                                    <span>Back</span>
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={closeAllPanels}
+                                className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white/90 hover:text-white rounded-full text-xs font-bold transition-all border border-white/15 outline-none cursor-pointer"
+                                aria-label="Close"
+                            >
+                                <X className="w-4 h-4" />
+                                <span>Close</span>
+                            </button>
+                        </div>
+                    ) : (
+                        <Link to="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
+                            <img
+                                src="/logo3.svg"
+                                alt="Logo"
+                                className="w-24 h-7 md:w-52 md:h-14 object-contain"
+                            />
+                        </Link>
+                    )}
                 </div>
 
                 {/* Auth Actions */}
