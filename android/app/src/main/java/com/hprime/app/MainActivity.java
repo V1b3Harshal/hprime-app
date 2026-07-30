@@ -43,12 +43,27 @@ public class MainActivity extends BridgeActivity {
 
         WebView webView = this.getBridge().getWebView();
         if (webView != null) {
+            // OWASP Hardening: Disable remote Chrome DevTools debugging in production release builds
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+            }
+
             WebSettings settings = webView.getSettings();
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true);
             settings.setJavaScriptCanOpenWindowsAutomatically(true);
             settings.setSupportMultipleWindows(true);
             settings.setMediaPlaybackRequiresUserGesture(false);
+
+            // OWASP Hardening: Disable local file system & content provider access to prevent local file exfiltration
+            settings.setAllowFileAccess(false);
+            settings.setAllowContentAccess(false);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
+                settings.setAllowFileAccessFromFileURLs(false);
+                settings.setAllowUniversalAccessFromFileURLs(false);
+            }
+            settings.setGeolocationEnabled(false);
+            settings.setSavePassword(false);
 
             // Strip 'Version/4.0' from User-Agent to remove Android WebView signature and present authentic Chrome Mobile UA
             String defaultUA = settings.getUserAgentString();

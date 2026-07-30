@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Default security configuration: Enforce HTTPS for all app traffic -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Domain-specific overrides for external media streaming CDN servers if HTTP fallback is needed -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">vidsrc.me</domain>
+        <domain includeSubdomains="true">vidsrc-embed.ru</domain>
+        <domain includeSubdomains="true">vixsrc.to</domain>
+        <domain includeSubdomains="true">multiembed.mov</domain>
+        <domain includeSubdomains="true">videasy.net</domain>
+        <domain includeSubdomains="true">smashystream.com</domain>
+        <domain includeSubdomains="true">2embed.cc</domain>
+        <domain includeSubdomains="true">embed.su</domain>
+        <domain includeSubdomains="true">autoembed.co</domain>
+    </domain-config>
+</network-security-config>

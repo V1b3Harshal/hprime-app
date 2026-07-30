@@ -19,3 +19,8 @@
     public static *** w(...);
     public static *** e(...);
 }
+
+# OWASP Anti-Tampering: Flatten package namespaces and strip source file names & line numbers from stack traces
+-repackageclasses ''
+-renamesourcefileattribute ""
+-keepattributes !SourceFile,!LineNumberTable
