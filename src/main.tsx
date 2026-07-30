@@ -26,7 +26,7 @@ const routeTree = rootRoute.addChildren([indexRoute, authCallbackRoute, privacyR
 // 2. Create TanStack Router Instance
 const router = createRouter({ 
   routeTree,
-  scrollRestoration: true,
+  scrollRestoration: false,
 })
 
 // Register the router instance for type safety

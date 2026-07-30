@@ -43,23 +43,28 @@ export function UnifiedDrawerShell() {
         setMounted(true)
     }, [])
 
-    // Prevent background body & html scroll bleed when drawer opens/closes
+    const scrollYRef = React.useRef(0)
+
+    // Prevent background body scroll bleed when drawer opens/closes without collapsing scrollY
     useEffect(() => {
         if (!mounted || typeof window === 'undefined') return
 
         if (isOpen) {
+            if (window.scrollY > 0) {
+                scrollYRef.current = window.scrollY
+            }
             document.body.style.overflow = 'hidden'
-            document.documentElement.style.overflow = 'hidden'
             document.body.style.touchAction = 'none'
         } else {
             document.body.style.overflow = ''
-            document.documentElement.style.overflow = ''
             document.body.style.touchAction = ''
+            if (scrollYRef.current > 0) {
+                window.scrollTo(0, scrollYRef.current)
+            }
         }
 
         return () => {
             document.body.style.overflow = ''
-            document.documentElement.style.overflow = ''
             document.body.style.touchAction = ''
         }
     }, [isOpen, mounted])
