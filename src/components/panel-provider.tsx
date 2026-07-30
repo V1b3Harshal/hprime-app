@@ -76,35 +76,26 @@ export function UnifiedDrawerShell() {
             role="dialog" 
             aria-modal="true"
         >
-            {/* Backdrop Blur Layer starting strictly below Site Header without overlapping it */}
+            {/* Backdrop Dismiss Target without blur or tint */}
             <div 
                 className={cn(
-                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-transparent backdrop-blur-[12px] transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
+                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-transparent transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
                     isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                 )}
                 onClick={closeAllPanels}
                 onTouchMove={(e) => e.preventDefault()}
             />
 
-            {/* Modal Body Container with Standardized Apple Squircle Top Corners */}
+            {/* Modal Body Container: Solid #09090b, borderless, rounded-none */}
             <div 
                 className={cn(
-                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none",
+                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none rounded-none bg-[#09090b] overflow-hidden",
                     "h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-72px)] max-h-[920px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
             >
-                <AppleSquirclePanel
-                    radius={22}
-                    topOnly={true}
-                    bgColor="#09090b"
-                    borderColor="transparent"
-                    strokeWidth={0}
-                    className="w-full h-full rounded-t-[22px] rounded-b-none overflow-hidden shadow-none border-none"
-                >
-                    {/* Active Scrollable Content Mount Target */}
-                    <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[22px] rounded-b-none border-none" />
-                </AppleSquirclePanel>
+                {/* Active Scrollable Content Mount Target */}
+                <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-none border-none" />
             </div>
         </div>,
         document.body
