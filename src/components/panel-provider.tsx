@@ -79,7 +79,7 @@ export function UnifiedDrawerShell() {
             {/* Backdrop Blur Layer starting strictly below Site Header without overlapping it */}
             <div 
                 className={cn(
-                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-black/60 backdrop-blur-[12px] transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
+                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-transparent backdrop-blur-[12px] transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
                     isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                 )}
                 onClick={closeAllPanels}
