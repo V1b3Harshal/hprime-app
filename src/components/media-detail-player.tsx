@@ -60,14 +60,19 @@ export function MediaDetailPlayer({
     const [showOverlay, setShowOverlay] = useState(true)
     const hideTimerRef = useRef<NodeJS.Timeout | null>(null)
 
-    // Force Native Android Landscape orientation & Hide Status Bar when video player mounts
+    // Force Native Android Landscape orientation, Hide Status Bar & Enter Full Immersive Screen
     useEffect(() => {
         ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
             if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
                 (window.screen.orientation as any).lock("landscape").catch(() => {})
             }
         })
+
         StatusBar.hide().catch(() => {})
+
+        if (typeof document !== "undefined" && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {})
+        }
 
         return () => {
             ScreenOrientation.unlock().catch(() => {
@@ -75,11 +80,16 @@ export function MediaDetailPlayer({
                     window.screen.orientation.unlock()
                 }
             })
+
             StatusBar.show().catch(() => {})
+
+            if (typeof document !== "undefined" && document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {})
+            }
         }
     }, [])
 
-    // Auto-hide floating overlay controls after 3.5s of inactivity
+    // Auto-hide floating header controls after 3.5s of inactivity
     const resetHideTimer = useCallback(() => {
         setShowOverlay(true)
         if (hideTimerRef.current) {
@@ -103,15 +113,20 @@ export function MediaDetailPlayer({
         resetHideTimer()
     }
 
+    // Format compact episode badge (e.g. S01E05 or Movie Title)
+    const mediaBadgeText = isMovie
+        ? title
+        : `${title} · S${String(selectedSeason).padStart(2, "0")}E${String(playingEpisode?.episodeNumber || 1).padStart(2, "0")}`
+
     return (
         <div
-            className="w-full h-full relative bg-black overflow-hidden flex items-center justify-center select-none"
+            className="fixed inset-0 z-[99999] w-screen h-screen bg-black overflow-hidden flex items-center justify-center select-none m-0 p-0"
             onMouseMove={handleUserInteraction}
             onTouchStart={handleUserInteraction}
             onClick={handleUserInteraction}
         >
-            {/* 100% Edge-to-Edge Fullscreen Video Player */}
-            <div className="absolute inset-0 w-full h-full z-0 flex items-center justify-center">
+            {/* 100% Full-Bleed Video iFrame Container (Zero Padding) */}
+            <div className="absolute inset-0 w-full h-full z-0 flex items-center justify-center p-0 m-0">
                 {checking ? (
                     <div className="flex flex-col items-center gap-3 z-10">
                         <RefreshCw className="w-8 h-8 text-red-500 animate-spin" />
@@ -161,25 +176,28 @@ export function MediaDetailPlayer({
                 )}
             </div>
 
-            {/* Floating Top Header Controls Overlay (Auto-Hides after 3.5s) */}
+            {/* Specialized Video Mode Floating Header Overlay (Auto-Hides after 3.5s) */}
             {!checking && !conflict && (
                 <div
                     className={cn(
-                        "absolute inset-x-0 top-0 z-20 pointer-events-none transition-opacity duration-300 ease-out p-4 sm:p-6 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent",
+                        "absolute inset-x-0 top-0 z-20 pointer-events-none transition-opacity duration-300 ease-out p-3 sm:p-5 flex items-center justify-between bg-gradient-to-b from-black/85 via-black/40 to-transparent",
                         showOverlay || showProviderDropdown ? "opacity-100" : "opacity-0"
                     )}
                 >
-                    {/* Top Left: Back Button (Closes Player, Keeps Media Info Panel Open) */}
-                    <div className="pointer-events-auto">
+                    {/* Top Left: Back Button + Compact Media Identifier Badge */}
+                    <div className="pointer-events-auto flex items-center gap-2.5">
                         <BackButton
                             onClick={() => handleClosePlayer()}
-                            className="relative top-auto left-auto h-9 px-3.5 bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/10 text-white rounded-full drop-shadow-md"
+                            className="relative top-auto left-auto h-8 px-3 bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/10 text-white rounded-full drop-shadow-md"
                         />
+                        <div className="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-white text-[11px] font-semibold tracking-tight truncate max-w-[200px] sm:max-w-[320px] drop-shadow-md">
+                            {mediaBadgeText}
+                        </div>
                     </div>
 
                     {/* Top Right: Provider Picker Chip + Fix Stream Icon Chip */}
                     <div className="pointer-events-auto flex items-center gap-2">
-                        {/* Chip 1: Minimal Provider Selector */}
+                        {/* Provider Selector Chip */}
                         <div className="relative" ref={providerDropdownRef}>
                             <button
                                 onClick={(e) => {
@@ -187,14 +205,14 @@ export function MediaDetailPlayer({
                                     haptics.medium()
                                     setShowProviderDropdown((v) => !v)
                                 }}
-                                className="flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/10 text-white text-xs font-medium transition-all drop-shadow-md"
+                                className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/10 text-white text-xs font-medium transition-all drop-shadow-md"
                             >
                                 <activeProvider.icon className="w-3.5 h-3.5 text-white/80 shrink-0" />
                                 <span className="font-semibold text-[11px] tracking-tight">{activeProvider.label}</span>
                                 <ChevronDown className={cn("w-3 h-3 text-white/50 transition-transform shrink-0", showProviderDropdown && "rotate-180")} />
                             </button>
 
-                            {/* Minimal Provider Dropdown */}
+                            {/* Responsive Minimal Provider Dropdown */}
                             {showProviderDropdown && (
                                 <div
                                     className="absolute top-full right-0 mt-2 w-[180px] sm:w-[200px] bg-[#121214]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-150 p-1.5"
@@ -244,14 +262,14 @@ export function MediaDetailPlayer({
                             )}
                         </div>
 
-                        {/* Chip 2: Minimal Fix Stream Icon Button */}
+                        {/* Fix Stream Icon Button */}
                         <button
                             onClick={(e) => {
                                 e.stopPropagation()
                                 haptics.medium()
                                 handleFixStream()
                             }}
-                            className="w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-all drop-shadow-md relative"
+                            className="w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-all drop-shadow-md relative"
                             title="Fix Stream"
                         >
                             <RefreshCw className={cn("w-3.5 h-3.5", refreshKey > 0 && "text-emerald-400 animate-spin")} />
