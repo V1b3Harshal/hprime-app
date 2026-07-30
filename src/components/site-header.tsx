@@ -11,7 +11,8 @@ import { useAuthModalStore } from "@/stores/useAuthModalStore"
 import { supabase } from "@/lib/supabase"
 import { signInWithGoogle } from "@/lib/auth-helper"
 import { usePanel } from "@/components/panel-provider"
-import { Search, Loader2, ArrowLeft, X } from "lucide-react"
+import { BackButton } from "@/components/ui/back-button"
+import { Search, Loader2 } from "lucide-react"
 
 export function SiteHeader() {
     const { user, isLoading } = useAuth()
@@ -49,15 +50,10 @@ export function SiteHeader() {
 
                 <div className="animate-in fade-in slide-in-from-top-2 duration-700 lg:translate-x-[1.5px] pointer-events-auto">
                     {activePanel ? (
-                        <button
-                            type="button"
+                        <BackButton
                             onClick={canGoBack ? goBack : closeAllPanels}
-                            className="flex items-center justify-center p-2 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:scale-95 rounded-full transition-all border border-white/15 outline-none cursor-pointer"
-                            aria-label="Back"
-                            title="Back"
-                        >
-                            <ArrowLeft className="w-5 h-5" />
-                        </button>
+                            className="static top-auto left-auto z-auto h-9 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/10"
+                        />
                     ) : (
                         <Link to="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
                             <img

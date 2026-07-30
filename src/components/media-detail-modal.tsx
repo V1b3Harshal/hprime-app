@@ -988,8 +988,6 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
             ) : (
                 // ── Default Media Details Mode ──
                 <>
-                    <BackButton onClick={onClose} />
-
                     {isLoading && !media && (
                         <div className="w-full h-full flex flex-col relative overflow-hidden rounded-t-[14px] sm:rounded-t-[22px] rounded-b-none">
                             {/* Backdrop skeleton */}
