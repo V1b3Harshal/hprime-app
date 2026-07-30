@@ -199,9 +199,10 @@ async function getValidToken() {
 
     sessionPromise = (async () => {
         try {
-            const { data: { session } } = await supabase.auth.getSession();
-            return session?.access_token || null;
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+            const sessionPromiseInner = supabase.auth.getSession().then(res => res.data?.session?.access_token || null).catch(() => null);
+            const token = await Promise.race([sessionPromiseInner, timeoutPromise]);
+            return token;
         } catch (e) {
             return null;
         } finally {
