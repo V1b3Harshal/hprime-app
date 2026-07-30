@@ -69,40 +69,20 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px] px-2 sm:px-4 md:px-8 pb-0 pointer-events-none touch-none",
-                isOpen ? "visible" : "invisible"
+                "fixed inset-0 z-[120] flex flex-col pointer-events-none touch-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                isOpen ? "translate-y-0 opacity-100 visible pointer-events-auto" : "translate-y-full opacity-0 invisible"
             )}
             aria-labelledby="modal-title" 
             role="dialog" 
             aria-modal="true"
         >
-            {/* Backdrop Overlay (Starts below SiteHeader so header stays 100% visible and un-dimmed) */}
-            <div 
-                className={cn(
-                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-black/70 backdrop-blur-md transition-opacity duration-300 pointer-events-auto touch-none select-none z-0",
-                    isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-                )}
-                onClick={closeAllPanels}
-                onTouchMove={(e) => e.preventDefault()}
-            />
-
-            {/* Modal Body Container (Strict mathematical height: never extends behind header) */}
-            <div 
-                className={cn(
-                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                    "h-[calc(100dvh-60px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-80px)] max-h-[880px]",
-                    isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
-                )}
-            >
-                <AppleSquirclePanel
-                    radius={22}
-                    topOnly={true}
-                    bgColor="rgba(0, 0, 0, 0.85)"
-                    className="w-full h-full backdrop-blur-[12px] rounded-t-[14px] sm:rounded-t-[22px] rounded-b-none overflow-hidden shadow-2xl border-none"
-                >
-                    {/* Active Scrollable Content Mount Target */}
-                    <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[14px] sm:rounded-t-[22px] rounded-b-none" />
-                </AppleSquirclePanel>
+            {/* Full-bleed Panel Container matching Hero Header top-to-bottom blending */}
+            <div className="w-full h-full bg-[#09090b] flex flex-col overflow-hidden relative border-none">
+                {/* Active Scrollable Content Mount Target with top padding for SiteHeader overlay */}
+                <div 
+                    id="hprime-drawer-content" 
+                    className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px]" 
+                />
             </div>
         </div>,
         document.body
