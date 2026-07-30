@@ -69,7 +69,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
     const overview = media.overview || ""
 
     return (
-        <div className="relative w-full z-0" data-uia="hero">
+        <div className="relative w-full z-0 pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px]" data-uia="hero">
             <div className="px-2 sm:px-4 md:px-8">
                 <AppleSquirclePanel
                     radius={22}
