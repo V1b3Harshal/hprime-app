@@ -268,7 +268,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             {/* Bottom Floating "Reached the End" Emoji Indicator (Appears in bottom overscroll gap) */}
             <div
                 ref={bottomIndicatorRef}
-                className="fixed bottom-5 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-lg"
+                className="fixed bottom-10 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-lg"
             >
                 <div className="flex items-center gap-1.5 text-white/90">
                     <span className="text-xs sm:text-sm font-bold tracking-wide text-white/90">
