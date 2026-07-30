@@ -42,6 +42,15 @@ export const haptics = {
     }
   },
 
+  /** Rigid sharp feedback */
+  rigid: () => {
+    if (Capacitor.isNativePlatform()) {
+      Haptics.impact({ style: ImpactStyle.Heavy }).catch(() => {})
+    } else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(12)
+    }
+  },
+
   /** Success notification pattern for downloads, bookmarks, shares */
   success: () => {
     if (Capacitor.isNativePlatform()) {
