@@ -60,15 +60,17 @@ export function MediaDetailPlayer({
     const [showOverlay, setShowOverlay] = useState(true)
     const hideTimerRef = useRef<NodeJS.Timeout | null>(null)
 
-    // Force Native Android Landscape orientation (supports 180° dual-side landscape), Hide Status Bar & Enter Full Immersive Screen
+    // Force Native Android Landscape orientation, Hide Status Bar & Enter Full Immersive Screen
     useEffect(() => {
-        ScreenOrientation.lock({ orientation: "sensor-landscape" as any }).catch(() => {
-            ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
-                if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
-                    (window.screen.orientation as any).lock("landscape").catch(() => {})
-                }
-            })
+        ScreenOrientation.lock({ orientation: "landscape" }).catch((err) => {
+            console.warn("ScreenOrientation lock failed:", err)
         })
+
+        if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
+            try {
+                (window.screen.orientation as any).lock("landscape").catch(() => {})
+            } catch {}
+        }
 
         StatusBar.hide().catch(() => {})
 
@@ -77,11 +79,13 @@ export function MediaDetailPlayer({
         }
 
         return () => {
-            ScreenOrientation.unlock().catch(() => {
-                if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
+            ScreenOrientation.unlock().catch(() => {})
+
+            if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
+                try {
                     window.screen.orientation.unlock()
-                }
-            })
+                } catch {}
+            }
 
             StatusBar.show().catch(() => {})
 

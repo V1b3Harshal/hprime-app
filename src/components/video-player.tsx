@@ -735,11 +735,8 @@ export function VideoPlayer({
     return (
         <div
             ref={containerRef}
-            className="group relative bg-black flex items-center justify-center m-auto overflow-hidden shadow-2xl"
+            className="group relative bg-black flex items-center justify-center m-auto overflow-hidden shadow-2xl w-full h-full max-w-[100dvw] max-h-[100dvh] aspect-video"
             style={{
-                width: 'min(100dvw, calc(100dvh * 16 / 9))',
-                height: 'min(100dvh, calc(100dvw * 9 / 16))',
-                aspectRatio: '16 / 9',
                 contain: 'strict'
             }}
         >
