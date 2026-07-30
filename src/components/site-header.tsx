@@ -52,7 +52,7 @@ export function SiteHeader() {
                     {activePanel ? (
                         <BackButton
                             onClick={canGoBack ? goBack : closeAllPanels}
-                            className="static top-auto left-auto z-auto h-9 px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/10"
+                            className="static top-auto left-auto z-auto h-9 px-2 bg-transparent hover:bg-transparent border-none shadow-none text-white/90 hover:text-white"
                         />
                     ) : (
                         <Link to="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
