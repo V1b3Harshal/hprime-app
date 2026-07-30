@@ -36,9 +36,9 @@ export function ContentPageLayout({
                 <BlurredBackground imageSrc={backgroundImage} />
             )}
 
-            {/* Hero: sits below the fixed navbar with clean breathing room */}
+            {/* Hero: expands full-bleed to top of screen behind transparent status bar */}
             {hero && (
-                <div className="pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[88px]">
+                <div className="pt-0">
                     {hero}
                 </div>
             )}

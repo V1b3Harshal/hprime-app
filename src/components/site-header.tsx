@@ -39,7 +39,7 @@ export function SiteHeader() {
         <header
             className={cn(
                 "fixed top-0 left-0 right-0 z-[110] w-full pointer-events-none",
-                "pt-[env(safe-area-inset-top,0px)] bg-black/70 backdrop-blur-[12px] border-none shadow-md shadow-black/20"
+                "pt-[env(safe-area-inset-top,0px)] bg-gradient-to-b from-black/90 via-black/50 to-transparent backdrop-blur-[8px] border-none"
             )}
         >
             {/* Header Content */}
