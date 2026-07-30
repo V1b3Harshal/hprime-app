@@ -1,15 +1,15 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.hprime.app"
-    compileSdkVersion 36
+    namespace = "com.hprime.app"
+    compileSdk = 36
     defaultConfig {
-        applicationId "com.hprime.app"
-        minSdkVersion 24
-        targetSdkVersion 36
-        versionCode 1
-        versionName "0.1.0"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        applicationId = "com.hprime.app"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -17,27 +17,27 @@ android {
         }
     }
     buildFeatures {
-        buildConfig true
+        buildConfig = true
     }
     signingConfigs {
         release {
-            storeFile file('release.keystore')
-            storePassword 'hprime123'
-            keyAlias 'hprime'
-            keyPassword 'hprime123'
-            v1SigningEnabled true
-            v2SigningEnabled true
+            storeFile = file('release.keystore')
+            storePassword = 'hprime123'
+            keyAlias = 'hprime'
+            keyPassword = 'hprime123'
+            v1SigningEnabled = true
+            v2SigningEnabled = true
         }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
-            minifyEnabled true
-            shrinkResources true
+            signingConfig = signingConfigs.release
+            minifyEnabled = true
+            shrinkResources = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            signingConfig signingConfigs.release
+            signingConfig = signingConfigs.release
         }
     }
 }
