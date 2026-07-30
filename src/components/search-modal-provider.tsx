@@ -193,9 +193,6 @@ function SearchPanel({
 
     return createPortal(
         <div className={isOpen ? "contents" : "hidden"}>
-            {/* Back Button */}
-            <BackButton onClick={onClose} label="Close" />
-
             <SearchPanelInner onClose={onClose} isMobile={isMobile} />
         </div>,
         target
