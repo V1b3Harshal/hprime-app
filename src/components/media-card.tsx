@@ -72,7 +72,7 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
     const content = (
         <div
             className={cn(
-                "relative w-full aspect-[2/3] overflow-hidden transition-all duration-300 font-sans group/poster",
+                "relative w-full aspect-[2/3] overflow-hidden rounded-[14px] sm:rounded-[18px] lg:rounded-[22px] transition-all duration-300 font-sans group/poster",
                 isActive ? "opacity-100" : "hover:opacity-90"
             )}
         >
@@ -212,13 +212,13 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
         <a
             href={`/?s=${token}`}
             onClick={(e) => {
-                if (isBanned) return;
+                if (isBanned(data.id)) return;
                 e.preventDefault()
-                modal.openModal(data.id, type as any)
+                modal.openModal(data.id, (data.type || type || 'movie') as any)
             }}
             onMouseEnter={() => {
-                if (isBanned) return;
-                prefetchMedia(data.id.toString(), type as any)
+                if (isBanned(data.id)) return;
+                prefetchMedia(data.type === 'tv' ? 'tv' : 'movie', data.id)
             }}
             className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer", className)}
         >

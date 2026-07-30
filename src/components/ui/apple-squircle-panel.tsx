@@ -75,19 +75,25 @@ export function AppleSquirclePanel({
         return () => ro.disconnect()
     }, [radius, topLeftRadius, topRightRadius, bottomLeftRadius, bottomRightRadius, topOnly])
 
+    const tl = topLeftRadius ?? radius
+    const tr = topRightRadius ?? radius
+    const bl = bottomLeftRadius ?? (topOnly ? 0 : radius)
+    const br = bottomRightRadius ?? (topOnly ? 0 : radius)
+
+    const fallbackRadius = `${tl}px ${tr}px ${br}px ${bl}px`
+
     return (
         <div
             ref={containerRef}
-            className={cn("relative w-full h-full", className)}
-            style={
-                pathD
-                    ? {
-                          clipPath: `url(#${clipId})`,
-                          WebkitClipPath: `url(#${clipId})`,
-                          ...props.style,
-                      }
-                    : props.style
-            }
+            className={cn("relative w-full h-full overflow-hidden", className)}
+            style={{
+                borderRadius: fallbackRadius,
+                ...(pathD ? {
+                    clipPath: `url(#${clipId})`,
+                    WebkitClipPath: `url(#${clipId})`,
+                } : {}),
+                ...props.style,
+            }}
             {...props}
         >
             {bounds.width > 0 && bounds.height > 0 && pathD && (
