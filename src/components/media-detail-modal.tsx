@@ -711,26 +711,24 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const renderTitle = () => {
         if (logoUrl) {
             return (
-                <div className="relative mb-2 w-full h-[28px] sm:h-[45px] md:h-[55px] lg:h-[65px] select-none animate-in fade-in duration-300">
-                    <div className="absolute bottom-0 left-0 w-full h-[150%] flex items-end justify-start overflow-hidden">
-                        <img
-                            src={logoUrl}
-                            alt={`${title} logo`}
-                            className="w-auto max-h-full object-contain object-left-bottom drop-shadow-lg"
-                        />
-                    </div>
+                <div className="relative mb-2 w-full flex items-center justify-start select-none animate-in fade-in duration-300">
+                    <img
+                        src={logoUrl}
+                        alt={`${title} logo`}
+                        className="object-contain object-left drop-shadow-2xl w-auto max-w-[200px] sm:max-w-[260px] md:max-w-[340px] lg:max-w-[400px] h-[40px] sm:h-[54px] md:h-[70px] lg:h-[86px]"
+                    />
                 </div>
             )
         }
 
         if (isDetailsLoading) {
             return (
-                <div className="w-[50%] max-w-[250px] h-[35px] sm:h-[45px] md:h-[55px] lg:h-[65px] bg-white/10 animate-pulse rounded-md mb-2" />
+                <div className="w-[50%] max-w-[250px] h-[40px] sm:h-[54px] md:h-[70px] lg:h-[86px] bg-white/10 animate-pulse rounded-md mb-2" />
             )
         }
 
         return (
-            <h2 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white drop-shadow-2xl tracking-tighter leading-none select-none line-clamp-1 text-left w-full">
+            <h2 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white drop-shadow-2xl tracking-tighter leading-none select-none line-clamp-2 text-left w-full">
                 {title}
             </h2>
         )
