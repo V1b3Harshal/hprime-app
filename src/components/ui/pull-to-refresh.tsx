@@ -9,6 +9,9 @@ const PULL_TOP_THRESHOLD = 50
 const PULL_BOTTOM_THRESHOLD = 40
 const MAX_PULL = 110
 
+// Smooth spring easing curve
+const SPRING_EASING = "cubic-bezier(0.16, 1, 0.3, 1)"
+
 interface PullToRefreshProps {
     children: React.ReactNode
 }
@@ -32,7 +35,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
     const topIndicatorRef = useRef<HTMLDivElement>(null)
     const bottomIndicatorRef = useRef<HTMLDivElement>(null)
 
-    const updateDomTransforms = useCallback((yPx: number, withTransition = false, transitionStyle = "") => {
+    const updateDomTransforms = useCallback((yPx: number, withTransition = false, transitionDurationMs = 300) => {
         currentYRef.current = yPx
 
         if (withTransition) {
@@ -40,6 +43,8 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 cancelAnimationFrame(rafId.current)
                 rafId.current = null
             }
+            const transitionStyle = `transform ${transitionDurationMs}ms ${SPRING_EASING}, opacity ${transitionDurationMs}ms ease-out`
+
             if (contentRef.current) {
                 contentRef.current.style.transition = transitionStyle
                 contentRef.current.style.transform = yPx !== 0 ? `translate3d(0, ${yPx}px, 0)` : ""
@@ -67,7 +72,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 contentRef.current.style.transform = targetY !== 0 ? `translate3d(0, ${targetY}px, 0)` : ""
             }
             if (topIndicatorRef.current) {
-                const opacity = Math.min(Math.max(targetY, 0) / 30, 1)
+                const opacity = Math.min(Math.max(targetY, 0) / 35, 1)
                 topIndicatorRef.current.style.transition = "none"
                 topIndicatorRef.current.style.transform = targetY > 0 ? `translate3d(0, ${targetY}px, 0)` : ""
                 topIndicatorRef.current.style.opacity = String(opacity)
@@ -123,7 +128,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         // Ignore horizontal swipes
         if (diffX > Math.abs(diffY)) {
             isPulling.current = false
-            updateDomTransforms(0, true, "transform 200ms ease-out")
+            updateDomTransforms(0, true, 200)
             return
         }
 
@@ -161,7 +166,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         if (pullDirection.current === "down") {
             if (passedTopRef.current && !isRefreshing) {
                 setIsRefreshing(true)
-                updateDomTransforms(50, true, "transform 250ms cubic-bezier(0.2, 0.9, 0.3, 1)")
+                updateDomTransforms(50, true, 300)
 
                 requestAnimationFrame(() => {
                     haptics.medium()
@@ -170,7 +175,6 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 const startTime = Date.now()
 
                 try {
-                    // Clear cached media rows
                     if (typeof window !== "undefined") {
                         try {
                             const keysToRemove: string[] = []
@@ -184,10 +188,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                         } catch {}
                     }
 
-                    // Invalidate all TanStack Query cache
                     await queryClient.invalidateQueries()
-
-                    // Trigger refresh event
                     window.dispatchEvent(new CustomEvent("hprime:refresh-data"))
 
                     const elapsed = Date.now() - startTime
@@ -202,12 +203,12 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                     setIsRefreshing(false)
                     passedTopRef.current = false
                     setHasPassedTopThreshold(false)
-                    updateDomTransforms(0, true, "transform 280ms cubic-bezier(0.2, 1.2, 0.4, 1)")
+                    updateDomTransforms(0, true, 350)
                 }
             } else {
                 passedTopRef.current = false
                 setHasPassedTopThreshold(false)
-                updateDomTransforms(0, true, "transform 200ms ease-out")
+                updateDomTransforms(0, true, 250)
             }
         } else if (pullDirection.current === "up") {
             if (passedBottomRef.current) {
@@ -215,7 +216,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             }
             passedBottomRef.current = false
             setHasReachedEnd(false)
-            updateDomTransforms(0, true, "transform 250ms cubic-bezier(0.2, 1.2, 0.4, 1)")
+            updateDomTransforms(0, true, 320)
         }
 
         pullDirection.current = null
@@ -243,7 +244,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             {/* Top Floating Refresh Indicator */}
             <div
                 ref={topIndicatorRef}
-                className="fixed top-14 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-md"
+                className="fixed top-14 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-md will-change-transform"
             >
                 <div className="flex items-center gap-2 text-white/90">
                     {isRefreshing ? (
@@ -268,7 +269,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             {/* Bottom Floating "Reached the End" Emoji Indicator (Appears in bottom overscroll gap) */}
             <div
                 ref={bottomIndicatorRef}
-                className="fixed bottom-10 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-lg"
+                className="fixed bottom-10 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-lg will-change-transform"
             >
                 <div className="flex items-center gap-1.5 text-white/90">
                     <span className="text-xs sm:text-sm font-bold tracking-wide text-white/90">
@@ -278,7 +279,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             </div>
 
             {/* Main Page Shell */}
-            <div ref={contentRef} className="w-full min-h-screen">
+            <div ref={contentRef} className="w-full min-h-screen will-change-transform">
                 {children}
             </div>
         </div>
