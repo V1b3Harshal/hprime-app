@@ -28,6 +28,28 @@ import java.util.List;
 public class MainActivity extends BridgeActivity {
 
     @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (ev.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+            try {
+                if (this.getBridge() != null && this.getBridge().getWebView() != null) {
+                    this.getBridge().getWebView().post(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                getBridge().getWebView().evaluateJavascript(
+                                    "window.dispatchEvent(new CustomEvent('native-screen-touch'))",
+                                    null
+                                );
+                            } catch (Exception ignored) {}
+                        }
+                    });
+                }
+            } catch (Exception ignored) {}
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 

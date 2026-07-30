@@ -94,6 +94,21 @@ export function MediaDetailPlayer({
         }
     }, [])
 
+    // Synchronize Android System Bars (Top Notification Bar & Bottom Navigation Bar) with Header Overlay state
+    useEffect(() => {
+        if (showOverlay) {
+            StatusBar.show().catch(() => {})
+            if (typeof document !== "undefined" && document.exitFullscreen && document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {})
+            }
+        } else {
+            StatusBar.hide().catch(() => {})
+            if (typeof document !== "undefined" && document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {})
+            }
+        }
+    }, [showOverlay])
+
     const resetHideTimer = useCallback(() => {
         setShowOverlay(true)
         if (hideTimerRef.current) {
@@ -126,15 +141,17 @@ export function MediaDetailPlayer({
     useEffect(() => {
         resetHideTimer()
 
-        const handleIframeInteract = () => {
+        const handleTouchOrInteract = () => {
             toggleOverlay()
         }
 
-        window.addEventListener("hprime-player-interact", handleIframeInteract)
+        window.addEventListener("native-screen-touch", handleTouchOrInteract)
+        window.addEventListener("hprime-player-interact", handleTouchOrInteract)
 
         return () => {
             if (hideTimerRef.current) clearTimeout(hideTimerRef.current)
-            window.removeEventListener("hprime-player-interact", handleIframeInteract)
+            window.removeEventListener("native-screen-touch", handleTouchOrInteract)
+            window.removeEventListener("hprime-player-interact", handleTouchOrInteract)
         }
     }, [resetHideTimer, toggleOverlay])
 
