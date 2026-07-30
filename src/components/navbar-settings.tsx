@@ -876,118 +876,18 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
                         </div>
                     ) : (
                         <>
-                            {/* Photo Section */}
-                            <Section title="Photo">
-                                <div className="flex items-center gap-5">
-                                    <Avatar 
-                                        className={cn(
-                                            "size-20 shrink-0 relative flex items-center justify-center bg-zinc-900",
-                                            imageUpload.error && "animate-pulse"
-                                        )}
-                                    >
-                                        <AvatarImage
-                                            src={imageUpload.preview || getAvatarUrl(avatar) || ''}
-                                            alt="Profile"
-                                        />
-                                        <AvatarFallback className="w-full h-full bg-gradient-to-br from-red-600/40 to-red-600/10 flex items-center justify-center text-white/30 font-bold">
-                                            <UserIcon className="w-6 h-6" />
-                                        </AvatarFallback>
-
-                                        {imageUpload.isUploading && (
-                                            <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-10">
-                                                <Loader2 className="w-4 h-4 text-white animate-spin" />
-                                            </div>
-                                        )}
-                                    </Avatar>
-                                    <div className="flex flex-1 flex-col gap-2">
-                                        <div className="flex items-center gap-2">
-                                            {imageUpload.hasFile && imageUpload.preview ? (
-                                                <div className="flex items-center gap-1.5 animate-in fade-in slide-in-from-top-1 duration-200">
-                                                    <button
-                                                        onClick={handleAvatarUpload}
-                                                        disabled={imageUpload.isUploading}
-                                                        className="p-1.5 bg-green-600 hover:bg-green-700 active:scale-95 transition-all cursor-pointer flex items-center justify-center border-none rounded-lg text-white"
-                                                        title="Upload Avatar"
-                                                    >
-                                                        <Check className="w-3.5 h-3.5" />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => imageUpload.reset()}
-                                                        disabled={imageUpload.isUploading}
-                                                        className="p-1.5 bg-zinc-800 rounded-lg text-white/70 hover:text-white active:scale-95 transition-all cursor-pointer flex items-center justify-center border-none"
-                                                        title="Cancel"
-                                                    >
-                                                        <X className="w-3.5 h-3.5" />
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <Button 
-                                                    size="sm" 
-                                                    variant="outline" 
-                                                    type="button"
-                                                    onClick={() => document.getElementById('navbar-avatar-input')?.click()}
-                                                    disabled={imageUpload.isUploading}
-                                                >
-                                                    <Upload className="w-3.5 h-3.5" />
-                                                    Upload
-                                                </Button>
-                                            )}
-                                            
-                                            {showPreview && !imageUpload.hasFile && (
-                                                <Button 
-                                                    size="sm" 
-                                                    variant="ghost" 
-                                                    type="button"
-                                                    onClick={() => imageUpload.reset()}
-                                                    disabled={imageUpload.isUploading}
-                                                >
-                                                    Remove
-                                                </Button>
-                                            )}
-                                        </div>
-                                        <p className="text-white/40 text-xs font-semibold">
-                                            Recommended: 400×400 PNG, JPG, or SVG.
-                                        </p>
-                                    </div>
-                                    <input
-                                        type="file"
-                                        id="navbar-avatar-input"
-                                        className="hidden"
-                                        accept="image/*"
-                                        onChange={handleFileSelect}
-                                    />
-                                </div>
-                            </Section>
-
                             {/* Identity Section */}
                             <Section title="Identity">
-                                <InlineField
-                                    label="Display name"
-                                    value={displayName || ""}
-                                    isEditing={editingField === 'name'}
-                                    onEditToggle={() => {
-                                        setTempDisplayName(displayName || "")
-                                        setEditingField('name')
-                                    }}
-                                    onSave={handleSaveDisplayName}
-                                    onCancel={() => {
-                                        setTempDisplayName(displayName || "")
-                                        setEditingField(null)
-                                    }}
-                                    isSaveDisabled={!isNameValid}
-                                    isLoading={isSavingName}
-                                    placeholder="Not specified"
-                                >
-                                    <StatefulInput
-                                        value={tempDisplayName}
-                                        onChange={setTempDisplayName}
-                                        validate={validateDisplayName}
-                                        onValidityChange={setIsNameValid}
-                                        placeholder="Enter display name"
-                                        disabled={isSavingName}
-                                        autoFocus
+                                <Field label="Display name" htmlFor="p-name">
+                                    <SettingsInput
+                                        id="p-name"
+                                        type="text"
+                                        value={displayName || "Not specified"}
+                                        readOnly
+                                        disabled
+                                        className="opacity-50 cursor-not-allowed border-dashed"
                                     />
-                                </InlineField>
+                                </Field>
 
                                 <InlineField
                                     label="Handle"
@@ -1098,20 +998,6 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
                                         <option value="ja" className="bg-[#141414]">日本語</option>
                                     </SettingsSelect>
                                 </Field>
-                                <Field label="Timezone" htmlFor="p-tz">
-                                    <SettingsSelect
-                                        id="p-tz"
-                                        value={preferences?.timezone || "utc-5"}
-                                        onChange={(e) => handleTimezoneChange(e.target.value)}
-                                        icon={<Globe className="size-3.5 opacity-60" />}
-                                    >
-                                        <option value="utc-8" className="bg-[#141414]">Pacific (UTC−8)</option>
-                                        <option value="utc-5" className="bg-[#141414]">Eastern (UTC−5)</option>
-                                        <option value="utc" className="bg-[#141414]">UTC</option>
-                                        <option value="utc+1" className="bg-[#141414]">Central European (UTC+1)</option>
-                                        <option value="utc+9" className="bg-[#141414]">Japan (UTC+9)</option>
-                                    </SettingsSelect>
-                                </Field>
                                 <Field label="Content Region" htmlFor="p-region">
                                     <SettingsSelect
                                         id="p-region"
@@ -1141,23 +1027,6 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
 
                             {/* Security Section */}
                             <Section title="Security & Authentication">
-                                <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-emerald-500/[0.04] border border-emerald-500/20">
-                                    <div className="flex items-center gap-4 min-w-0">
-                                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                                            <ShieldCheck className="size-5" />
-                                        </div>
-                                        <div className="min-w-0">
-                                            <div className="font-extrabold text-sm text-white leading-tight flex items-center gap-2">
-                                                Verified Google 1-Click OAuth
-                                                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Active</span>
-                                            </div>
-                                            <p className="mt-1 text-white/50 text-xs font-medium truncate">
-                                                Signed in securely with {sessionEmail}. No password required.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
                                 <SecurityRow
                                     destructive
                                     icon={<LogOut className="size-4" />}
