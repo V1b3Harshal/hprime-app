@@ -740,7 +740,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                     )}
 
                     {media && (
-                        <div className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none">
+                        <div className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain">
                             {/* Hero Header Section */}
                             <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
                                 {/* Background Image */}

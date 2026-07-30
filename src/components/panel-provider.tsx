@@ -46,27 +46,49 @@ export function UnifiedDrawerShell() {
 
     const scrollYRef = React.useRef(0)
 
-    // Prevent background body scroll bleed when drawer opens/closes without collapsing scrollY
+    // Bulletproof fixed body scroll lock to prevent background scroll bleed and top collapse
     useEffect(() => {
         if (!mounted || typeof window === 'undefined') return
 
         if (isOpen) {
-            if (window.scrollY > 0) {
-                scrollYRef.current = window.scrollY
+            if (document.body.style.position !== 'fixed') {
+                const currentY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0
+                if (currentY > 0) {
+                    scrollYRef.current = currentY
+                }
+                document.body.style.position = 'fixed'
+                document.body.style.top = `-${scrollYRef.current}px`
+                document.body.style.left = '0'
+                document.body.style.right = '0'
+                document.body.style.width = '100%'
+                document.body.style.overflow = 'hidden'
             }
-            document.body.style.overflow = 'hidden'
-            document.body.style.touchAction = 'none'
         } else {
-            document.body.style.overflow = ''
-            document.body.style.touchAction = ''
-            if (scrollYRef.current > 0) {
-                window.scrollTo(0, scrollYRef.current)
+            if (document.body.style.position === 'fixed') {
+                const topStr = document.body.style.top
+                document.body.style.position = ''
+                document.body.style.top = ''
+                document.body.style.left = ''
+                document.body.style.right = ''
+                document.body.style.width = ''
+                document.body.style.overflow = ''
+                const y = topStr ? Math.abs(parseInt(topStr, 10)) : scrollYRef.current
+                window.scrollTo(0, y)
             }
         }
 
         return () => {
-            document.body.style.overflow = ''
-            document.body.style.touchAction = ''
+            if (document.body.style.position === 'fixed') {
+                const topStr = document.body.style.top
+                document.body.style.position = ''
+                document.body.style.top = ''
+                document.body.style.left = ''
+                document.body.style.right = ''
+                document.body.style.width = ''
+                document.body.style.overflow = ''
+                const y = topStr ? Math.abs(parseInt(topStr, 10)) : scrollYRef.current
+                window.scrollTo(0, y)
+            }
         }
     }, [isOpen, mounted])
 
@@ -75,7 +97,7 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] px-0 pb-0 pointer-events-none touch-none",
+                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] px-0 pb-0 pointer-events-none touch-none overscroll-contain",
                 isOpen ? "visible" : "invisible"
             )}
             aria-labelledby="modal-title" 
@@ -95,13 +117,13 @@ export function UnifiedDrawerShell() {
             {/* Modal Body Container: Solid #09090b, borderless, rounded-none */}
             <div 
                 className={cn(
-                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none rounded-none bg-[#09090b] overflow-hidden",
+                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none rounded-none bg-[#09090b] overflow-hidden overscroll-contain",
                     "h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-72px)] max-h-[920px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
             >
                 {/* Active Scrollable Content Mount Target */}
-                <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-none border-none" />
+                <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-none border-none overscroll-contain" />
             </div>
         </div>,
         document.body
