@@ -9,6 +9,7 @@ import { PlayerTourBeacon, TourStep } from "@/components/ui/player-tour-beacon"
 import { api, API_BASE_URL } from "@/lib/api"
 import axios from 'axios'
 import { getTmdbImage } from "@/lib/image-utils"
+import { BlurredBackground } from "@/components/blurred-background"
 import { cn } from "@/lib/utils"
 import { formatShortDate, formatReleaseDate, isReleased, getAvailabilityDate } from "@/lib/date-utils"
 import { useUserContent, UserMediaItem } from "@/components/user-content-provider"
@@ -1074,13 +1075,20 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
                     {media && (
                         <div className="w-full h-full flex flex-col relative overflow-y-auto overflow-x-hidden bg-transparent rounded-none scrollbar-none">
+                            {(backdropPath || posterPath) && (
+                                <BlurredBackground imageSrc={backdropPath || posterPath || ""} />
+                            )}
                             {/* Hero Header Section */}
                             <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
                                 {/* Background Image */}
                                 {backdropPath && imageUrl ? (
                                     <div
                                         className="absolute inset-0 w-full h-full bg-cover bg-center md:bg-top animate-in fade-in duration-1000"
-                                        style={{ backgroundImage: `url(${imageUrl})` }}
+                                        style={{
+                                            backgroundImage: `url(${imageUrl})`,
+                                            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                            maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                        }}
                                     />
                                 ) : (
                                     <div className="absolute inset-0 bg-zinc-900" />
