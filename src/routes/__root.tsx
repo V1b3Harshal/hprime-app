@@ -11,6 +11,7 @@ import { SettingsProvider } from '@/components/settings-provider'
 import { MediaModalProvider } from '@/components/media-modal-provider'
 import { SearchModalProvider } from '@/components/search-modal-provider'
 import { SiteHeader } from '@/components/site-header'
+import { PullToRefresh } from '@/components/ui/pull-to-refresh'
 
 export const rootRoute = createRootRoute({
   component: RootLayout,
@@ -33,7 +34,9 @@ function RootLayout() {
                     <div className="relative flex min-h-screen flex-col pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
                       <SiteHeader />
                       <main className="flex-1">
-                        <Outlet />
+                        <PullToRefresh>
+                          <Outlet />
+                        </PullToRefresh>
                       </main>
                     </div>
                     <AuthModal />
