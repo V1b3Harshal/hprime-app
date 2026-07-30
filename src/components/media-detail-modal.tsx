@@ -820,11 +820,12 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                     </button>
 
                                     {showProviderDropdown && (
-                                        <div className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 w-[280px] sm:w-[320px] bg-[#141414] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-150 flex flex-col">
-                                            <div className="px-3.5 py-2.5 border-b border-white/5 shrink-0">
-                                                <p className="text-[10px] text-white/40 uppercase tracking-widest font-semibold">Select Provider Engine</p>
+                                        <div className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 w-[320px] sm:w-[380px] bg-[#121214] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-150 flex flex-col">
+                                            <div className="px-4 py-2.5 border-b border-white/5 shrink-0 flex items-center justify-between">
+                                                <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Select Streaming Server (15)</p>
+                                                <span className="text-[9px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">100% Online</span>
                                             </div>
-                                            <div className="flex-1 max-h-[280px] overflow-y-auto scrollbar-thin grid grid-cols-2 gap-1 p-2 bg-zinc-950/20">
+                                            <div className="flex-1 max-h-[340px] overflow-y-auto scrollbar-thin grid grid-cols-3 gap-1.5 p-2.5 bg-zinc-950/40">
                                                 {availableProviders.map(p => (
                                                     <button
                                                         key={p.id}
@@ -844,25 +845,26 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                             })
                                                         }}
                                                         className={cn(
-                                                            "flex items-center gap-2 px-2.5 py-2 rounded-xl text-left transition-colors",
-                                                            provider === p.id ? "bg-white/10" : "hover:bg-white/5",
+                                                            "flex flex-col items-center justify-center gap-1 p-2 rounded-xl text-center transition-all border",
+                                                            provider === p.id 
+                                                                ? "bg-red-500/15 border-red-500/40 text-white shadow-lg shadow-red-950/20" 
+                                                                : "bg-white/[0.03] border-white/5 hover:bg-white/[0.08] hover:border-white/15 text-white/70",
                                                             p.disabled && "opacity-50 cursor-not-allowed"
                                                         )}
                                                     >
-                                                        <p.icon className={cn(
-                                                            "w-4 h-4 shrink-0",
-                                                            provider === p.id ? "text-white" : "text-white/40"
-                                                        )} />
-                                                        <div className="flex-1 min-w-0">
-                                                            <div className="flex items-center justify-between gap-1">
-                                                                <span className="text-xs font-medium text-white truncate">{p.label}</span>
-                                                                <span className={cn(
-                                                                    "text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wide shrink-0",
-                                                                    p.id === 'peachify' ? "bg-green-500/20 text-green-400" :
-                                                                    "bg-amber-500/20 text-amber-400"
-                                                                )}>{p.badge}</span>
-                                                            </div>
+                                                        <div className="flex items-center justify-center gap-1 w-full min-w-0">
+                                                            <p.icon className={cn(
+                                                                "w-3.5 h-3.5 shrink-0",
+                                                                provider === p.id ? "text-red-400" : "text-white/50"
+                                                            )} />
+                                                            <span className="text-[11px] font-bold text-white tracking-tight truncate">{p.label}</span>
                                                         </div>
+                                                        <span className={cn(
+                                                            "text-[7.5px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shrink-0",
+                                                            provider === p.id ? "bg-red-500/30 text-red-200" :
+                                                            p.id === 'peachify' ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/20" :
+                                                            "bg-white/10 text-white/60"
+                                                        )}>{p.badge}</span>
                                                     </button>
                                                 ))}
                                             </div>
