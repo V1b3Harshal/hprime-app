@@ -71,7 +71,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
     return (
         <div className="relative w-full z-0" data-uia="hero">
             <div className="px-2 sm:px-4 md:px-8">
-                <div className="relative h-[44dvh] sm:h-[48dvh] md:h-[52dvh] min-h-[280px] sm:min-h-[340px] max-h-[460px] overflow-hidden rounded-[16px] sm:rounded-[22px]">
+                <div className="relative h-[62dvh] sm:h-[64dvh] md:h-[65dvh] min-h-[380px] sm:min-h-[440px] max-h-[640px] overflow-hidden rounded-[16px] sm:rounded-[22px]">
 
                     {/* ── LAYER 1 · BACKDROP IMAGE (STEEP BOTTOM DISSOLVE) ───────────────── */}
                     {backdropUrl && (
@@ -79,63 +79,63 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                             className="absolute inset-0 z-0 bg-cover bg-center md:bg-top animate-in fade-in duration-1000"
                             style={{
                                 backgroundImage: `url(${backdropUrl})`,
-                                WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.5) 75%, transparent 98%)',
-                                maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.5) 75%, transparent 98%)',
+                                WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
                             }}
                         />
                     )}
 
                     {/* ── LAYER 3 · CONTENT OVERLAY ─────────────────────────────────── */}
-                    <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-3.5 sm:p-5 md:p-6 lg:p-10 lg:pl-[7.25rem]">
-                        <div className="w-full max-w-[580px] pointer-events-auto flex flex-col items-start gap-2 sm:gap-2.5">
+                    <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-4 sm:p-6 md:p-8 lg:p-12 lg:pl-[7.25rem]">
+                        <div className="w-full max-w-[620px] pointer-events-auto flex flex-col items-start gap-2.5 sm:gap-3">
                             {/* Media logo / title */}
                             <div className="animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-100 fill-mode-both">
                                 {logoUrl ? (
                                     <img
                                         src={logoUrl}
                                         alt={title || ""}
-                                        className="object-contain object-left drop-shadow-2xl w-auto max-w-[150px] sm:max-w-[200px] md:max-w-[280px] lg:max-w-[340px] h-[32px] sm:h-[44px] md:h-[60px] lg:h-[76px]"
+                                        className="object-contain object-left drop-shadow-2xl w-auto max-w-[170px] sm:max-w-[220px] md:max-w-[300px] lg:max-w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px]"
                                     />
                                 ) : (
-                                    <h1 className="text-white text-xl sm:text-2xl md:text-4xl font-black uppercase tracking-tighter drop-shadow-2xl leading-none text-left line-clamp-2">
+                                    <h1 className="text-white text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tighter drop-shadow-2xl leading-none text-left line-clamp-2">
                                         {title}
                                     </h1>
                                 )}
                             </div>
 
                             {/* Metadata row */}
-                            <div className="flex flex-row items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-200 fill-mode-both">
+                            <div className="flex flex-row items-center gap-2.5 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-200 fill-mode-both">
                                 {year && (
-                                    <BlueprintFrame offsetPx={8}>
-                                        <div className="flex items-center bg-zinc-950/80 px-2 py-0.5 select-none">
-                                            <span className="text-[10px] sm:text-[11px] text-white/90 font-bold font-mono">{year}</span>
+                                    <BlueprintFrame offsetPx={9}>
+                                        <div className="flex items-center bg-zinc-950/80 px-2.5 py-0.5 select-none">
+                                            <span className="text-[11px] sm:text-[12px] text-white/90 font-bold font-mono">{year}</span>
                                         </div>
                                     </BlueprintFrame>
                                 )}
                                 {rating && (
-                                    <BlueprintFrame offsetPx={8} linesColor="bg-amber-500/40" decorColor="stroke-amber-500 text-amber-500">
-                                        <div className="flex items-center bg-amber-500/10 px-2 py-0.5 select-none">
-                                            <svg className="w-2.5 h-2.5 text-[#FFB800] mr-1" fill="currentColor" viewBox="0 0 24 24">
+                                    <BlueprintFrame offsetPx={9} linesColor="bg-amber-500/40" decorColor="stroke-amber-500 text-amber-500">
+                                        <div className="flex items-center bg-amber-500/10 px-2.5 py-0.5 select-none">
+                                            <svg className="w-3 h-3 text-[#FFB800] mr-1" fill="currentColor" viewBox="0 0 24 24">
                                                 <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                                             </svg>
-                                            <span className="text-[10px] sm:text-[11px] text-[#FFB800] font-bold">{rating}</span>
+                                            <span className="text-[11px] sm:text-[12px] text-[#FFB800] font-bold">{rating}</span>
                                         </div>
                                     </BlueprintFrame>
                                 )}
-                                <BlueprintFrame offsetPx={8}>
-                                    <div className="flex items-center bg-zinc-950/80 px-2 py-0.5 select-none">
-                                        <span className="text-[10px] sm:text-[11px] text-white/70 font-bold">HD</span>
+                                <BlueprintFrame offsetPx={9}>
+                                    <div className="flex items-center bg-zinc-950/80 px-2.5 py-0.5 select-none">
+                                        <span className="text-[11px] sm:text-[12px] text-white/70 font-bold">HD</span>
                                     </div>
                                 </BlueprintFrame>
                             </div>
 
                             {/* Blurb */}
-                            <p className="text-[11px] sm:text-[12px] md:text-[13px] leading-snug text-white/70 text-left line-clamp-2 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-300 fill-mode-both max-w-[480px]">
+                            <p className="text-[12px] sm:text-[13px] md:text-[14px] leading-relaxed text-white/75 text-left line-clamp-2 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-300 fill-mode-both max-w-[520px]">
                                 {overview}
                             </p>
 
                             {/* Actions */}
-                            <div className="flex items-center gap-2.5 w-full animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-400 fill-mode-both pt-0.5">
+                            <div className="flex items-center gap-3 w-full animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-400 fill-mode-both pt-1">
                                 {showPlayButton && (
                                     <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
                                         <button
