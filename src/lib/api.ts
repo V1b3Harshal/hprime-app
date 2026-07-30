@@ -14,7 +14,7 @@ declare module 'axios' {
     }
 }
 
-// --- SIMPLE IN-MEMORY TTL CACHE (Client-side only) ---
+// --- SIMPLE IN-MEMORY + SESSIONSTORAGE TTL CACHE (Client-side only) ---
 const cache = new Map<string, { data: unknown; expiry: number }>();
 const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
 
@@ -23,21 +23,53 @@ function getCacheKey(config: InternalAxiosRequestConfig): string {
 }
 
 function tryReadCache(config: InternalAxiosRequestConfig): unknown | undefined {
-    const cached = cache.get(getCacheKey(config));
+    const key = getCacheKey(config);
+    const cached = cache.get(key);
     if (cached && cached.expiry > Date.now()) {
         return cached.data;
     }
-    if (cached) cache.delete(getCacheKey(config));
+    if (cached) cache.delete(key);
+
+    // Try reading safe public media metadata from sessionStorage
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+        try {
+            const raw = sessionStorage.getItem(`hp_c_${key}`);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed.expiry > Date.now()) {
+                    cache.set(key, parsed);
+                    return parsed.data;
+                }
+                sessionStorage.removeItem(`hp_c_${key}`);
+            }
+        } catch { }
+    }
     return undefined;
 }
 
 function writeCache(config: InternalAxiosRequestConfig, data: unknown) {
     const method = config.method?.toLowerCase();
+    const url = config.url || '';
     if (method === 'get' && !config._skipCache) {
-        cache.set(getCacheKey(config), {
-            data,
-            expiry: Date.now() + CACHE_TTL
-        });
+        const key = getCacheKey(config);
+        const item = { data, expiry: Date.now() + CACHE_TTL };
+        cache.set(key, item);
+
+        // Only store safe public content rows in sessionStorage (no auth, user, or private data)
+        const isPublicRoute = (
+            url.includes('/trending') ||
+            url.includes('/discover') ||
+            url.includes('/movies/') ||
+            url.includes('/tv-series/') ||
+            url.startsWith('/movie/') ||
+            url.startsWith('/tv/')
+        ) && !url.includes('/user') && !url.includes('/auth') && !url.includes('/admin');
+
+        if (isPublicRoute && typeof window !== 'undefined' && window.sessionStorage) {
+            try {
+                sessionStorage.setItem(`hp_c_${key}`, JSON.stringify(item));
+            } catch { }
+        }
     }
 }
 
@@ -250,6 +282,23 @@ api.interceptors.response.use(
                 } else {
                     isRedirecting = false;
                 }
+            }
+        }
+
+        // --- AUTOMATIC SILENT RETRY ON GET TIMEOUT / 5XX GLITCHES ---
+        const config = axiosError.config as InternalAxiosRequestConfig & { _retryCount?: number };
+        const isGetMethod = config?.method?.toLowerCase() === 'get';
+        const isRetryableError = !axiosError.response || (axiosError.response.status >= 500 && axiosError.response.status <= 599);
+
+        if (isGetMethod && isRetryableError && config) {
+            config._retryCount = (config._retryCount || 0) + 1;
+            if (config._retryCount <= 2) {
+                const backoffDelay = config._retryCount * 250;
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        resolve(api(config));
+                    }, backoffDelay);
+                });
             }
         }
 
