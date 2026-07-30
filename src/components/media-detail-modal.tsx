@@ -234,6 +234,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [isOverviewExpanded, setIsOverviewExpanded] = useState(false)
+    const [isModalBackdropLoaded, setIsModalBackdropLoaded] = useState(false)
 
     // TV-specific TV states
     const [selectedSeason, setSelectedSeason] = useState(1)
@@ -745,14 +746,24 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                             <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
                                 {/* Background Image */}
                                 {backdropPath && imageUrl ? (
-                                    <div
-                                        className="absolute inset-0 w-full h-full bg-cover bg-center md:bg-top animate-in fade-in duration-1000"
-                                        style={{
-                                            backgroundImage: `url(${imageUrl})`,
-                                            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
-                                            maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
-                                        }}
-                                    />
+                                    <div className="absolute inset-0 w-full h-full bg-zinc-900 overflow-hidden">
+                                        {!isModalBackdropLoaded && (
+                                            <div className="absolute inset-0 bg-zinc-900 animate-pulse z-0" />
+                                        )}
+                                        <img
+                                            src={imageUrl}
+                                            alt=""
+                                            onLoad={() => setIsModalBackdropLoaded(true)}
+                                            className={cn(
+                                                "w-full h-full object-cover object-center md:object-top transition-opacity duration-700 ease-out select-none pointer-events-none",
+                                                isModalBackdropLoaded ? "opacity-100" : "opacity-0"
+                                            )}
+                                            style={{
+                                                WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                                maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                            }}
+                                        />
+                                    </div>
                                 ) : (
                                     <div className="absolute inset-0 bg-zinc-900" />
                                 )}
