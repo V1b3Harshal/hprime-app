@@ -7,6 +7,7 @@ import { useKillSwitch } from "@/hooks/use-kill-switch"
 import { useState, useEffect } from "react"
 import { encodeShareToken } from "@/lib/obfuscation"
 import { haptics } from "@/lib/haptics"
+import { SmoothCorners } from "@lisse/react"
 
 interface MediaCardProps {
     data?: MovieMetadata

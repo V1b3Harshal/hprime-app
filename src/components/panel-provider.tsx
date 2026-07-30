@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 
 import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
 import { useAuthModalStore } from "@/stores/useAuthModalStore"
+import { haptics } from "@/lib/haptics"
 
 export type PanelType = 'search' | 'notifications' | 'settings' | 'media-detail'
 
