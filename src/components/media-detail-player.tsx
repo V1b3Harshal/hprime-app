@@ -1,5 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useRef, useCallback } from "react"
+import { createPortal } from "react-dom"
 import { ChevronDown, RefreshCw, AlertTriangle, XCircle, PlayCircle } from "lucide-react"
 import { VideoPlayer } from "@/components/video-player"
 import { BackButton } from "@/components/ui/back-button"
@@ -118,7 +118,9 @@ export function MediaDetailPlayer({
         ? title
         : `${title} · S${String(selectedSeason).padStart(2, "0")}E${String(playingEpisode?.episodeNumber || 1).padStart(2, "0")}`
 
-    return (
+    if (typeof document === "undefined") return null
+
+    return createPortal(
         <div
             className="fixed inset-0 z-[99999] w-screen h-screen bg-black overflow-hidden flex items-center justify-center select-none m-0 p-0"
             onMouseMove={handleUserInteraction}
@@ -282,6 +284,7 @@ export function MediaDetailPlayer({
                     </div>
                 </div>
             )}
-        </div>
+        </div>,
+        document.body
     )
 }
