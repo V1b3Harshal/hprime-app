@@ -32,11 +32,23 @@ export function EpisodeSwiperRow({
     const [isBeginning, setIsBeginning] = useState(true)
     const [isEnd, setIsEnd] = useState(false)
 
+    const lastCardIndexRef = useRef(-1)
+
     const checkScroll = useCallback(() => {
         const el = containerRef.current
         if (!el) return
         setIsBeginning(el.scrollLeft <= 8)
         setIsEnd(el.scrollWidth - el.clientWidth - el.scrollLeft <= 8)
+
+        // Trigger subtle haptic tick as user scrolls past each episode card
+        const cardWidth = el.firstElementChild?.clientWidth || 200
+        const currentIndex = Math.round(el.scrollLeft / (cardWidth + 12))
+        if (currentIndex !== lastCardIndexRef.current && lastCardIndexRef.current !== -1) {
+            lastCardIndexRef.current = currentIndex
+            haptics.soft()
+        } else if (lastCardIndexRef.current === -1) {
+            lastCardIndexRef.current = currentIndex
+        }
     }, [])
 
     useEffect(() => {

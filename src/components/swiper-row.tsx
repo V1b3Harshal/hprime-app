@@ -54,11 +54,23 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
     
     const modal = useMediaModal()
 
+    const lastCardIndexRef = React.useRef(-1);
+
     const checkScroll = React.useCallback(() => {
         const el = containerRef.current
         if (!el) return
         setIsBeginning(el.scrollLeft <= 8)
         setIsEnd(el.scrollWidth - el.clientWidth - el.scrollLeft <= 8)
+
+        // Trigger subtle haptic tick as user scrolls past each card in row
+        const cardWidth = el.firstElementChild?.clientWidth || 140
+        const currentIndex = Math.round(el.scrollLeft / (cardWidth + 8))
+        if (currentIndex !== lastCardIndexRef.current && lastCardIndexRef.current !== -1) {
+            lastCardIndexRef.current = currentIndex
+            haptics.soft()
+        } else if (lastCardIndexRef.current === -1) {
+            lastCardIndexRef.current = currentIndex
+        }
     }, [])
 
     React.useEffect(() => {
