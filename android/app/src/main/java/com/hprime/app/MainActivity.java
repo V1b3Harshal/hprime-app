@@ -68,6 +68,11 @@ public class MainActivity extends BridgeActivity {
 
         WebView webView = this.getBridge().getWebView();
         if (webView != null) {
+            // Completely disable Android WebView native scrollbar visual indicators
+            webView.setVerticalScrollBarEnabled(false);
+            webView.setHorizontalScrollBarEnabled(false);
+            webView.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+
             // OWASP Hardening: Disable remote Chrome DevTools debugging in production release builds
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
