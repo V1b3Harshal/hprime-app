@@ -51,7 +51,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             }
             if (bottomIndicatorRef.current) {
                 bottomIndicatorRef.current.style.transition = transitionStyle
-                bottomIndicatorRef.current.style.transform = yPx < 0 ? `translate3d(0, ${yPx}px, 0)` : ""
+                bottomIndicatorRef.current.style.transform = ""
                 bottomIndicatorRef.current.style.opacity = yPx < -5 ? "1" : "0"
             }
             return
@@ -75,7 +75,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             if (bottomIndicatorRef.current) {
                 const opacity = Math.min(Math.abs(Math.min(targetY, 0)) / 30, 1)
                 bottomIndicatorRef.current.style.transition = "none"
-                bottomIndicatorRef.current.style.transform = targetY < 0 ? `translate3d(0, ${targetY}px, 0)` : ""
+                bottomIndicatorRef.current.style.transform = ""
                 bottomIndicatorRef.current.style.opacity = String(opacity)
             }
 
@@ -265,10 +265,10 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 </div>
             </div>
 
-            {/* Bottom Floating "Reached the End" Emoji Indicator */}
+            {/* Bottom Floating "Reached the End" Emoji Indicator (Appears in bottom overscroll gap) */}
             <div
                 ref={bottomIndicatorRef}
-                className="fixed bottom-20 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-lg"
+                className="fixed bottom-5 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-lg"
             >
                 <div className="flex items-center gap-1.5 text-white/90">
                     <span className="text-xs sm:text-sm font-bold tracking-wide text-white/90">
