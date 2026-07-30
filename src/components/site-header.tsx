@@ -49,27 +49,19 @@ export function SiteHeader() {
 
                 <div className="animate-in fade-in slide-in-from-top-2 duration-700 lg:translate-x-[1.5px] pointer-events-auto">
                     {activePanel ? (
-                        <div className="flex items-center gap-2">
-                            {canGoBack && (
-                                <button
-                                    type="button"
-                                    onClick={goBack}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white/90 hover:text-white rounded-full text-xs font-bold transition-all border border-white/15 outline-none cursor-pointer"
-                                >
-                                    <ArrowLeft className="w-4 h-4" />
-                                    <span>Back</span>
-                                </button>
+                        <button
+                            type="button"
+                            onClick={canGoBack ? goBack : closeAllPanels}
+                            className="flex items-center justify-center p-2 text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:scale-95 rounded-full transition-all border border-white/15 outline-none cursor-pointer"
+                            aria-label={canGoBack ? "Back" : "Close"}
+                            title={canGoBack ? "Back" : "Close"}
+                        >
+                            {canGoBack ? (
+                                <ArrowLeft className="w-5 h-5" />
+                            ) : (
+                                <X className="w-5 h-5" />
                             )}
-                            <button
-                                type="button"
-                                onClick={closeAllPanels}
-                                className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 active:scale-95 text-white/90 hover:text-white rounded-full text-xs font-bold transition-all border border-white/15 outline-none cursor-pointer"
-                                aria-label="Close"
-                            >
-                                <X className="w-4 h-4" />
-                                <span>Close</span>
-                            </button>
-                        </div>
+                        </button>
                     ) : (
                         <Link to="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
                             <img
