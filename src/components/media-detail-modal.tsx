@@ -1061,8 +1061,8 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                 )}
                                 
                                 {/* Gradient Overlay Masks */}
-                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-t from-[#09090b] via-[#09090b]/60 to-transparent" />
-                                <div className="absolute inset-0 w-[80%] pointer-events-none z-10 bg-gradient-to-r from-[#09090b] via-[#09090b]/80 to-transparent" />
+                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-t from-[#09090b] via-[#09090b]/20 to-transparent" />
+                                <div className="absolute inset-0 w-[80%] pointer-events-none z-10 bg-gradient-to-r from-black/30 via-black/10 to-transparent" />
 
                                 {/* Hero Info Content Layer */}
                                 <div className="relative z-20 flex flex-col justify-end h-full w-full px-4 md:px-8 lg:px-12 pb-6 text-left">
