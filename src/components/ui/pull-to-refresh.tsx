@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useRef, useCallback, useEffect } from "react"
-import { Loader2, ArrowDown, Check, Sparkles } from "lucide-react"
+import { Loader2, ArrowDown, Check } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
 import { haptics } from "@/lib/haptics"
 
@@ -265,15 +265,14 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 </div>
             </div>
 
-            {/* Bottom Floating "Reached the End" Indicator */}
+            {/* Bottom Floating "Reached the End" Emoji Indicator */}
             <div
                 ref={bottomIndicatorRef}
-                className="fixed bottom-10 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-md"
+                className="fixed bottom-20 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-lg"
             >
-                <div className="flex items-center gap-2 text-white/90">
-                    <Sparkles className="size-4 text-red-500" />
-                    <span className="text-xs font-semibold tracking-wide text-white/80">
-                        {hasReachedEnd ? "Oops! You've reached the end" : "Pull up for end of page"}
+                <div className="flex items-center gap-1.5 text-white/90">
+                    <span className="text-xs sm:text-sm font-bold tracking-wide text-white/90">
+                        {hasReachedEnd ? "🍿 Oops! You've reached the end 🎬 ✨" : "✨ Pull up for end of page 🚀"}
                     </span>
                 </div>
             </div>
