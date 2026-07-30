@@ -2,7 +2,7 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useMemo } from "react"
-import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Video as Youtube, Users, Clapperboard, PenTool, ArrowLeft, RefreshCw, AlertTriangle, PlayCircle, XCircle, Info, Download, Zap, Server, Crown, Link, Sparkles, Rocket, Flame, Activity, Globe, HelpCircle } from "lucide-react"
+import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Video as Youtube, Users, Clapperboard, PenTool, ArrowLeft, RefreshCw, AlertTriangle, PlayCircle, XCircle, Info, Download, Zap, Server, Crown, Link, Sparkles, Rocket, Flame, Activity, Globe, HelpCircle, Heart } from "lucide-react"
 import { trackEvent } from "@/lib/analytics"
 import { PlayerTourBeacon, TourStep } from "@/components/ui/player-tour-beacon"
 
@@ -37,6 +37,12 @@ const PROVIDERS = [
         label: 'Peachify',
         badge: 'Fast',
         icon: Zap,
+    },
+    {
+        id: 'vidlove',
+        label: 'VidLove',
+        badge: 'Red',
+        icon: Heart,
     },
     {
         id: 'cinesrc',

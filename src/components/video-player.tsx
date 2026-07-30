@@ -78,6 +78,14 @@ export function parseProviderMessage(origin: string, rawData: any, tmdbId: numbe
             extractedTime = payload.currentTime;
             extractedDuration = payload.duration;
         }
+    } else if ((trueOrigin === 'https://player.vidlove.cc' || trueOrigin === 'https://vidlove.cc') && payload) {
+        if (payload.type === 'timeupdate' || payload.type === 'PLAYER_EVENT') {
+            extractedTime = payload.currentTime || payload.data?.currentTime;
+            extractedDuration = payload.duration || payload.data?.duration;
+        } else {
+            extractedTime = payload.currentTime;
+            extractedDuration = payload.duration;
+        }
     }
 
     if (typeof extractedTime === 'number' && !isNaN(extractedTime)) stats.currentTime = extractedTime;
@@ -151,6 +159,10 @@ export function parseProviderMessage(origin: string, rawData: any, tmdbId: numbe
         } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
             stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
         } else if (payload?.type === 'ended') {
+            stats.isEnded = true;
+        }
+    } else if (trueOrigin === 'https://player.vidlove.cc' || trueOrigin === 'https://vidlove.cc') {
+        if (payload?.type === 'ended') {
             stats.isEnded = true;
         }
     }
@@ -237,6 +249,12 @@ export function getProviderUrl(
     if (p.includes('vidrock')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
         let url = `https://vidrock.ru${embedPath}?cb=${cb}&autoplay=true&autonext=true&theme=e50914`;
+        if (progressInt > 0) url += `&progress=${progressInt}`;
+        return url;
+    }
+    if (p.includes('vidlove')) {
+        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
+        let url = `https://player.vidlove.cc${embedPath}?cb=${cb}&primarycolor=e50914&autoplay=true&poster=true`;
         if (progressInt > 0) url += `&progress=${progressInt}`;
         return url;
     }
