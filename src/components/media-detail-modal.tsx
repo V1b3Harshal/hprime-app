@@ -19,6 +19,7 @@ import { EpisodeSwiperRow } from "@/components/episodes/episode-swiper-row"
 import { MovieMetadata } from "@/types/movie"
 import { HeroMyListButton } from "@/components/hero-my-list-button"
 import { HeroShareButton } from "@/components/hero-share-button"
+import { MediaDetailSkeleton } from "@/components/skeletons/media-detail-skeleton"
 import { haptics } from "@/lib/haptics"
 import { BackButton } from "@/components/ui/back-button"
 import { Button } from "@/components/ui/button"
@@ -764,10 +765,10 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     if (!target) return null
 
     return createPortal(
-        <div ref={modalRef} className="w-full h-full flex flex-col relative overflow-hidden bg-transparent">
+        <div ref={modalRef} className="flex-1 flex flex-col min-h-0 relative overflow-hidden">
             {isCurrentlyPlaying && media ? (
                 // ── Player Mode (Rendered Inline in Same Panel Container) ──
-                <div className="w-full h-full flex flex-col bg-transparent relative">
+                <>
                     {/* Unified 2-Layer Responsive Action Header */}
                     <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 sm:px-6 md:px-8 bg-black/60 relative z-[100] shrink-0 border-b border-white/5">
                         {/* Layer 1: Top Bar (Back Button + Media Title + Mobile Replay Hints) */}
@@ -1010,55 +1011,11 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                             </div>
                         )}
                     </div>
-                </div>
+                </>
             ) : (
                 // ── Default Media Details Mode ──
                 <>
-                    {isLoading && !media && (
-                        <div className="w-full h-full flex flex-col relative overflow-hidden rounded-t-[14px] sm:rounded-t-[22px] rounded-b-none">
-                            {/* Backdrop skeleton */}
-                            <div className="absolute inset-0 bg-zinc-900 animate-pulse" />
-                            {/* Left-side gradient mask */}
-                            <div className="absolute inset-0 w-[80%]"
-                                style={{ background: 'linear-gradient(to right, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 40%, transparent 100%)' }}
-                            />
-
-                            {/* Content skeleton — mirrors real layout */}
-                            <div className="relative z-20 flex flex-col h-full w-full pl-4 pr-4 md:pl-8 md:pr-8 lg:pl-[7.25rem] lg:pr-[7.25rem] pb-4 pt-4 md:pt-6">
-                                <div className="flex-1 min-h-[10px]" />
-
-                                <div className="w-full max-w-[95%] sm:max-w-[500px] lg:max-w-[700px] flex flex-col gap-3 md:gap-4">
-                                    {/* Title */}
-                                    <div className="space-y-2">
-                                        <div className="h-8 md:h-10 w-64 md:w-96 bg-white/10 rounded-lg animate-pulse" />
-                                        <div className="h-4 w-32 bg-white/6 rounded animate-pulse" />
-                                    </div>
-
-                                    {/* Badge pills */}
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <div className="h-5 sm:h-6 w-16 bg-white/10 rounded-md animate-pulse" />
-                                        <div className="h-5 sm:h-6 w-12 bg-white/10 rounded-md animate-pulse" />
-                                        <div className="h-5 sm:h-6 w-20 bg-white/10 rounded-md animate-pulse" />
-                                        <div className="h-5 sm:h-6 w-14 bg-white/10 rounded-md animate-pulse" />
-                                    </div>
-
-                                    {/* Description lines */}
-                                    <div className="space-y-2">
-                                        <div className="h-3 sm:h-3.5 w-full bg-white/6 rounded animate-pulse" />
-                                        <div className="h-3 sm:h-3.5 w-[95%] bg-white/6 rounded animate-pulse" />
-                                        <div className="h-3 sm:h-3.5 w-[80%] bg-white/6 rounded animate-pulse" />
-                                    </div>
-
-                                    {/* Action buttons */}
-                                    <div className="flex items-center gap-2 md:gap-3 mt-1">
-                                        <div className="h-9 md:h-11 w-32 md:w-40 bg-white/15 rounded-xl animate-pulse" />
-                                        <div className="h-9 md:h-11 w-9 md:w-11 bg-white/10 rounded-xl animate-pulse" />
-                                        <div className="h-9 md:h-11 w-9 md:w-11 bg-white/10 rounded-xl animate-pulse" />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                    {isLoading && !media && <MediaDetailSkeleton />}
 
                     {error && !media && (
                         <div className="flex flex-col items-center justify-center p-8 space-y-4 text-center">
@@ -1073,7 +1030,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                     )}
 
                     {media && (
-                        <div className="w-full h-full flex flex-col relative overflow-y-auto overflow-x-hidden bg-transparent rounded-none scrollbar-none">
+                        <div className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none">
                             {/* Hero Header Section */}
                             <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
                                 {/* Background Image */}
