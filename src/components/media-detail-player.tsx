@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import { createPortal } from "react-dom"
 import { ChevronDown, RefreshCw, AlertTriangle, XCircle, PlayCircle } from "lucide-react"
@@ -60,17 +61,15 @@ export function MediaDetailPlayer({
     const [showOverlay, setShowOverlay] = useState(true)
     const hideTimerRef = useRef<NodeJS.Timeout | null>(null)
 
-    // Force Native Android Landscape orientation, Hide Status Bar & Enter Full Immersive Screen
+    // Force Native Android 180° Sensor-Landscape orientation, Hide Status Bar & Enter Full Immersive Screen
     useEffect(() => {
-        ScreenOrientation.lock({ orientation: "landscape" }).catch((err) => {
-            console.warn("ScreenOrientation lock failed:", err)
+        ScreenOrientation.lock({ orientation: "sensor-landscape" as any }).catch(() => {
+            ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
+                if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
+                    (window.screen.orientation as any).lock("landscape").catch(() => {})
+                }
+            })
         })
-
-        if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
-            try {
-                (window.screen.orientation as any).lock("landscape").catch(() => {})
-            } catch {}
-        }
 
         StatusBar.hide().catch(() => {})
 
@@ -95,7 +94,6 @@ export function MediaDetailPlayer({
         }
     }, [])
 
-    // Auto-hide floating header controls after 3.5s of inactivity
     const resetHideTimer = useCallback(() => {
         setShowOverlay(true)
         if (hideTimerRef.current) {
@@ -108,11 +106,28 @@ export function MediaDetailPlayer({
         }, 3500)
     }, [showProviderDropdown])
 
+    const toggleOverlay = useCallback(() => {
+        setShowOverlay((prev) => {
+            const next = !prev
+            if (hideTimerRef.current) {
+                clearTimeout(hideTimerRef.current)
+            }
+            if (next) {
+                hideTimerRef.current = setTimeout(() => {
+                    if (!showProviderDropdown) {
+                        setShowOverlay(false)
+                    }
+                }, 3500)
+            }
+            return next
+        })
+    }, [showProviderDropdown])
+
     useEffect(() => {
         resetHideTimer()
 
         const handleIframeInteract = () => {
-            resetHideTimer()
+            toggleOverlay()
         }
 
         window.addEventListener("hprime-player-interact", handleIframeInteract)
@@ -121,11 +136,7 @@ export function MediaDetailPlayer({
             if (hideTimerRef.current) clearTimeout(hideTimerRef.current)
             window.removeEventListener("hprime-player-interact", handleIframeInteract)
         }
-    }, [resetHideTimer])
-
-    const handleUserInteraction = () => {
-        resetHideTimer()
-    }
+    }, [resetHideTimer, toggleOverlay])
 
     // Format compact episode badge (e.g. S01E05 or Movie Title)
     const mediaBadgeText = isMovie
@@ -136,10 +147,11 @@ export function MediaDetailPlayer({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[99999] w-screen h-screen bg-black overflow-hidden flex items-center justify-center select-none m-0 p-0"
-            onMouseMove={handleUserInteraction}
-            onTouchStart={handleUserInteraction}
-            onClick={handleUserInteraction}
+            className="fixed inset-0 z-[99999] w-screen h-screen bg-black overflow-hidden flex items-center justify-center select-none m-0 p-0 cursor-pointer"
+            onClick={(e) => {
+                if ((e.target as HTMLElement).closest(".pointer-events-auto")) return
+                toggleOverlay()
+            }}
         >
             {/* 100% Full-Bleed Video iFrame Container (Zero Padding) */}
             <div className="absolute inset-0 w-full h-full z-0 flex items-center justify-center p-0 m-0">
