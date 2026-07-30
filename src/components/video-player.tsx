@@ -203,8 +203,8 @@ export function getProviderUrl(
         return `https://vixsrc.to${embedPath}?cb=${cb}`;
     }
     if (p.includes('autoembed')) {
-        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        return `https://player.autoembed.cc${embedPath}?cb=${cb}`;
+        const embedPath = isTv ? `/tv/tmdb/${tmdbId}-${s}-${e}` : `/movie/tmdb/${tmdbId}`;
+        return `https://autoembed.co${embedPath}?cb=${cb}`;
     }
     if (p.includes('embedmaster')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;

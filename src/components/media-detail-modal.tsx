@@ -51,6 +51,12 @@ const PROVIDERS = [
         icon: PlayCircle,
     },
     {
+        id: 'autoembed',
+        label: 'AutoEmbed',
+        badge: 'Multi',
+        icon: Globe,
+    },
+    {
         id: 'vidcore',
         label: 'VidCore',
         badge: 'Stable',
