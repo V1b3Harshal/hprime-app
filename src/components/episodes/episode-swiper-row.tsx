@@ -4,7 +4,7 @@ import React, { useRef, useState, useEffect, useCallback } from "react"
 import { Play } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getTmdbImage } from "@/lib/image-utils"
-import { formatShortDate } from "@/lib/date-utils"
+import { formatShortDate, isReleased as checkIsReleased, getAvailabilityDate } from "@/lib/date-utils"
 import { haptics } from "@/lib/haptics"
 import { BlueprintFrame } from "@/components/ui/decor-icon"
 
@@ -182,14 +182,7 @@ interface EpisodeCardWrapperProps {
 }
 
 function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeason, onClick }: EpisodeCardWrapperProps) {
-    const isReleased = (dateStr: string) => {
-        if (!dateStr) return true
-        const air = new Date(dateStr)
-        const now = new Date()
-        return air <= now
-    }
-
-    const released = isReleased(episode.airDate)
+    const released = checkIsReleased(episode.airDate)
     const episodeThumb = getTmdbImage(episode.stillPath, 'w342')
 
     return (
@@ -335,8 +328,8 @@ function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeaso
 
             {/* Upcoming Overlay Badge */}
             {!released && (
-                <div className="absolute inset-0 z-40 flex items-center justify-center text-[10px] font-bold text-orange-500 uppercase tracking-widest pointer-events-none">
-                    Upcoming
+                <div className="absolute inset-0 z-40 flex items-center justify-center text-[10px] sm:text-[11px] font-extrabold text-orange-400 uppercase tracking-wider bg-black/65 backdrop-blur-xs px-2 text-center pointer-events-none">
+                    Available {getAvailabilityDate(episode.airDate)}
                 </div>
             )}
 

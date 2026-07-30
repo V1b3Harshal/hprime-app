@@ -10,7 +10,7 @@ import { api, API_BASE_URL } from "@/lib/api"
 import axios from 'axios'
 import { getTmdbImage } from "@/lib/image-utils"
 import { cn } from "@/lib/utils"
-import { formatShortDate, isReleased } from "@/lib/date-utils"
+import { formatShortDate, formatReleaseDate, isReleased, getAvailabilityDate } from "@/lib/date-utils"
 import { useUserContent, UserMediaItem } from "@/components/user-content-provider"
 import { useAuth } from "@/components/auth-provider"
 import { useAuthModalStore } from "@/stores/useAuthModalStore"
@@ -1123,9 +1123,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                              <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-mono font-medium">
                                                                  <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                                                  <span>
-                                                                     {isMovie 
-                                                                         ? new Date(media.releaseDate!).getFullYear()
-                                                                         : new Date(media.firstAirDate!).getFullYear()}
+                                                                     {formatReleaseDate(isMovie ? media.releaseDate : media.firstAirDate)}
                                                                  </span>
                                                              </span>
                                                          </BlueprintFrame>
@@ -1136,35 +1134,50 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
                                         {/* Play & Action Buttons */}
                                         <div className="flex flex-wrap items-center gap-2 pt-2">
-                                            {isMovie ? (
-                                                <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            haptics.soft()
-                                                            if (!user) {
-                                                                openAuthModal()
-                                                                return
-                                                            }
-                                                            setIsPlaying(true)
-                                                            if (media) {
-                                                                addToContinueWatching({
-                                                                    id: media.id,
-                                                                    type: "movie",
-                                                                    title: title,
-                                                                    posterPath: media.posterPath || undefined,
-                                                                    backdropPath: media.backdropPath || undefined,
-                                                                })
-                                                            }
-                                                        }}
-                                                        className="relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2.5 bg-red-950/30 text-red-100 font-semibold rounded-none outline-none select-none cursor-pointer overflow-hidden"
-                                                    >
-                                                        <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-20 rounded-full bg-red-500/15 blur-xl" />
-                                                        <Play className="w-4 h-4 fill-red-500 text-red-500" />
-                                                        <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm text-red-100">{movieHistoryItem ? "Resume" : "Play Now"}</span>
-                                                    </button>
-                                                </BlueprintFrame>
-                                            ) : (
+                                            {isMovie ? (() => {
+                                                const releaseDateRaw = media?.releaseDate
+                                                const isMediaAvailable = isReleased(releaseDateRaw)
+                                                const availDateStr = getAvailabilityDate(releaseDateRaw)
+
+                                                return (
+                                                    <BlueprintFrame offsetPx={14} linesColor={isMediaAvailable ? "bg-red-500/40" : "bg-orange-500/40"}>
+                                                        <button
+                                                            type="button"
+                                                            disabled={!isMediaAvailable}
+                                                            onClick={() => {
+                                                                if (!isMediaAvailable) return
+                                                                haptics.soft()
+                                                                if (!user) {
+                                                                    openAuthModal()
+                                                                    return
+                                                                }
+                                                                setIsPlaying(true)
+                                                                if (media) {
+                                                                    addToContinueWatching({
+                                                                        id: media.id,
+                                                                        type: "movie",
+                                                                        title: title,
+                                                                        posterPath: media.posterPath || undefined,
+                                                                        backdropPath: media.backdropPath || undefined,
+                                                                    })
+                                                                }
+                                                            }}
+                                                            className={cn(
+                                                                "relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2.5 rounded-none outline-none select-none overflow-hidden",
+                                                                isMediaAvailable 
+                                                                    ? "bg-red-950/30 text-red-100 font-semibold cursor-pointer" 
+                                                                    : "bg-orange-950/30 text-orange-200/80 font-semibold cursor-not-allowed opacity-75"
+                                                            )}
+                                                        >
+                                                            <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-20 rounded-full bg-red-500/15 blur-xl" />
+                                                            <Play className={cn("w-4 h-4", isMediaAvailable ? "fill-red-500 text-red-500" : "fill-orange-400 text-orange-400")} />
+                                                            <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm">
+                                                                {isMediaAvailable ? (movieHistoryItem ? "Resume" : "Play Now") : `Available ${availDateStr}`}
+                                                            </span>
+                                                        </button>
+                                                    </BlueprintFrame>
+                                                )
+                                            })() : (
                                                 <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
                                                     <button
                                                         type="button"

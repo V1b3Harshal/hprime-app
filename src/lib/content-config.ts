@@ -216,14 +216,14 @@ export const PAGE_CONFIG = {
             id: "indian_hindi_latest_1",
             title: "Latest Bollywood Releases",
             endpoint: "/discover/movie",
-            params: { ...GLOBAL_PARAMS, with_original_language: "hi", sort_by: "primary_release_date.desc", "primary_release_date.lte": new Date().toISOString().split('T')[0], "vote_count.gte": 5 },
+            params: { ...GLOBAL_PARAMS, with_original_language: "hi", sort_by: "primary_release_date.desc", "primary_release_date.lte": new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0], "vote_count.gte": 5 },
             type: 'movie'
         },
         {
             id: "indian_hindi_latest_2",
             title: "New Hindi Web Series",
             endpoint: "/discover/tv",
-            params: { ...GLOBAL_PARAMS, with_original_language: "hi", sort_by: "first_air_date.desc", "first_air_date.lte": new Date().toISOString().split('T')[0], "vote_count.gte": 5 },
+            params: { ...GLOBAL_PARAMS, with_original_language: "hi", sort_by: "first_air_date.desc", "first_air_date.lte": new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0], "vote_count.gte": 5 },
             type: 'tv'
         },
         {
@@ -237,7 +237,7 @@ export const PAGE_CONFIG = {
             id: "indian_regional_latest",
             title: "Latest Regional Hits",
             endpoint: "/discover/movie",
-            params: { ...GLOBAL_PARAMS, with_original_language: "ta|te|ml|kn", sort_by: "primary_release_date.desc", "primary_release_date.lte": new Date().toISOString().split('T')[0], "vote_count.gte": 5 },
+            params: { ...GLOBAL_PARAMS, with_original_language: "ta|te|ml|kn", sort_by: "primary_release_date.desc", "primary_release_date.lte": new Date(Date.now() - 2 * 86400000).toISOString().split('T')[0], "vote_count.gte": 5 },
             type: 'movie'
         }
     ] as ContentRowConfig[],

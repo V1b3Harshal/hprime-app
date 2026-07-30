@@ -3,38 +3,19 @@
  */
 
 /**
- * Format a date string to a full readable format
+ * Format a date string to full readable date format (e.g. "14 Mar 2026")
  * @param dateString - ISO date string (YYYY-MM-DD)
- * @returns Formatted date like "December 15, 2023" or "TBA"
+ * @returns Formatted date like "14 Mar 2026" or "TBA"
  */
 export function formatReleaseDate(dateString: string | null | undefined): string {
     if (!dateString) return "TBA"
 
     try {
         const date = new Date(dateString)
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        })
-    } catch {
-        return "TBA"
-    }
-}
-
-/**
- * Format a date string to a short format
- * @param dateString - ISO date string (YYYY-MM-DD)
- * @returns Formatted date like "Dec 15, 2023" or "TBA"
- */
-export function formatShortDate(dateString: string | null | undefined): string {
-    if (!dateString) return "TBA"
-
-    try {
-        const date = new Date(dateString)
-        return date.toLocaleDateString('en-US', {
-            month: 'short',
+        if (isNaN(date.getTime())) return dateString
+        return date.toLocaleDateString('en-GB', {
             day: 'numeric',
+            month: 'short',
             year: 'numeric'
         })
     } catch {
@@ -43,19 +24,81 @@ export function formatShortDate(dateString: string | null | undefined): string {
 }
 
 /**
- * Check if a media item has been released based on its air date
+ * Format a date string to a short format (e.g. "14 Mar 2026")
  * @param dateString - ISO date string (YYYY-MM-DD)
- * @returns true if released, false if upcoming or no date
+ * @returns Formatted date like "14 Mar 2026" or "TBA"
  */
-export function isReleased(dateString: string | null | undefined): boolean {
+export function formatShortDate(dateString: string | null | undefined): string {
+    if (!dateString) return "TBA"
+
+    try {
+        const date = new Date(dateString)
+        if (isNaN(date.getTime())) return dateString
+        return date.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+        })
+    } catch {
+        return "TBA"
+    }
+}
+
+/**
+ * Check if a media item or episode is available to watch
+ * Enforces the 2-Day Delay / Buffer Rule:
+ * Content is only available 2 days after its official release/air date.
+ * @param dateString - ISO date string (YYYY-MM-DD)
+ * @param bufferDays - Buffer delay in days (default: 2)
+ * @returns true if released >= 2 days ago, false otherwise
+ */
+export function isReleased(dateString: string | null | undefined, bufferDays: number = 2): boolean {
     if (!dateString) return false
 
     try {
-        const today = new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
-        return dateString <= today
+        const targetDate = new Date(dateString)
+        if (isNaN(targetDate.getTime())) return false
+
+        const cutoffDate = new Date()
+        cutoffDate.setDate(cutoffDate.getDate() - bufferDays)
+        cutoffDate.setHours(23, 59, 59, 999)
+        targetDate.setHours(0, 0, 0, 0)
+        
+        return targetDate.getTime() <= cutoffDate.getTime()
     } catch {
         return false
     }
+}
+
+/**
+ * Get formatted availability date for delayed release (release date + 2 days)
+ * @param dateString - ISO date string (YYYY-MM-DD)
+ * @param bufferDays - Buffer delay in days (default: 2)
+ */
+export function getAvailabilityDate(dateString: string | null | undefined, bufferDays: number = 2): string {
+    if (!dateString) return "TBA"
+
+    try {
+        const date = new Date(dateString)
+        if (isNaN(date.getTime())) return dateString
+        date.setDate(date.getDate() + bufferDays)
+        return date.toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+        })
+    } catch {
+        return "TBA"
+    }
+}
+
+/**
+ * Get 2-days-ago ISO date string for TMDB discovery queries (YYYY-MM-DD)
+ */
+export function getTwoDaysAgoIsoDate(): string {
+    const twoDaysAgo = new Date()
+    twoDaysAgo.setDate(twoDaysAgo.getDate() - 2)
+    return twoDaysAgo.toISOString().split('T')[0]
 }
 
 /**
@@ -67,11 +110,9 @@ export function isReleased(dateString: string | null | undefined): boolean {
 export function getLastEpisodeDate(seasons: any[] | null | undefined): string | null {
     if (!seasons || seasons.length === 0) return null
 
-    // Get the last season
     const lastSeason = seasons[seasons.length - 1]
     if (!lastSeason?.episodes || lastSeason.episodes.length === 0) return null
 
-    // Get the last episode
     const lastEpisode = lastSeason.episodes[lastSeason.episodes.length - 1]
     return lastEpisode?.airDate || null
 }
