@@ -630,6 +630,22 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         setTimeout(refetch, 1000)
     }
 
+    // Intercept native back gesture / browser back button when video is playing
+    useEffect(() => {
+        if (isPlaying && typeof window !== 'undefined') {
+            window.history.pushState({ hprimeVideoPlayer: true }, '')
+
+            const handleVideoPopState = () => {
+                handleClosePlayer()
+            }
+
+            window.addEventListener('popstate', handleVideoPopState)
+            return () => {
+                window.removeEventListener('popstate', handleVideoPopState)
+            }
+        }
+    }, [isPlaying])
+
     const handleEpisodeChange = (newSeason: number, newEpisode: number) => {
         setSelectedSeason(newSeason)
         const matchedEpisode = seasonDetails?.episodes?.find((e: any) => e.episodeNumber === newEpisode)

@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React from "react"
+import React, { useState, useEffect, useRef, useCallback } from "react"
 import { ChevronDown, RefreshCw, AlertTriangle, XCircle, PlayCircle } from "lucide-react"
-import { BackButton } from "@/components/ui/back-button"
 import { VideoPlayer } from "@/components/video-player"
+import { BackButton } from "@/components/ui/back-button"
+import { ScreenOrientation } from "@capacitor/screen-orientation"
+import { StatusBar } from "@capacitor/status-bar"
 import { cn } from "@/lib/utils"
 import { haptics } from "@/lib/haptics"
 import { trackEvent } from "@/lib/analytics"
@@ -54,124 +56,69 @@ export function MediaDetailPlayer({
     checking,
     conflict,
     handleTakeOver,
-    playerOffset
 }: MediaDetailPlayerProps) {
+    const [showOverlay, setShowOverlay] = useState(true)
+    const hideTimerRef = useRef<NodeJS.Timeout | null>(null)
+
+    // Force Native Android Landscape orientation & Hide Status Bar when video player mounts
+    useEffect(() => {
+        ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
+            if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
+                (window.screen.orientation as any).lock("landscape").catch(() => {})
+            }
+        })
+        StatusBar.hide().catch(() => {})
+
+        return () => {
+            ScreenOrientation.unlock().catch(() => {
+                if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
+                    window.screen.orientation.unlock()
+                }
+            })
+            StatusBar.show().catch(() => {})
+        }
+    }, [])
+
+    // Auto-hide floating overlay controls after 3.5s of inactivity
+    const resetHideTimer = useCallback(() => {
+        setShowOverlay(true)
+        if (hideTimerRef.current) {
+            clearTimeout(hideTimerRef.current)
+        }
+        hideTimerRef.current = setTimeout(() => {
+            if (!showProviderDropdown) {
+                setShowOverlay(false)
+            }
+        }, 3500)
+    }, [showProviderDropdown])
+
+    useEffect(() => {
+        resetHideTimer()
+        return () => {
+            if (hideTimerRef.current) clearTimeout(hideTimerRef.current)
+        }
+    }, [resetHideTimer])
+
+    const handleUserInteraction = () => {
+        resetHideTimer()
+    }
+
     return (
-        <div className="w-full h-full flex flex-col relative bg-transparent">
-            {/* Action Header: Back Button + Media Title + Provider Dropdown + Fix Stream */}
-            <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-4 py-3 sm:px-6 md:px-8 bg-black/60 relative z-[100] shrink-0 border-b border-white/5">
-                {/* Layer 1: Top Bar (Back Button + Media Title) */}
-                <div className="flex items-center justify-between min-w-0 w-full sm:w-auto gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                        <BackButton 
-                            onClick={handleClosePlayer} 
-                            className="relative top-auto left-auto h-8 px-3 shrink-0" 
-                        />
-                        <div className="text-white text-xs sm:text-sm font-semibold truncate">
-                            {isMovie ? title : `${title} · S${selectedSeason}E${playingEpisode?.episodeNumber || ''}`}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Layer 2: Provider Selector + Fix Stream */}
-                {!checking && !conflict && (
-                    <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0 pt-1 sm:pt-0 border-t border-white/5 sm:border-t-0">
-                        {/* Provider Dropdown */}
-                        <div className="relative" ref={providerDropdownRef}>
-                            <button
-                                onClick={() => { 
-                                    haptics.medium()
-                                    setShowProviderDropdown(v => !v) 
-                                }}
-                                className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/5 hover:bg-white/10 text-white text-xs font-medium transition-all"
-                            >
-                                <activeProvider.icon className="w-3.5 h-3.5 text-white/70 shrink-0" />
-                                <span>{activeProvider.label}</span>
-                                <ChevronDown className={cn("w-3 h-3 text-white/40 transition-transform shrink-0", showProviderDropdown && "rotate-180")} />
-                            </button>
-
-                            {showProviderDropdown && (
-                                <div className="absolute top-full left-0 sm:left-auto sm:right-0 mt-2 w-[340px] sm:w-[420px] bg-[#121214] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-150 flex flex-col">
-                                    <div className="px-4 py-2.5 border-b border-white/5 shrink-0 flex items-center justify-between">
-                                        <p className="text-[10px] text-white/40 uppercase tracking-widest font-bold">Select Streaming Server ({availableProviders.length})</p>
-                                        <span className="text-[9px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">100% Online</span>
-                                    </div>
-                                    <div className="flex-1 max-h-[360px] overflow-y-auto scrollbar-thin grid grid-cols-4 gap-1.5 p-2 bg-zinc-950/40">
-                                        {availableProviders.map(p => (
-                                            <button
-                                                key={p.id}
-                                                disabled={p.disabled}
-                                                onClick={() => { 
-                                                    haptics.medium()
-                                                    setProvider(p.id) 
-                                                    setShowProviderDropdown(false) 
-                                                    setRefreshKey(k => k + 1) 
-                                                    trackEvent('Switched Provider', { 
-                                                        previous_provider: provider, 
-                                                        new_provider: p.id, 
-                                                        media_title: title,
-                                                        reason: 'manual',
-                                                        tmdb_id: media.id,
-                                                        media_type: mediaType
-                                                    })
-                                                }}
-                                                className={cn(
-                                                    "flex flex-col items-center justify-center gap-1 p-2 rounded-xl text-center transition-all border",
-                                                    provider === p.id 
-                                                        ? "bg-red-500/15 border-red-500/40 text-white shadow-lg shadow-red-950/20" 
-                                                        : "bg-white/[0.03] border-white/5 hover:bg-white/[0.08] hover:border-white/15 text-white/70",
-                                                    p.disabled && "opacity-50 cursor-not-allowed"
-                                                )}
-                                            >
-                                                <div className="flex items-center justify-center gap-1 w-full min-w-0">
-                                                    <p.icon className={cn(
-                                                        "w-3.5 h-3.5 shrink-0",
-                                                        provider === p.id ? "text-red-400" : "text-white/50"
-                                                    )} />
-                                                    <span className="text-[11px] font-bold text-white tracking-tight truncate">{p.label}</span>
-                                                </div>
-                                                <span className={cn(
-                                                    "text-[7.5px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shrink-0",
-                                                    provider === p.id ? "bg-red-500/30 text-red-200" :
-                                                    p.id === 'peachify' ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/20" :
-                                                    "bg-white/10 text-white/60"
-                                                )}>{p.badge}</span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Fix Stream Button */}
-                        <div className="relative">
-                            <button
-                                onClick={handleFixStream}
-                                className="flex items-center gap-1.5 px-3 h-8 rounded-full bg-white/5 hover:bg-white/10 text-white/80 hover:text-white text-xs font-medium transition-all"
-                                title="Force reload stream to bypass buffering"
-                            >
-                                <RefreshCw className={cn("w-3.5 h-3.5", refreshKey > 0 && "text-emerald-400 animate-spin")} />
-                                <span>Fix Stream</span>
-                                {refreshCount > 0 && (
-                                    <span className="flex items-center justify-center w-4 h-4 rounded-full bg-white/10 text-[9px] text-white/60 font-bold">
-                                        {refreshCount}
-                                    </span>
-                                )}
-                            </button>
-                        </div>
-                    </div>
-                )}
-            </div>
-
-            {/* Player Main Area */}
-            <div className="w-full flex-1 bg-black relative flex items-center justify-center overflow-hidden p-4 sm:p-6 md:p-8">
+        <div
+            className="w-full h-full relative bg-black overflow-hidden flex items-center justify-center select-none"
+            onMouseMove={handleUserInteraction}
+            onTouchStart={handleUserInteraction}
+            onClick={handleUserInteraction}
+        >
+            {/* 100% Edge-to-Edge Fullscreen Video Player */}
+            <div className="absolute inset-0 w-full h-full z-0 flex items-center justify-center">
                 {checking ? (
-                    <div className="flex flex-col items-center gap-3">
-                        <RefreshCw className="w-7 h-7 text-white/20 animate-spin" />
-                        <div className="text-white/30 text-xs font-medium uppercase tracking-widest">Verifying Session...</div>
+                    <div className="flex flex-col items-center gap-3 z-10">
+                        <RefreshCw className="w-8 h-8 text-red-500 animate-spin" />
+                        <div className="text-white/40 text-xs font-semibold uppercase tracking-widest">Verifying Stream...</div>
                     </div>
                 ) : conflict ? (
-                    <div className="flex flex-col items-center gap-5 max-w-sm text-center p-6">
+                    <div className="flex flex-col items-center gap-5 max-w-sm text-center p-6 bg-zinc-950/90 backdrop-blur-xl border border-white/10 rounded-2xl z-10 shadow-2xl">
                         <div className="w-14 h-14 rounded-full bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
                             <AlertTriangle className="w-7 h-7 text-amber-500" />
                         </div>
@@ -179,7 +126,7 @@ export function MediaDetailPlayer({
                             <h3 className="text-lg font-bold text-white">Concurrent Stream Detected</h3>
                             <p className="text-white/40 text-sm">
                                 Active on another device:<br />
-                                <span className="text-amber-400 font-mono text-xs">{(conflict.device as string) || 'Unknown Device'}</span>
+                                <span className="text-amber-400 font-mono text-xs">{(conflict.device as string) || "Unknown Device"}</span>
                             </p>
                         </div>
                         <div className="flex items-center gap-3 w-full">
@@ -203,23 +150,120 @@ export function MediaDetailPlayer({
                         </div>
                     </div>
                 ) : (
-                    <div 
-                        className="w-full aspect-video relative flex items-center justify-center"
-                        style={{
-                            maxWidth: `min(100%, calc((100dvh - ${playerOffset}px) * 16 / 9))`
-                        }}
-                    >
-                        <VideoPlayer
-                            tmdbId={media.id}
-                            type={mediaType as 'movie' | 'tv'}
-                            season={isMovie ? undefined : selectedSeason}
-                            episode={isMovie ? undefined : (playingEpisode?.episodeNumber || 1)}
-                            provider={provider}
-                            refreshKey={refreshKey}
-                        />
-                    </div>
+                    <VideoPlayer
+                        tmdbId={media.id}
+                        type={mediaType as "movie" | "tv"}
+                        season={isMovie ? undefined : selectedSeason}
+                        episode={isMovie ? undefined : (playingEpisode?.episodeNumber || 1)}
+                        provider={provider}
+                        refreshKey={refreshKey}
+                    />
                 )}
             </div>
+
+            {/* Floating Top Header Controls Overlay (Auto-Hides after 3.5s) */}
+            {!checking && !conflict && (
+                <div
+                    className={cn(
+                        "absolute inset-x-0 top-0 z-20 pointer-events-none transition-opacity duration-300 ease-out p-4 sm:p-6 flex items-center justify-between bg-gradient-to-b from-black/80 via-black/40 to-transparent",
+                        showOverlay || showProviderDropdown ? "opacity-100" : "opacity-0"
+                    )}
+                >
+                    {/* Top Left: Back Button (Closes Player, Keeps Media Info Panel Open) */}
+                    <div className="pointer-events-auto">
+                        <BackButton
+                            onClick={() => handleClosePlayer()}
+                            className="relative top-auto left-auto h-9 px-3.5 bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/10 text-white rounded-full drop-shadow-md"
+                        />
+                    </div>
+
+                    {/* Top Right: Provider Picker Chip + Fix Stream Icon Chip */}
+                    <div className="pointer-events-auto flex items-center gap-2">
+                        {/* Chip 1: Minimal Provider Selector */}
+                        <div className="relative" ref={providerDropdownRef}>
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation()
+                                    haptics.medium()
+                                    setShowProviderDropdown((v) => !v)
+                                }}
+                                className="flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/10 text-white text-xs font-medium transition-all drop-shadow-md"
+                            >
+                                <activeProvider.icon className="w-3.5 h-3.5 text-white/80 shrink-0" />
+                                <span className="font-semibold text-[11px] tracking-tight">{activeProvider.label}</span>
+                                <ChevronDown className={cn("w-3 h-3 text-white/50 transition-transform shrink-0", showProviderDropdown && "rotate-180")} />
+                            </button>
+
+                            {/* Minimal Provider Dropdown */}
+                            {showProviderDropdown && (
+                                <div
+                                    className="absolute top-full right-0 mt-2 w-[180px] sm:w-[200px] bg-[#121214]/95 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl overflow-hidden z-[110] animate-in fade-in zoom-in-95 duration-150 p-1.5"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <div className="px-2.5 py-1.5 border-b border-white/10 mb-1 flex items-center justify-between">
+                                        <span className="text-[10px] text-white/50 uppercase tracking-wider font-bold">Select Server</span>
+                                    </div>
+                                    <div className="max-h-[220px] overflow-y-auto scrollbar-none space-y-1">
+                                        {availableProviders.map((p) => (
+                                            <button
+                                                key={p.id}
+                                                disabled={p.disabled}
+                                                onClick={() => {
+                                                    haptics.medium()
+                                                    setProvider(p.id)
+                                                    setShowProviderDropdown(false)
+                                                    setRefreshKey((k) => k + 1)
+                                                    trackEvent("Switched Provider", {
+                                                        previous_provider: provider,
+                                                        new_provider: p.id,
+                                                        media_title: title,
+                                                        reason: "manual",
+                                                        tmdb_id: media.id,
+                                                        media_type: mediaType,
+                                                    })
+                                                }}
+                                                className={cn(
+                                                    "w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-left transition-all border text-xs font-medium",
+                                                    provider === p.id
+                                                        ? "bg-red-500/20 border-red-500/50 text-white font-bold"
+                                                        : "bg-white/[0.03] border-transparent hover:bg-white/10 text-white/80",
+                                                    p.disabled && "opacity-40 cursor-not-allowed"
+                                                )}
+                                            >
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <p.icon className={cn("w-3.5 h-3.5 shrink-0", provider === p.id ? "text-red-400" : "text-white/60")} />
+                                                    <span className="truncate text-[11px]">{p.label}</span>
+                                                </div>
+                                                {provider === p.id && (
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+                                                )}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Chip 2: Minimal Fix Stream Icon Button */}
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                haptics.medium()
+                                handleFixStream()
+                            }}
+                            className="w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-all drop-shadow-md relative"
+                            title="Fix Stream"
+                        >
+                            <RefreshCw className={cn("w-3.5 h-3.5", refreshKey > 0 && "text-emerald-400 animate-spin")} />
+                            {refreshCount > 0 && (
+                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-red-500 text-[8px] text-white font-black flex items-center justify-center">
+                                    {refreshCount}
+                                </span>
+                            )}
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
