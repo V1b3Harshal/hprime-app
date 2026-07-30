@@ -1075,8 +1075,8 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
                     {media && (
                         <div className="w-full h-full flex flex-col relative overflow-y-auto overflow-x-hidden bg-transparent rounded-none scrollbar-none">
-                            {(backdropPath || posterPath) && (
-                                <BlurredBackground imageSrc={backdropPath || posterPath || ""} />
+                            {backdropPath && (
+                                <BlurredBackground imageSrc={backdropPath} />
                             )}
                             {/* Hero Header Section */}
                             <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
