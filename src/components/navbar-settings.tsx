@@ -17,10 +17,10 @@ import { useSettings } from "@/components/settings-provider"
 import { useImageUpload } from "@/hooks/use-image-upload"
 import { sileo } from "@/lib/custom-toast"
 import { haptics } from "@/lib/haptics"
-import { BackButton } from "@/components/ui/back-button"
-import { Button } from "@/components/ui/button"
+import { supabase } from "@/lib/supabase"
 import { getAvatarUrl } from "@/lib/image-utils"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
 
 const getInitials = (name: string) => {
     if (!name) return "";
@@ -857,9 +857,6 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
 
     return createPortal(
         <div className={isOpen ? "contents" : "hidden"}>
-            {/* Back Button */}
-            <BackButton onClick={onClose} />
-
             {/* Scrollable Dashboard View */}
             <div className="flex-1 overflow-y-auto scrollbar-none bg-transparent text-white">
                 <div className="mx-auto max-w-3xl px-6 sm:px-8 py-12 pb-32">

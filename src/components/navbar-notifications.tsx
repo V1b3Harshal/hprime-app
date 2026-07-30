@@ -184,16 +184,6 @@ function NotificationPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () =
 
     return createPortal(
         <div className={isOpen ? "contents" : "hidden"}>
-            {/* Back Button (Subtle overlay back) */}
-            <button
-                onClick={activeId ? () => setActiveId(null) : onClose}
-                className="absolute top-4 left-4 z-[100] p-2 text-white/50 hover:text-white transition-all duration-200 cursor-pointer hover:scale-110 active:scale-90"
-                title="Go Back"
-                aria-label="Back"
-            >
-                <ChevronLeft className="w-6 h-6 md:w-8 md:h-8" />
-            </button>
-
             {/* Header Area */}
             <div className="flex items-center justify-center max-w-6xl mx-auto w-full px-4 sm:px-8 md:px-[5vw] pt-6 pb-2 shrink-0 border-b border-white/5">
                 <h3 className="text-zinc-400 font-extrabold text-xs sm:text-[13px] uppercase tracking-widest pb-1.5 select-none">
