@@ -9,7 +9,6 @@ import { PlayerTourBeacon, TourStep } from "@/components/ui/player-tour-beacon"
 import { api, API_BASE_URL } from "@/lib/api"
 import axios from 'axios'
 import { getTmdbImage } from "@/lib/image-utils"
-import { BlurredBackground } from "@/components/blurred-background"
 import { cn } from "@/lib/utils"
 import { formatShortDate, formatReleaseDate, isReleased, getAvailabilityDate } from "@/lib/date-utils"
 import { useUserContent, UserMediaItem } from "@/components/user-content-provider"
@@ -1075,9 +1074,6 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
                     {media && (
                         <div className="w-full h-full flex flex-col relative overflow-y-auto overflow-x-hidden bg-transparent rounded-none scrollbar-none">
-                            {backdropPath && (
-                                <BlurredBackground imageSrc={backdropPath} />
-                            )}
                             {/* Hero Header Section */}
                             <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
                                 {/* Background Image */}
