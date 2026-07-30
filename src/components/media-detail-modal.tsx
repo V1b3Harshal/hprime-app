@@ -39,6 +39,12 @@ const PROVIDERS = [
         icon: Zap,
     },
     {
+        id: 'cinesrc',
+        label: 'CineSrc',
+        badge: 'HDP',
+        icon: Sparkles,
+    },
+    {
         id: 'vidcore',
         label: 'VidCore',
         badge: 'Stable',

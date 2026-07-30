@@ -63,6 +63,13 @@ export function parseProviderMessage(origin: string, rawData: any, tmdbId: numbe
     } else if (trueOrigin && trueOrigin.includes('vidrock.ru') && payload?.type === 'PLAYER_EVENT' && payload.data) {
         extractedTime = payload.data.currentTime;
         extractedDuration = payload.data.duration;
+    } else if (trueOrigin === 'https://cinesrc.st' && payload) {
+        if (payload.type === 'cinesrc:timeupdate' || payload.type === 'cinesrc:seeking' || payload.type === 'cinesrc:seeked') {
+            extractedTime = payload.currentTime;
+            extractedDuration = payload.duration;
+        } else if (payload.type === 'cinesrc:loadedmetadata') {
+            extractedDuration = payload.duration;
+        }
     }
 
     if (typeof extractedTime === 'number' && !isNaN(extractedTime)) stats.currentTime = extractedTime;
@@ -120,6 +127,14 @@ export function parseProviderMessage(origin: string, rawData: any, tmdbId: numbe
             if (item) stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
         } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
             stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
+        }
+    } else if (trueOrigin === 'https://cinesrc.st') {
+        if (payload?.type === 'cinesrc:nextepisode' && payload.season && payload.episode) {
+            stats.episodeChange = { season: parseInt(payload.season), episode: parseInt(payload.episode) };
+        } else if (payload?.type === 'cinesrc:ended') {
+            stats.isEnded = true;
+        } else if (payload?.type === 'cinesrc:error') {
+            stats.genericError = typeof payload.error === 'string' ? payload.error : 'CineSrc stream error';
         }
     }
 
@@ -206,6 +221,12 @@ export function getProviderUrl(
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
         let url = `https://vidrock.ru${embedPath}?cb=${cb}&autoplay=true&autonext=true&theme=e50914`;
         if (progressInt > 0) url += `&progress=${progressInt}`;
+        return url;
+    }
+    if (p.includes('cinesrc')) {
+        const embedPath = isTv ? `/embed/tv/${tmdbId}?s=${s}&e=${e}` : `/embed/movie/${tmdbId}`;
+        let url = `https://cinesrc.st${embedPath}${isTv ? '&' : '?'}color=%23e50914&autoplay=true&autoskip=true`;
+        if (progressInt > 0) url += `&seek=${progressInt}`;
         return url;
     }
     if (p.includes('smashy')) {
