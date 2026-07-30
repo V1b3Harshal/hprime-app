@@ -36,15 +36,15 @@ export function ContentPageLayout({
                 <BlurredBackground imageSrc={backgroundImage} />
             )}
 
-            {/* Hero: expands full-bleed to top of screen behind transparent status bar */}
+            {/* Hero: sits cleanly below the fixed site header */}
             {hero && (
-                <div className="pt-0">
+                <div className="pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px]">
                     {hero}
                 </div>
             )}
 
             {/* Main content: compact top margin after hero */}
-            <main className={hero ? 'mt-3 md:mt-4' : 'pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] mt-4'}>
+            <main className={hero ? 'mt-3 md:mt-4' : 'pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px]'}>
                 {children}
             </main>
 

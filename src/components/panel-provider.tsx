@@ -78,7 +78,7 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-[100] flex items-end justify-center pt-[68px] md:pt-[88px] px-2 sm:px-4 md:px-8 pb-0 pointer-events-none",
+                "fixed inset-0 z-[100] flex items-end justify-center pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px] px-2 sm:px-4 md:px-8 pb-0 pointer-events-none",
                 isOpen ? "visible" : "invisible"
             )}
             aria-labelledby="modal-title" 
