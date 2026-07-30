@@ -140,8 +140,8 @@ export function SiteFooter({ hidden }: SiteFooterProps) {
   ]
 
   return (
-    <footer className="w-full bg-transparent relative z-10 px-2 sm:px-4 md:px-8 lg:px-[9.25rem] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-6 md:pt-10">
-      <div className="w-full max-w-[1920px] mx-auto border-t border-zinc-800/40 pt-8">
+    <footer className="w-full bg-transparent relative z-10 px-2 sm:px-4 md:px-8 lg:px-[9.25rem] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-4 md:pt-6">
+      <div className="w-full max-w-[1920px] mx-auto pt-2">
         {/* Main Footer Content */}
         <div className="px-2 py-4 sm:px-6 md:px-8">
             <div className="grid grid-cols-2 gap-8 md:grid-cols-12 md:gap-8">

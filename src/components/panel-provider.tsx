@@ -35,7 +35,7 @@ interface PanelContextType {
 const PanelContext = createContext<PanelContextType | undefined>(undefined)
 
 export function UnifiedDrawerShell() {
-    const { activePanel } = usePanel()
+    const { activePanel, historyStack, canGoBack, goBack, closeAllPanels } = usePanel()
     const isOpen = activePanel !== null
     const [mounted, setMounted] = useState(false)
 
@@ -43,33 +43,18 @@ export function UnifiedDrawerShell() {
         setMounted(true)
     }, [])
 
-    // Prevent background body scroll & jump when drawer opens/closes
+    // Prevent background body scroll when drawer opens/closes without altering body position or causing scroll jumps
     useEffect(() => {
         if (!mounted || typeof window === 'undefined') return
 
         if (isOpen) {
-            if (document.body.style.position !== 'fixed') {
-                const scrollY = window.scrollY || document.documentElement.scrollTop || 0
-                document.body.style.position = 'fixed'
-                document.body.style.top = `-${scrollY}px`
-                document.body.style.left = '0'
-                document.body.style.right = '0'
-                document.body.style.width = '100%'
-                document.body.style.overflow = 'hidden'
-            }
+            document.body.style.overflow = 'hidden'
         } else {
-            if (document.body.style.position === 'fixed') {
-                const scrollY = Math.abs(parseInt(document.body.style.top || '0', 10))
-                document.body.style.position = ''
-                document.body.style.top = ''
-                document.body.style.left = ''
-                document.body.style.right = ''
-                document.body.style.width = ''
-                document.body.style.overflow = ''
-                if (scrollY > 0) {
-                    window.scrollTo(0, scrollY)
-                }
-            }
+            document.body.style.overflow = ''
+        }
+
+        return () => {
+            document.body.style.overflow = ''
         }
     }, [isOpen, mounted])
 
@@ -78,26 +63,27 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-[100] flex items-end justify-center pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px] px-2 sm:px-4 md:px-8 pb-0 pointer-events-none",
+                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px] px-2 sm:px-4 md:px-8 pb-0 pointer-events-none",
                 isOpen ? "visible" : "invisible"
             )}
             aria-labelledby="modal-title" 
             role="dialog" 
             aria-modal="true"
         >
-            {/* Backdrop Overlay (Locked: no accidental click close) */}
+            {/* Backdrop Overlay (Starts below SiteHeader so header stays 100% visible and un-dimmed) */}
             <div 
                 className={cn(
-                    "fixed inset-0 bg-black/65 backdrop-blur-sm transition-opacity duration-300 pointer-events-auto z-0",
+                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-black/70 backdrop-blur-md transition-opacity duration-300 pointer-events-auto z-0",
                     isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                 )}
+                onClick={closeAllPanels}
             />
 
-            {/* Modal Body Container (Exact HeroHeader card spec) */}
+            {/* Modal Body Container (Strict mathematical height: never extends behind header) */}
             <div 
                 className={cn(
                     "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                    "h-[calc(100dvh-56px)] sm:portrait:h-[calc(100dvh-68px)] md:h-[calc(100dvh-88px)] min-h-0 portrait:min-h-[420px] sm:portrait:min-h-[520px] max-h-[880px]",
+                    "h-[calc(100dvh-60px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-80px)] max-h-[880px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
             >
@@ -135,7 +121,7 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
             setHistoryStack([{ panel: 'media-detail', payload: { mediaId: Number(idParam), mediaType: typeParam as 'movie' | 'tv' } }])
             return
         }
-        
+
         if (tokenParam) {
             import('@/lib/obfuscation').then(({ decodeShareToken }) => {
                 const decoded = decodeShareToken(tokenParam)
@@ -202,7 +188,6 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
         if (typeof window === 'undefined') return
 
         const handlePopState = (e: PopStateEvent) => {
-            // Check if popping video player state first
             if (e.state && e.state.hprimeVideoPlayer) return
 
             setHistoryStack(prev => {
@@ -223,45 +208,84 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
             window.history.pushState({ hprimePanel: panel }, '')
         }
         setHistoryStack(prev => {
-            // Search, Notifications, Settings menus open independently with an independent close action
-            if (panel !== 'media-detail') {
-                return [{ panel, payload: payload || null }]
+            const newItem = { panel, payload: payload || null }
+            if (panel === 'media-detail') {
+                // Remove non-media menu overlays from stack when opening a new media detail
+                const baseMediaItems = prev.filter(item => item.panel === 'media-detail')
+                const updated = [...baseMediaItems, newItem as PanelEntry]
+                // Cap media history stack to at most 2 items (drop 1st when 3rd opens)
+                if (updated.length > 2) {
+                    return updated.slice(updated.length - 2)
+                }
+                return updated
+            } else {
+                // Top menu panels (search, settings, notifications)
+                // Filter out previous instance of this exact panel, then push onto stack
+                const filtered = prev.filter(item => item.panel !== panel)
+                return [...filtered, newItem as PanelEntry]
             }
-            
-            // Media Detail history: Max 2 media items in history stack [Previous, Current]
-            const mediaItems = prev.filter(item => item.panel === 'media-detail')
-            const updated = [...mediaItems, { panel: 'media-detail' as const, payload: payload || null }]
-            if (updated.length > 2) {
-                return updated.slice(updated.length - 2)
-            }
-            return updated
         })
     }, [])
 
     const goBack = useCallback(() => {
+        setHistoryStack(prev => {
+            if (prev.length <= 1) return []
+            return prev.slice(0, prev.length - 1)
+        })
         if (typeof window !== 'undefined' && window.history.state?.hprimePanel) {
             window.history.back()
-        } else {
-            setHistoryStack(prev => {
-                if (prev.length <= 1) return []
-                return prev.slice(0, prev.length - 1)
-            })
         }
     }, [])
 
     const closePanel = useCallback(() => {
+        setHistoryStack(prev => {
+            if (prev.length <= 1) return []
+            return prev.slice(0, prev.length - 1)
+        })
         if (typeof window !== 'undefined' && window.history.state?.hprimePanel) {
             window.history.back()
         }
-        setHistoryStack([])
     }, [])
 
     const closeAllPanels = useCallback(() => {
+        setHistoryStack([])
         if (typeof window !== 'undefined' && window.history.state?.hprimePanel) {
             window.history.back()
         }
-        setHistoryStack([])
     }, [])
+
+    // Capacitor Hardware Android Back Button Plugin Integration
+    useEffect(() => {
+        if (typeof window === 'undefined') return
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let appListener: any = null
+        import('@capacitor/app').then(({ App }) => {
+            appListener = App.addListener('backButton', () => {
+                if (historyStack.length > 0) {
+                    goBack()
+                    return
+                }
+
+                if (useAuthModalStore.getState().isOpen) {
+                    useAuthModalStore.getState().closeModal()
+                    return
+                }
+
+                if (window.location.pathname === '/' || window.location.pathname === '') {
+                    App.minimizeApp()
+                } else {
+                    window.history.back()
+                }
+            })
+        }).catch(() => {})
+
+        return () => {
+            if (appListener && typeof appListener.remove === 'function') {
+                appListener.remove()
+            }
+        }
+    }, [historyStack, goBack])
 
     return (
         <PanelContext.Provider value={{ 

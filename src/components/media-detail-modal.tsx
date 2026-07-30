@@ -1049,423 +1049,374 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                     )}
 
                     {media && (
-                        <div className="w-full h-full flex flex-col relative overflow-hidden bg-transparent rounded-none">
-                            {/* Background Layer */}
-                            <div 
-                                className="absolute inset-0 z-0"
-                                style={{
-                                    WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%)',
-                                    maskImage: 'linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%)'
-                                }}
-                            >
+                        <div className="w-full h-full flex flex-col relative overflow-y-auto overflow-x-hidden bg-[#09090b] rounded-none scrollbar-none">
+                            {/* Hero Header Section */}
+                            <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
+                                {/* Background Image */}
                                 {backdropPath && imageUrl ? (
                                     <div
                                         className="absolute inset-0 w-full h-full bg-cover bg-center md:bg-top animate-in fade-in duration-1000"
                                         style={{ backgroundImage: `url(${imageUrl})` }}
                                     />
                                 ) : (
-                                    <div className="absolute inset-0 bg-transparent" />
+                                    <div className="absolute inset-0 bg-zinc-900" />
                                 )}
                                 
-                                {/* Cinematic Gradient Masks */}
-                                
-                                <div className="absolute inset-0 w-[80%] pointer-events-none z-10"
-                                    style={{
-                                        background: 'linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) 20%, rgba(0,0,0,0.4) 60%, transparent 100%)'
-                                    }}
-                                />
-                            </div>
+                                {/* Gradient Overlay Masks */}
+                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-t from-[#09090b] via-[#09090b]/60 to-transparent" />
+                                <div className="absolute inset-0 w-[80%] pointer-events-none z-10 bg-gradient-to-r from-[#09090b] via-[#09090b]/80 to-transparent" />
 
-                            {/* Foreground Layer */}
-                            <div className="relative z-20 flex flex-col h-full w-full pl-4 pr-4 md:pl-8 md:pr-8 lg:pl-[7.25rem] lg:pr-[7.25rem] pb-4 pt-4 md:pt-6 overflow-hidden select-none text-left">
-                                
-                                {/* Flex spacer pushes content to the bottom */}
-                                <div className="flex-1 min-h-[10px]" />
-
-                                {/* Main Content Area */}
-                                <div className="w-full max-w-[95%] sm:max-w-[500px] lg:max-w-[700px] flex flex-col gap-1 md:gap-2.5 z-20">
-                                    {renderTitle()}
-                                    
-                                    {/* Quick Badges */}
-                                    <div className="flex flex-wrap items-center gap-1.5 md:gap-2.5 text-[11px] sm:text-xs text-white/80">
-                                        {isDetailsLoading ? (
-                                            <>
-                                                <div className="w-16 h-5 sm:h-6 bg-white/10 animate-pulse rounded-md"></div>
-                                                <div className="w-12 h-5 sm:h-6 bg-white/10 animate-pulse rounded-md"></div>
-                                                <div className="w-20 h-5 sm:h-6 bg-white/10 animate-pulse rounded-md"></div>
-                                                <div className="w-16 h-5 sm:h-6 bg-white/10 animate-pulse rounded-md"></div>
-                                            </>
-                                        ) : (
-                                            <>
-                                                 {media.genres && media.genres.length > 0 && (
-                                                     <BlueprintFrame offsetPx={10}>
-                                                         <span className="bg-zinc-950/80 text-white/90 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none font-bold text-[10px] uppercase tracking-wider select-none">
-                                                             {media.genres[0].name}
-                                                         </span>
-                                                     </BlueprintFrame>
-                                                 )}
-                                                 
-                                                 {media.voteAverage ? (
-                                                     <BlueprintFrame offsetPx={10} linesColor="bg-amber-500/40" decorColor="stroke-amber-500 text-amber-500">
-                                                         <span className="flex items-center gap-1 sm:gap-1.5 bg-amber-500/10 text-yellow-400 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none font-bold select-none">
-                                                             <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-yellow-400" />
-                                                             <span>{media.voteAverage?.toFixed(1)}</span>
-                                                         </span>
-                                                     </BlueprintFrame>
-                                                 ) : null}
-
-                                                 {isMovie ? (
-                                                     media.runtime ? (
+                                {/* Hero Info Content Layer */}
+                                <div className="relative z-20 flex flex-col justify-end h-full w-full px-4 md:px-8 lg:px-12 pb-6 text-left">
+                                    <div className="w-full max-w-[95%] sm:max-w-[500px] lg:max-w-[700px] flex flex-col gap-2.5 z-20">
+                                        {renderTitle()}
+                                        
+                                        {/* Quick Badges */}
+                                        <div className="flex flex-wrap items-center gap-1.5 md:gap-2.5 text-[11px] sm:text-xs text-white/80">
+                                            {isDetailsLoading ? (
+                                                <>
+                                                    <div className="w-16 h-5 sm:h-6 bg-white/10 animate-pulse rounded-md"></div>
+                                                    <div className="w-12 h-5 sm:h-6 bg-white/10 animate-pulse rounded-md"></div>
+                                                    <div className="w-20 h-5 sm:h-6 bg-white/10 animate-pulse rounded-md"></div>
+                                                </>
+                                            ) : (
+                                                <>
+                                                     {media.genres && media.genres.length > 0 && (
                                                          <BlueprintFrame offsetPx={10}>
-                                                             <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-medium">
-                                                                 <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                             <span className="bg-zinc-950/80 text-white/90 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none font-bold text-[10px] uppercase tracking-wider select-none">
+                                                                 {media.genres[0].name}
+                                                             </span>
+                                                         </BlueprintFrame>
+                                                     )}
+                                                     
+                                                     {media.voteAverage ? (
+                                                         <BlueprintFrame offsetPx={10} linesColor="bg-amber-500/40" decorColor="stroke-amber-500 text-amber-500">
+                                                             <span className="flex items-center gap-1 sm:gap-1.5 bg-amber-500/10 text-yellow-400 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none font-bold select-none">
+                                                                 <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-yellow-400" />
+                                                                 <span>{media.voteAverage?.toFixed(1)}</span>
+                                                             </span>
+                                                         </BlueprintFrame>
+                                                     ) : null}
+
+                                                     {isMovie ? (
+                                                         media.runtime ? (
+                                                             <BlueprintFrame offsetPx={10}>
+                                                                 <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-medium">
+                                                                     <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                                     <span>
+                                                                         {Math.floor(media.runtime / 60)}h {media.runtime % 60}m
+                                                                     </span>
+                                                                 </span>
+                                                             </BlueprintFrame>
+                                                         ) : null
+                                                     ) : (
+                                                         media.numberOfSeasons ? (
+                                                             <BlueprintFrame offsetPx={10}>
+                                                                 <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-medium">
+                                                                     <Tv className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                                     <span>{media.numberOfSeasons} {media.numberOfSeasons === 1 ? 'Season' : 'Seasons'}</span>
+                                                                 </span>
+                                                             </BlueprintFrame>
+                                                         ) : null
+                                                     )}
+
+                                                     {(isMovie ? media.releaseDate : media.firstAirDate) ? (
+                                                         <BlueprintFrame offsetPx={10}>
+                                                             <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-mono font-medium">
+                                                                 <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                                                  <span>
-                                                                     {Math.floor(media.runtime / 60)}h {media.runtime % 60}m
+                                                                     {isMovie 
+                                                                         ? new Date(media.releaseDate!).getFullYear()
+                                                                         : new Date(media.firstAirDate!).getFullYear()}
                                                                  </span>
                                                              </span>
                                                          </BlueprintFrame>
-                                                     ) : null
-                                                 ) : (
-                                                     media.numberOfSeasons ? (
-                                                         <BlueprintFrame offsetPx={10}>
-                                                             <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-medium">
-                                                                 <Tv className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                                                                 <span>{media.numberOfSeasons} {media.numberOfSeasons === 1 ? 'Season' : 'Seasons'}</span>
-                                                             </span>
-                                                         </BlueprintFrame>
-                                                     ) : null
-                                                 )}
-
-                                                 {(isMovie ? media.releaseDate : media.firstAirDate) ? (
-                                                     <BlueprintFrame offsetPx={10}>
-                                                         <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-mono font-medium">
-                                                             <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                                                             <span>
-                                                                 {isMovie 
-                                                                     ? new Date(media.releaseDate!).getFullYear()
-                                                                     : new Date(media.firstAirDate!).getFullYear()}
-                                                             </span>
-                                                         </span>
-                                                     </BlueprintFrame>
-                                                 ) : null}
-                                            </>
-                                        )}
-                                    </div>
-
-                                    {/* Plot & Cast Grid */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 md:gap-6 mt-1 md:mt-2">
-                                        <div className="col-span-1 sm:col-span-2">
-                                            {/* Plot Description */}
-                                            {isDetailsLoading ? (
-                                                <div className="space-y-2 sm:space-y-2.5">
-                                                    <div className="w-full h-3 sm:h-4 bg-white/5 rounded animate-pulse"></div>
-                                                    <div className="w-[95%] h-3 sm:h-4 bg-white/5 rounded animate-pulse"></div>
-                                                    <div className="w-[90%] h-3 sm:h-4 bg-white/5 rounded animate-pulse"></div>
-                                                </div>
-                                            ) : (
-                                                <p className="text-white/80 text-[12px] sm:text-sm leading-relaxed font-normal line-clamp-2 md:line-clamp-3 text-shadow-sm text-left">
-                                                    {media.overview || "No overview details are currently available for this title."}
-                                                </p>
+                                                     ) : null}
+                                                </>
                                             )}
                                         </div>
-                                        <div className="hidden sm:flex sm:col-span-1 flex-col gap-2 md:gap-3 text-[10px] sm:text-xs">
-                                            {/* Cast & Creators */}
-                                            {isDetailsLoading ? (
-                                                <div className="flex flex-row sm:flex-col gap-3 sm:gap-2 flex-wrap">
-                                                    <div className="flex gap-2 items-start shrink-0 w-full">
-                                                        <div className="w-3.5 h-3.5 rounded bg-white/10 animate-pulse shrink-0 mt-0.5"></div>
-                                                        <div className="space-y-1.5 w-[80%]">
-                                                            <div className="w-full h-2.5 sm:h-3 bg-white/10 animate-pulse rounded"></div>
-                                                            <div className="w-2/3 h-2.5 sm:h-3 bg-white/10 animate-pulse rounded"></div>
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex gap-2 items-start shrink-0 w-full">
-                                                        <div className="w-3.5 h-3.5 rounded bg-white/10 animate-pulse shrink-0 mt-0.5"></div>
-                                                        <div className="w-1/2 h-2.5 sm:h-3 bg-white/10 animate-pulse rounded mt-0.5"></div>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div className="flex flex-row sm:flex-col gap-3 sm:gap-2 flex-wrap text-left">
-                                                    {media.credits?.cast && media.credits.cast.length > 0 && (
-                                                        <div className="flex gap-2 items-start shrink-0 max-w-full">
-                                                            <Users className="w-3.5 h-3.5 text-white/50 shrink-0 mt-0.5" />
-                                                            <span className="text-white/90 leading-tight line-clamp-2 drop-shadow-sm">
-                                                                {media.credits.cast.slice(0, 4).map(c => c.name).join(", ")}
-                                                            </span>
-                                                        </div>
-                                                    )}
-                                                    {isMovie ? (
-                                                        media.credits?.crew?.find(c => c.job === 'Director') && (
-                                                            <div className="flex gap-2 items-start shrink-0">
-                                                                <Clapperboard className="w-3.5 h-3.5 text-white/50 shrink-0 mt-0.5" />
-                                                                <span className="text-white/90 leading-tight line-clamp-1 drop-shadow-sm">
-                                                                    {media.credits.crew.find(c => c.job === 'Director')?.name}
-                                                                </span>
-                                                            </div>
-                                                        )
-                                                    ) : (
-                                                        media.createdBy && media.createdBy.length > 0 && (
-                                                            <div className="flex gap-2 items-start shrink-0">
-                                                                <PenTool className="w-3.5 h-3.5 text-white/50 shrink-0 mt-0.5" />
-                                                                <span className="text-white/90 leading-tight line-clamp-2 drop-shadow-sm">
-                                                                    {media.createdBy.map((c) => c.name).join(", ")}
-                                                                </span>
-                                                            </div>
-                                                        )
-                                                    )}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                    {/* Action Buttons */}
-                                    <div className="flex flex-wrap items-center gap-2 pt-1 md:pt-2">
-                                        {isMovie ? (
-                                            <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        haptics.soft()
-                                                        if (!user) {
-                                                            openAuthModal()
-                                                            return
-                                                        }
-                                                        setIsPlaying(true)
-                                                        if (media) {
-                                                            addToContinueWatching({
-                                                                id: media.id,
-                                                                type: "movie",
-                                                                title: title,
-                                                                posterPath: media.posterPath || undefined,
-                                                                backdropPath: media.backdropPath || undefined,
-                                                            })
-                                                        }
-                                                    }}
-                                                    className="relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2.5 bg-red-950/30 text-red-100 font-semibold rounded-none outline-none select-none cursor-pointer overflow-hidden"
-                                                >
-                                                    {/* Subtle static Cinema Red glow */}
-                                                    <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-20 rounded-full bg-red-500/15 blur-xl" />
 
-                                                    <Play className="w-4 h-4 fill-red-500 text-red-500" />
-                                                    <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm text-red-100">{movieHistoryItem ? "Resume" : "Play Now"}</span>
-                                                </button>
-                                            </BlueprintFrame>
-                                        ) : (
-                                            <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        haptics.soft()
-                                                        if (!user) {
-                                                            openAuthModal()
-                                                            return
-                                                        }
-                                                        if (historyItem && historyItem.season && historyItem.episode) {
-                                                            const targetSeason = historyItem.season
-                                                            const targetEpisode = historyItem.episode
-                                                            
-                                                            setSelectedSeason(targetSeason)
-                                                            
-                                                            const ep = seasonDetails?.seasonNumber === targetSeason && seasonDetails?.episodes?.length
-                                                                ? seasonDetails.episodes.find(e => e.episodeNumber === targetEpisode)
-                                                                : null
-                                                                
-                                                            const finalEp = ep || {
-                                                                id: 0,
-                                                                name: `Episode ${targetEpisode}`,
-                                                                overview: "",
-                                                                episodeNumber: targetEpisode
-                                                            }
-                                                            
-                                                            setPlayingEpisode(finalEp)
-                                                            
-                                                            if (media) {
-                                                                addToContinueWatching({
-                                                                    id: media.id,
-                                                                    type: "tv",
-                                                                    title: title,
-                                                                    posterPath: media.posterPath || undefined,
-                                                                    backdropPath: media.backdropPath || undefined,
-                                                                    season: targetSeason,
-                                                                    episode: targetEpisode,
-                                                                })
-                                                            }
-                                                        } else if (seasonDetails?.episodes?.length) {
-                                                            const ep = seasonDetails.episodes[0]
-                                                            setPlayingEpisode(ep)
-                                                            if (media) {
-                                                                addToContinueWatching({
-                                                                    id: media.id,
-                                                                    type: "tv",
-                                                                    title: title,
-                                                                    posterPath: media.posterPath || undefined,
-                                                                    backdropPath: media.backdropPath || undefined,
-                                                                    season: selectedSeason,
-                                                                    episode: ep.episodeNumber,
-                                                                })
-                                                            }
-                                                        } else {
-                                                            setSelectedSeason(1)
-                                                        }
-                                                    }}
-                                                    className="relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2.5 bg-red-950/30 text-red-100 font-semibold rounded-none outline-none select-none cursor-pointer overflow-hidden"
-                                                >
-                                                    {/* Subtle static Cinema Red glow */}
-                                                    <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-20 rounded-full bg-red-500/15 blur-xl" />
-
-                                                    <Play className="w-4 h-4 fill-red-500 text-red-500" />
-                                                    <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm text-red-100">
-                                                        {historyItem && historyItem.season && historyItem.episode
-                                                            ? `Resume S${historyItem.season}:E${historyItem.episode}`
-                                                            : `Play S${selectedSeason}`}
-                                                    </span>
-                                                </button>
-                                            </BlueprintFrame>
-                                        )}
-
-                                        <div className="flex items-center gap-3.5">
-                                            <BlueprintFrame offsetPx={14} linesColor="bg-amber-500/40">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        if (trailer) {
+                                        {/* Play & Action Buttons */}
+                                        <div className="flex flex-wrap items-center gap-2 pt-2">
+                                            {isMovie ? (
+                                                <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
                                                             haptics.soft()
-                                                            window.open(`https://www.youtube.com/watch?v=${trailer.key}`, '_blank')
-                                                        }
-                                                    }}
-                                                    disabled={!trailer}
-                                                    title="Watch Trailer"
-                                                    className={cn(
-                                                        "relative z-10 h-11 w-11 flex items-center justify-center bg-amber-950/30 text-amber-100 rounded-none outline-none select-none overflow-hidden border-none",
-                                                        trailer ? "cursor-pointer" : "cursor-not-allowed opacity-50"
-                                                    )}
-                                                >
-                                                     {/* Subtle static Sunset Amber glow */}
-                                                     <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-14 rounded-full bg-amber-500/15 blur-xl" />
+                                                            if (!user) {
+                                                                openAuthModal()
+                                                                return
+                                                            }
+                                                            setIsPlaying(true)
+                                                            if (media) {
+                                                                addToContinueWatching({
+                                                                    id: media.id,
+                                                                    type: "movie",
+                                                                    title: title,
+                                                                    posterPath: media.posterPath || undefined,
+                                                                    backdropPath: media.backdropPath || undefined,
+                                                                })
+                                                            }
+                                                        }}
+                                                        className="relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2.5 bg-red-950/30 text-red-100 font-semibold rounded-none outline-none select-none cursor-pointer overflow-hidden"
+                                                    >
+                                                        <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-20 rounded-full bg-red-500/15 blur-xl" />
+                                                        <Play className="w-4 h-4 fill-red-500 text-red-500" />
+                                                        <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm text-red-100">{movieHistoryItem ? "Resume" : "Play Now"}</span>
+                                                    </button>
+                                                </BlueprintFrame>
+                                            ) : (
+                                                <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            haptics.soft()
+                                                            if (!user) {
+                                                                openAuthModal()
+                                                                return
+                                                            }
+                                                            if (historyItem && historyItem.season && historyItem.episode) {
+                                                                const targetSeason = historyItem.season
+                                                                const targetEpisode = historyItem.episode
+                                                                setSelectedSeason(targetSeason)
+                                                                const ep = seasonDetails?.seasonNumber === targetSeason && seasonDetails?.episodes?.length
+                                                                    ? seasonDetails.episodes.find(e => e.episodeNumber === targetEpisode)
+                                                                    : null
+                                                                const finalEp = ep || { id: 0, name: `Episode ${targetEpisode}`, overview: "", episodeNumber: targetEpisode }
+                                                                setPlayingEpisode(finalEp)
+                                                                if (media) {
+                                                                    addToContinueWatching({
+                                                                        id: media.id,
+                                                                        type: "tv",
+                                                                        title: title,
+                                                                        posterPath: media.posterPath || undefined,
+                                                                        backdropPath: media.backdropPath || undefined,
+                                                                        season: targetSeason,
+                                                                        episode: targetEpisode,
+                                                                    })
+                                                                }
+                                                            } else if (seasonDetails?.episodes?.length) {
+                                                                const ep = seasonDetails.episodes[0]
+                                                                setPlayingEpisode(ep)
+                                                                if (media) {
+                                                                    addToContinueWatching({
+                                                                        id: media.id,
+                                                                        type: "tv",
+                                                                        title: title,
+                                                                        posterPath: media.posterPath || undefined,
+                                                                        backdropPath: media.backdropPath || undefined,
+                                                                        season: selectedSeason,
+                                                                        episode: ep.episodeNumber,
+                                                                    })
+                                                                }
+                                                            } else {
+                                                                setSelectedSeason(1)
+                                                            }
+                                                        }}
+                                                        className="relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2.5 bg-red-950/30 text-red-100 font-semibold rounded-none outline-none select-none cursor-pointer overflow-hidden"
+                                                    >
+                                                        <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-20 rounded-full bg-red-500/15 blur-xl" />
+                                                        <Play className="w-4 h-4 fill-red-500 text-red-500" />
+                                                        <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm text-red-100">
+                                                            {historyItem && historyItem.season && historyItem.episode
+                                                                ? `Resume S${historyItem.season}:E${historyItem.episode}`
+                                                                : `Play S${selectedSeason}`}
+                                                        </span>
+                                                    </button>
+                                                </BlueprintFrame>
+                                            )}
 
-                                                     <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0">
-                                                         <path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/>
-                                                         <path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                                                     </svg>
-                                                </button>
-                                            </BlueprintFrame>
-                                            <HeroMyListButton
-                                                id={String(media.id)}
-                                                type={mediaType || "movie"}
-                                                title={title}
-                                                posterPath={media.posterPath || undefined}
-                                            />
-                                            <HeroShareButton
-                                                id={String(media.id)}
-                                                type={mediaType || "movie"}
-                                                title={title}
-                                            />
+                                            <div className="flex items-center gap-3">
+                                                <BlueprintFrame offsetPx={14} linesColor="bg-amber-500/40">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            if (trailer) {
+                                                                haptics.soft()
+                                                                window.open(`https://www.youtube.com/watch?v=${trailer.key}`, '_blank')
+                                                            }
+                                                        }}
+                                                        disabled={!trailer}
+                                                        title="Watch Trailer"
+                                                        className={cn(
+                                                            "relative z-10 h-11 w-11 flex items-center justify-center bg-amber-950/30 text-amber-100 rounded-none outline-none select-none overflow-hidden border-none",
+                                                            trailer ? "cursor-pointer" : "cursor-not-allowed opacity-50"
+                                                        )}
+                                                    >
+                                                         <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-14 rounded-full bg-amber-500/15 blur-xl" />
+                                                         <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0">
+                                                             <path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/>
+                                                             <path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                                                         </svg>
+                                                    </button>
+                                                </BlueprintFrame>
+                                                <HeroMyListButton
+                                                    id={String(media.id)}
+                                                    type={mediaType || "movie"}
+                                                    title={title}
+                                                    posterPath={media.posterPath || undefined}
+                                                />
+                                                <HeroShareButton
+                                                    id={String(media.id)}
+                                                    type={mediaType || "movie"}
+                                                    title={title}
+                                                />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+                            </div>
 
-                                {/* TV Episodes List Section */}
-                                {!isMovie && (
-                                    <div className="mt-4 w-full shrink-0 z-20">
-                                        <div className="-mx-4 sm:-mx-8 md:-mx-[5vw]">
-                                            {/* Header Row - Matches movie slider title styling with inline dropdown */}
-                                            <div className="flex flex-row items-center justify-between gap-4 mb-2.5 px-4 sm:px-8 md:px-[5vw]">
-                                                <h2 className="text-white flex items-center gap-3 font-semibold leading-tight text-base md:text-lg lg:text-xl tracking-wide font-sans">
-                                                    Episodes
-                                                </h2>
-                                                
-                                                <BlueprintFrame offsetPx={10} showDecorIcons={true}>
-                                                    <div className="relative">
-                                                        <select
-                                                            id="season-select"
-                                                            name="seasonSelect"
-                                                            value={selectedSeason}
-                                                            onChange={(e) => setSelectedSeason(Number(e.target.value))}
-                                                            className={cn(
-                                                                "appearance-none cursor-pointer transition-colors duration-200",
-                                                                "bg-[#141414]/80 hover:bg-[#202020]/90 backdrop-blur-md",
-                                                                "border-none",
-                                                                "text-white text-xs md:text-sm font-semibold",
-                                                                "py-1.5 pl-3 pr-8 rounded-none",
-                                                                "focus:outline-none focus:ring-1 focus:ring-red-600"
-                                                            )}
-                                                        >
-                                                            {Array.from({ length: media.numberOfSeasons || 1 }, (_, i) => i + 1).map((season) => (
-                                                                <option key={season} value={season} className="bg-[#141414] text-white">
-                                                                    Season {season}
-                                                                </option>
-                                                            ))}
-                                                        </select>
-                                                        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/70 pointer-events-none" />
-                                                    </div>
-                                                </BlueprintFrame>
+                            {/* Scrollable Content Body Below Hero Header */}
+                            <div className="w-full flex flex-col gap-6 px-4 md:px-8 lg:px-12 py-6 text-left relative z-20">
+                                {/* Plot & Cast Grid */}
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
+                                    <div className="col-span-1 sm:col-span-2">
+                                        <h3 className="text-white font-bold text-sm sm:text-base uppercase tracking-wider mb-2">Overview</h3>
+                                        {isDetailsLoading ? (
+                                            <div className="space-y-2 sm:space-y-2.5">
+                                                <div className="w-full h-3 sm:h-4 bg-white/5 rounded animate-pulse"></div>
+                                                <div className="w-[95%] h-3 sm:h-4 bg-white/5 rounded animate-pulse"></div>
+                                                <div className="w-[90%] h-3 sm:h-4 bg-white/5 rounded animate-pulse"></div>
                                             </div>
+                                        ) : (
+                                            <p className="text-white/80 text-sm leading-relaxed font-normal">
+                                                {media.overview || "No overview details are currently available for this title."}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="col-span-1 flex flex-col gap-3 text-xs">
+                                        <h3 className="text-white font-bold text-sm uppercase tracking-wider">Cast & Crew</h3>
+                                        {isDetailsLoading ? (
+                                            <div className="space-y-2">
+                                                <div className="w-full h-3 bg-white/10 animate-pulse rounded"></div>
+                                                <div className="w-2/3 h-3 bg-white/10 animate-pulse rounded"></div>
+                                            </div>
+                                        ) : (
+                                            <div className="flex flex-col gap-2">
+                                                {media.credits?.cast && media.credits.cast.length > 0 && (
+                                                    <div className="flex gap-2 items-start shrink-0">
+                                                        <Users className="w-4 h-4 text-white/50 shrink-0 mt-0.5" />
+                                                        <span className="text-white/90 leading-tight line-clamp-3">
+                                                            {media.credits.cast.slice(0, 6).map(c => c.name).join(", ")}
+                                                        </span>
+                                                    </div>
+                                                )}
+                                                {isMovie ? (
+                                                    media.credits?.crew?.find(c => c.job === 'Director') && (
+                                                        <div className="flex gap-2 items-start shrink-0">
+                                                            <Clapperboard className="w-4 h-4 text-white/50 shrink-0 mt-0.5" />
+                                                            <span className="text-white/90 leading-tight">
+                                                                Director: {media.credits.crew.find(c => c.job === 'Director')?.name}
+                                                            </span>
+                                                        </div>
+                                                    )
+                                                ) : (
+                                                    media.createdBy && media.createdBy.length > 0 && (
+                                                        <div className="flex gap-2 items-start shrink-0">
+                                                            <PenTool className="w-4 h-4 text-white/50 shrink-0 mt-0.5" />
+                                                            <span className="text-white/90 leading-tight">
+                                                                Creator: {media.createdBy.map((c) => c.name).join(", ")}
+                                                            </span>
+                                                        </div>
+                                                    )
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
 
-                                            {/* Reusable Slider Component */}
-                                            <EpisodeSwiperRow
-                                                title=""
-                                                episodes={seasonDetails?.episodes || []}
-                                                selectedSeason={selectedSeason}
-                                                isLoadingSeason={isLoadingSeason}
-                                                noPadding={true}
-                                                onEpisodeClick={(episode) => {
-                                                    haptics.soft()
-                                                    if (!user) {
-                                                        openAuthModal({ title: title ? `Sign in to watch ${title}` : "Sign in to continue" })
-                                                        return
-                                                    }
-                                                    setPlayingEpisode(episode)
-                                                    if (media) {
-                                                        addToContinueWatching({
-                                                            id: media.id,
-                                                            type: "tv",
-                                                            title: title,
-                                                            posterPath: media.posterPath || undefined,
-                                                            backdropPath: media.backdropPath || undefined,
-                                                            season: selectedSeason,
-                                                            episode: episode.episodeNumber,
-                                                        })
-                                                    }
-                                                }}
-                                                historyItem={historyItem}
-                                            />
+                                {/* TV Episodes Section */}
+                                {!isMovie && (
+                                    <div className="w-full shrink-0 pt-2">
+                                        <div className="flex flex-row items-center justify-between gap-4 mb-3">
+                                            <h2 className="text-white font-bold text-base md:text-lg lg:text-xl tracking-wide font-sans">
+                                                Episodes
+                                            </h2>
+                                            
+                                            <BlueprintFrame offsetPx={10} showDecorIcons={true}>
+                                                <div className="relative">
+                                                    <select
+                                                        id="season-select"
+                                                        name="seasonSelect"
+                                                        value={selectedSeason}
+                                                        onChange={(e) => setSelectedSeason(Number(e.target.value))}
+                                                        className={cn(
+                                                            "appearance-none cursor-pointer transition-colors duration-200",
+                                                            "bg-[#141414]/80 hover:bg-[#202020]/90 backdrop-blur-md",
+                                                            "border-none",
+                                                            "text-white text-xs md:text-sm font-semibold",
+                                                            "py-1.5 pl-3 pr-8 rounded-none",
+                                                            "focus:outline-none focus:ring-1 focus:ring-red-600"
+                                                        )}
+                                                    >
+                                                        {Array.from({ length: media.numberOfSeasons || 1 }, (_, i) => i + 1).map((season) => (
+                                                            <option key={season} value={season} className="bg-[#141414] text-white">
+                                                                Season {season}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                    <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/70 pointer-events-none" />
+                                                </div>
+                                            </BlueprintFrame>
                                         </div>
+
+                                        <EpisodeSwiperRow
+                                            title=""
+                                            episodes={seasonDetails?.episodes || []}
+                                            selectedSeason={selectedSeason}
+                                            isLoadingSeason={isLoadingSeason}
+                                            noPadding={true}
+                                            onEpisodeClick={(episode) => {
+                                                haptics.soft()
+                                                if (!user) {
+                                                    openAuthModal({ title: title ? `Sign in to watch ${title}` : "Sign in to continue" })
+                                                    return
+                                                }
+                                                setPlayingEpisode(episode)
+                                                if (media) {
+                                                    addToContinueWatching({
+                                                        id: media.id,
+                                                        type: "tv",
+                                                        title: title,
+                                                        posterPath: media.posterPath || undefined,
+                                                        backdropPath: media.backdropPath || undefined,
+                                                        season: selectedSeason,
+                                                        episode: episode.episodeNumber,
+                                                    })
+                                                }
+                                            }}
+                                            historyItem={historyItem}
+                                        />
                                     </div>
                                 )}
 
-                                {/* Bottom Section: Movies Only (Continue Watching or More Like This Recommendations + Zero-Shift Skeleton) */}
-                                {isMovie && (
-                                    <div className="mt-4 w-full shrink-0 z-20">
-                                        <div className="-mx-4 sm:-mx-8 md:-mx-[5vw]">
-                                            {isLoading ? (
-                                                <SwiperRow
-                                                    title="🔥 More Like This"
-                                                    items={[]}
-                                                    type="movie"
-                                                    isLoading={true}
-                                                    noPadding={true}
-                                                />
-                                            ) : user && continueWatching && continueWatching.length > 0 ? (
-                                                <SwiperRow
-                                                    title="Continue Watching"
-                                                    items={continueWatching.map(toSwiperItem)}
-                                                    type="all"
-                                                    limit={20}
-                                                    noPadding={true}
-                                                />
-                                            ) : recommendationsOrSimilar.length > 0 ? (
-                                                <SwiperRow
-                                                    title="🔥 More Like This"
-                                                    items={recommendationsOrSimilar}
-                                                    type="movie"
-                                                    limit={20}
-                                                    noPadding={true}
-                                                />
-                                            ) : null}
-                                        </div>
+                                {/* Continue Watching Row (if user has watch progress) */}
+                                {user && continueWatching && continueWatching.length > 0 && (
+                                    <div className="w-full shrink-0 pt-2">
+                                        <SwiperRow
+                                            title="Continue Watching"
+                                            items={continueWatching.map(toSwiperItem)}
+                                            type="all"
+                                            limit={15}
+                                            noPadding={true}
+                                        />
                                     </div>
                                 )}
 
-
+                                {/* More Like This Recommendations Row */}
+                                {recommendationsOrSimilar.length > 0 && (
+                                    <div className="w-full shrink-0 pt-2 pb-6">
+                                        <SwiperRow
+                                            title="🔥 More Like This"
+                                            items={recommendationsOrSimilar}
+                                            type={mediaType || "movie"}
+                                            limit={20}
+                                            noPadding={true}
+                                        />
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}

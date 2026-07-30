@@ -90,10 +90,10 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
             "w-full max-w-[1920px] mx-auto my-0 overflow-hidden",
             !noPadding ? "px-2 sm:px-4 md:px-8 lg:px-[9.25rem]" : "px-1 sm:px-2 md:px-4"
         )}>
-            <div className={cn("relative w-full flex flex-col gap-1.5 md:gap-2 py-1 md:py-2 group/slider overflow-hidden", className)}>
-                {/* Title - Fluid H2 */}
-                <div className="w-full px-1.5 md:px-2 relative z-10">
-                    <h2 className="text-white flex items-center gap-3 group/title cursor-pointer w-fit leading-tight text-base md:text-lg lg:text-xl font-semibold tracking-wide font-sans">
+            <div className={cn("relative w-full flex flex-col gap-0.5 md:gap-1 py-0 group/slider overflow-hidden", className)}>
+                {/* Title - Bold Prominent Typography */}
+                <div className="w-full px-1 relative z-10">
+                    <h2 className="text-white flex items-center gap-2 group/title cursor-pointer w-fit leading-tight text-base sm:text-lg md:text-xl font-bold tracking-tight font-sans">
                         {title}
                     </h2>
                 </div>
@@ -141,7 +141,7 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
                                 return (
                                     <div
                                         key={`${item.id}-${index}`}
-                                        className="flex-shrink-0 w-[calc((100%-0.75rem)/2.3)] max-w-[9.25rem] sm:w-[calc((100%-1.5rem)/3.3)] sm:max-w-[10.5rem] md:w-[calc((100%-2.5rem)/4.5)] md:max-w-[12rem] lg:w-[calc((100%-4rem)/6)] lg:max-w-[12.5rem] h-auto aspect-[2/3] snap-start relative overflow-visible font-sans py-1.5"
+                                        className="flex-shrink-0 w-[calc((100%-0.75rem)/2.3)] max-w-[9.25rem] sm:w-[calc((100%-1.5rem)/3.3)] sm:max-w-[10.5rem] md:w-[calc((100%-2.5rem)/4.5)] md:max-w-[12rem] lg:w-[calc((100%-4rem)/6)] lg:max-w-[12.5rem] h-auto aspect-[2/3] snap-start relative overflow-visible font-sans pt-0.5 pb-1.5"
                                     >
                                         <div className="h-full">
                                             <MediaCard

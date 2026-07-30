@@ -9,7 +9,6 @@ import { SettingsProvider } from '@/components/settings-provider'
 import { MediaModalProvider } from '@/components/media-modal-provider'
 import { SearchModalProvider } from '@/components/search-modal-provider'
 import { SiteHeader } from '@/components/site-header'
-import { SiteFooter } from '@/components/site-footer'
 
 export const rootRoute = createRootRoute({
   component: RootLayout,
@@ -25,12 +24,11 @@ function RootLayout() {
               <SettingsProvider>
                 <MediaModalProvider>
                   <SearchModalProvider>
-                    <div className="relative flex min-h-screen flex-col">
+                    <div className="relative flex min-h-screen flex-col pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
                       <SiteHeader />
                       <main className="flex-1">
                         <Outlet />
                       </main>
-                      <SiteFooter />
                     </div>
                     <AuthModal />
                     <UpdateBanner />

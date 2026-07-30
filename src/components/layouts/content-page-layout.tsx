@@ -43,8 +43,8 @@ export function ContentPageLayout({
                 </div>
             )}
 
-            {/* Main content: compact top margin after hero */}
-            <main className={hero ? 'mt-3 md:mt-4' : 'pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px]'}>
+            {/* Main content: generous breathing room after hero header */}
+            <main className={hero ? 'mt-4 md:mt-6' : 'pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[80px]'}>
                 {children}
             </main>
 
