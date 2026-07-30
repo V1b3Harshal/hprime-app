@@ -985,19 +985,6 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
                                         className="opacity-50 cursor-not-allowed border-dashed"
                                     />
                                 </Field>
-                                <Field label="Language" htmlFor="p-lang">
-                                    <SettingsSelect
-                                        id="p-lang"
-                                        value={preferences?.language || "en"}
-                                        onChange={(e) => handleLanguageChange(e.target.value)}
-                                    >
-                                        <option value="en" className="bg-[#141414]">English</option>
-                                        <option value="es" className="bg-[#141414]">Español</option>
-                                        <option value="fr" className="bg-[#141414]">Français</option>
-                                        <option value="de" className="bg-[#141414]">Deutsch</option>
-                                        <option value="ja" className="bg-[#141414]">日本語</option>
-                                    </SettingsSelect>
-                                </Field>
                                 <Field label="Content Region" htmlFor="p-region">
                                     <SettingsSelect
                                         id="p-region"
