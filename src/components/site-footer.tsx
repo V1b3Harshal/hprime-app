@@ -140,24 +140,10 @@ export function SiteFooter({ hidden }: SiteFooterProps) {
   ]
 
   return (
-    <footer className="w-full bg-transparent relative z-10 px-6 md:px-16 lg:px-[9.25rem] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-4 md:pt-6">
-      <div className="w-full max-w-[1920px] mx-auto">
-        {/* Astro-identical: plain relative div with border + extended lines + DecorIcon corners */}
-        <div className="relative bg-zinc-950/80 border border-zinc-800/80 shadow-2xl bg-[radial-gradient(50%_80%_at_25%_0%,rgba(255,255,255,0.06),transparent)] select-none rounded-none">
-          {/* Extended Borders (lines that cross beyond the corners) */}
-          <div className="absolute -inset-y-4 -left-px w-px bg-zinc-800/60 pointer-events-none" />
-          <div className="absolute -inset-y-4 -right-px w-px bg-zinc-800/60 pointer-events-none" />
-          <div className="absolute -inset-x-4 -top-px h-px bg-zinc-800/60 pointer-events-none" />
-          <div className="absolute -right-4 -bottom-px -left-4 h-px bg-zinc-800/60 pointer-events-none" />
-
-          {/* Corner Decor Icons (+ crosshairs at all 4 corners) */}
-          <DecorIcon position="top-left" />
-          <DecorIcon position="top-right" />
-          <DecorIcon position="bottom-left" />
-          <DecorIcon position="bottom-right" />
-
-          {/* Main Footer Content */}
-          <div className="px-6 py-10 sm:px-8 md:px-12 md:py-12">
+    <footer className="w-full bg-transparent relative z-10 px-2 sm:px-4 md:px-8 lg:px-[9.25rem] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-6 md:pt-10">
+      <div className="w-full max-w-[1920px] mx-auto border-t border-zinc-800/40 pt-8">
+        {/* Main Footer Content */}
+        <div className="px-2 py-4 sm:px-6 md:px-8">
             <div className="grid grid-cols-2 gap-8 md:grid-cols-12 md:gap-8">
               
               {/* Brand Column */}
@@ -325,9 +311,7 @@ export function SiteFooter({ hidden }: SiteFooterProps) {
               </div>
             </div>
           </div>
-
         </div>
-      </div>
-    </footer>
-  )
+      </footer>
+    )
 }

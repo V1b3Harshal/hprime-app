@@ -77,20 +77,6 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
         }
     }, [items, checkScroll])
 
-    const scroll = (direction: "left" | "right") => {
-        haptics.light();
-        const el = containerRef.current
-        if (!el) return
-        const firstCard = el.firstElementChild as HTMLElement
-        const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 0
-        const gap = 12
-        const scrollAmount = (window.innerWidth < 768 && cardWidth > 0) ? (cardWidth + gap) : (el.clientWidth * 0.75)
-        el.scrollBy({
-            left: direction === "left" ? -scrollAmount : scrollAmount,
-            behavior: "smooth"
-        })
-    }
-
     if (isLoading) {
         return <RowSkeleton className={className} noPadding={noPadding} />
     }
@@ -98,125 +84,111 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
     if (!items || items.length === 0) return null
 
     const displayItems = items.slice(0, limit);
-    const brandGlowClass = getBrandGlow(title);
 
     return (
         <div className={cn(
             "w-full max-w-[1920px] mx-auto my-0 overflow-hidden",
             !noPadding ? "px-2 sm:px-4 md:px-8 lg:px-[9.25rem]" : "px-1 sm:px-2 md:px-4"
         )}>
-            <BlueprintFrame showDecorIcons={true} hideBottomLine={true} hideBottomCorners={true} offsetPx={10} className="w-full">
-                <div className={cn("relative w-full flex flex-col gap-1.5 md:gap-2 py-1 md:py-2 group/slider overflow-hidden rounded-xl", className)}>
-                    {/* Ambient Brand Glow Background */}
-                    <div
-                        className={cn(
-                            "absolute inset-0 pointer-events-none bg-gradient-to-r opacity-90 group-hover/slider:opacity-100 transition-opacity duration-700 z-0",
-                            brandGlowClass
-                        )}
-                        style={{
-                            maskImage: 'radial-gradient(ellipse 85% 80% at 18% 35%, black 0%, transparent 100%)',
-                            WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 18% 35%, black 0%, transparent 100%)',
-                        }}
-                    />
-                    {/* Title - Fluid H2 */}
-                    <div className="w-full px-2 md:px-4 relative z-10">
-                        <h2 className="text-white flex items-center gap-3 group/title cursor-pointer w-fit leading-tight text-base md:text-lg lg:text-xl font-semibold tracking-wide font-sans">
-                            {title}
-                        </h2>
-                    </div>
+            <div className={cn("relative w-full flex flex-col gap-1.5 md:gap-2 py-1 md:py-2 group/slider overflow-hidden", className)}>
+                {/* Title - Fluid H2 */}
+                <div className="w-full px-1.5 md:px-2 relative z-10">
+                    <h2 className="text-white flex items-center gap-3 group/title cursor-pointer w-fit leading-tight text-base md:text-lg lg:text-xl font-semibold tracking-wide font-sans">
+                        {title}
+                    </h2>
+                </div>
 
-                    {/* Slider Container */}
-                    <div className="relative w-full font-sans z-10">
-                        <style dangerouslySetInnerHTML={{ __html: `
+                {/* Slider Container */}
+                <div className="relative w-full font-sans z-10">
+                    <style dangerouslySetInnerHTML={{ __html: `
+                        .swiper-mask {
+                            --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.0rem, rgba(0, 0, 0, 1) 2.5rem;
+                            --right-mask: rgba(0, 0, 0, 1) calc(100% - 2.5rem), rgba(0, 0, 0, 0) calc(100% - 1.0rem), rgba(0, 0, 0, 0) 100%;
+                            -webkit-mask-image: linear-gradient(to right, var(--left-mask), var(--right-mask));
+                            mask-image: linear-gradient(to right, var(--left-mask), var(--right-mask));
+                        }
+                        .swiper-mask.is-beginning {
+                            --left-mask: rgba(0, 0, 0, 1) 0px;
+                        }
+                        .swiper-mask.is-end {
+                            --right-mask: rgba(0, 0, 0, 1) 100%;
+                        }
+                        @media (min-width: 768px) {
                             .swiper-mask {
-                                --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.0rem, rgba(0, 0, 0, 1) 2.5rem;
-                                --right-mask: rgba(0, 0, 0, 1) calc(100% - 2.5rem), rgba(0, 0, 0, 0) calc(100% - 1.0rem), rgba(0, 0, 0, 0) 100%;
-                                -webkit-mask-image: linear-gradient(to right, var(--left-mask), var(--right-mask));
-                                mask-image: linear-gradient(to right, var(--left-mask), var(--right-mask));
+                                --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.5rem, rgba(0, 0, 0, 1) 3.6rem;
+                                --right-mask: rgba(0, 0, 0, 1) calc(100% - 3.6rem), rgba(0, 0, 0, 0) calc(100% - 1.5rem), rgba(0, 0, 0, 0) 100%;
                             }
-                            .swiper-mask.is-beginning {
-                                --left-mask: rgba(0, 0, 0, 1) 0px;
+                        }
+                        @media (min-width: 1024px) {
+                            .swiper-mask {
+                                --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.75rem, rgba(0, 0, 0, 1) 4.5rem;
+                                --right-mask: rgba(0, 0, 0, 1) calc(100% - 4.5rem), rgba(0, 0, 0, 0) calc(100% - 1.75rem), rgba(0, 0, 0, 0) 100%;
                             }
-                            .swiper-mask.is-end {
-                                --right-mask: rgba(0, 0, 0, 1) 100%;
-                            }
-                            @media (min-width: 768px) {
-                                .swiper-mask {
-                                    --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.5rem, rgba(0, 0, 0, 1) 3.6rem;
-                                    --right-mask: rgba(0, 0, 0, 1) calc(100% - 3.6rem), rgba(0, 0, 0, 0) calc(100% - 1.5rem), rgba(0, 0, 0, 0) 100%;
-                                }
-                            }
-                            @media (min-width: 1024px) {
-                                .swiper-mask {
-                                    --left-mask: rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 1.75rem, rgba(0, 0, 0, 1) 4.5rem;
-                                    --right-mask: rgba(0, 0, 0, 1) calc(100% - 4.5rem), rgba(0, 0, 0, 0) calc(100% - 1.75rem), rgba(0, 0, 0, 0) 100%;
-                                }
-                            }
-                        `}} />
-                        
-                        {/* Viewport container */}
-                        <div className="mx-auto w-full relative overflow-hidden">
-                    {/* Native Snap Horizontal Scroll List */}
-                    <div
-                        ref={containerRef}
-                        className={cn(
-                            "swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scroll-smooth snap-x snap-mandatory scrollbar-none [transform:translateZ(0)] pl-[0.25rem] pr-[1.25rem] md:pr-[2rem] scroll-pl-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]",
-                            isBeginning && "is-beginning",
-                            isEnd && "is-end"
-                        )}
-                        onScroll={checkScroll}
-                    >
-                        {displayItems.map((item, index) => {
-                            const dataObj = {
-                                id: item.id,
-                                title: (item as TVShow).name || (item as Movie).title || "Untitled",
-                                originalTitle: (item as TVShow).originalName || (item as Movie).originalTitle || "",
-                                overview: item.overview || "",
-                                posterPath: item.posterPath,
-                                backdropPath: item.backdropPath,
-                                releaseDate: (item as TVShow).firstAirDate || (item as Movie).releaseDate || "",
-                                voteAverage: item.voteAverage || 0,
-                                voteCount: item.voteCount || 0,
-                                popularity: item.popularity || 0,
-                                type: ((item as unknown) as Record<string, string>).type as "movie" | "tv" | "person" || type,
-                                adult: ((item as unknown) as Record<string, boolean>).adult || false,
-                                genres: item.genres || []
-                            } as MovieMetadata
+                        }
+                    `}} />
+                    
+                    {/* Viewport container */}
+                    <div className="mx-auto w-full relative overflow-hidden">
+                        {/* Native Snap Horizontal Scroll List */}
+                        <div
+                            ref={containerRef}
+                            className={cn(
+                                "swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scroll-smooth snap-x snap-mandatory scrollbar-none [transform:translateZ(0)] pl-[0.25rem] pr-[1.25rem] md:pr-[2rem] scroll-pl-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]",
+                                isBeginning && "is-beginning",
+                                isEnd && "is-end"
+                            )}
+                            onScroll={checkScroll}
+                        >
+                            {displayItems.map((item, index) => {
+                                const dataObj = {
+                                    id: item.id,
+                                    title: (item as TVShow).name || (item as Movie).title || "Untitled",
+                                    originalTitle: (item as TVShow).originalName || (item as Movie).originalTitle || "",
+                                    overview: item.overview || "",
+                                    posterPath: item.posterPath,
+                                    backdropPath: item.backdropPath,
+                                    releaseDate: (item as TVShow).firstAirDate || (item as Movie).releaseDate || "",
+                                    voteAverage: item.voteAverage || 0,
+                                    voteCount: item.voteCount || 0,
+                                    popularity: item.popularity || 0,
+                                    type: ((item as unknown) as Record<string, string>).type as "movie" | "tv" | "person" || type,
+                                    adult: ((item as unknown) as Record<string, boolean>).adult || false,
+                                    genres: item.genres || []
+                                } as MovieMetadata
 
-                            return (
-                                <div
-                                    key={`${item.id}-${index}`}
-                                    className="flex-shrink-0 w-[calc((100%-0.75rem)/2.3)] max-w-[9.25rem] sm:w-[calc((100%-1.5rem)/3.3)] sm:max-w-[10.5rem] md:w-[calc((100%-2.5rem)/4.5)] md:max-w-[12rem] lg:w-[calc((100%-4rem)/6)] lg:max-w-[12.5rem] h-auto aspect-[2/3] snap-start relative overflow-visible font-sans py-1.5"
-                                >
-                                    <div className="h-full">
-                                        <MediaCard
-                                            data={dataObj}
-                                            className="w-full h-full"
-                                            onClick={() => {
-                                                trackEvent('Clicked Media in Category', {
-                                                    media_title: dataObj.title,
-                                                    category_name: title,
-                                                    media_type: dataObj.type,
-                                                    tmdb_id: item.id
-                                                })
-                                                if (onItemClick) {
-                                                    onItemClick(item)
-                                                } else if (modal) {
-                                                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                                                    modal.openModal(item.id, (dataObj.type as "movie" | "tv") || type, item as any)
-                                                }
-                                            }}
-                                            priority={isPriorityRow && index < 6}
-                                        />
+                                return (
+                                    <div
+                                        key={`${item.id}-${index}`}
+                                        className="flex-shrink-0 w-[calc((100%-0.75rem)/2.3)] max-w-[9.25rem] sm:w-[calc((100%-1.5rem)/3.3)] sm:max-w-[10.5rem] md:w-[calc((100%-2.5rem)/4.5)] md:max-w-[12rem] lg:w-[calc((100%-4rem)/6)] lg:max-w-[12.5rem] h-auto aspect-[2/3] snap-start relative overflow-visible font-sans py-1.5"
+                                    >
+                                        <div className="h-full">
+                                            <MediaCard
+                                                data={dataObj}
+                                                className="w-full h-full"
+                                                onClick={() => {
+                                                    trackEvent('Clicked Media in Category', {
+                                                        media_title: dataObj.title,
+                                                        category_name: title,
+                                                        media_type: dataObj.type,
+                                                        tmdb_id: item.id
+                                                    })
+                                                    if (onItemClick) {
+                                                        onItemClick(item)
+                                                    } else if (modal) {
+                                                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                                                        modal.openModal(item.id, (dataObj.type as "movie" | "tv") || type, item as any)
+                                                    }
+                                                }}
+                                                priority={isPriorityRow && index < 6}
+                                            />
+                                        </div>
                                     </div>
-                                </div>
-                            )
-                        })}
+                                )
+                            })}
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        </BlueprintFrame>
-    </div>
-)
+    )
 }
