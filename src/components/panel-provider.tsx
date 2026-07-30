@@ -69,39 +69,41 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] px-0 sm:px-3 md:px-6 pb-0 pointer-events-none touch-none",
+                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] px-0 pb-0 pointer-events-none touch-none",
                 isOpen ? "visible" : "invisible"
             )}
             aria-labelledby="modal-title" 
             role="dialog" 
             aria-modal="true"
         >
-            {/* Backdrop Dismiss Target without dark depth layer */}
+            {/* Backdrop Blur Layer starting strictly below Site Header without overlapping it */}
             <div 
                 className={cn(
-                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-transparent transition-opacity duration-300 pointer-events-auto touch-none select-none z-0",
+                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-black/60 backdrop-blur-[12px] transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
                     isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                 )}
                 onClick={closeAllPanels}
                 onTouchMove={(e) => e.preventDefault()}
             />
 
-            {/* Modal Body Container with Signature Apple Squircle Top Corners */}
+            {/* Modal Body Container with Standardized Apple Squircle Top Corners */}
             <div 
                 className={cn(
-                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none",
                     "h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-72px)] max-h-[920px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
             >
                 <AppleSquirclePanel
-                    radius={24}
+                    radius={22}
                     topOnly={true}
-                    bgColor="rgba(9, 9, 11, 0.45)"
-                    className="w-full h-full backdrop-blur-2xl sm:backdrop-blur-3xl rounded-t-[20px] sm:rounded-t-[28px] rounded-b-none overflow-hidden shadow-none border-none"
+                    bgColor="#09090b"
+                    borderColor="transparent"
+                    strokeWidth={0}
+                    className="w-full h-full rounded-t-[22px] rounded-b-none overflow-hidden shadow-none border-none"
                 >
                     {/* Active Scrollable Content Mount Target */}
-                    <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[20px] sm:rounded-t-[28px] rounded-b-none" />
+                    <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[22px] rounded-b-none border-none" />
                 </AppleSquirclePanel>
             </div>
         </div>,
