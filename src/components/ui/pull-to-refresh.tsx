@@ -5,8 +5,9 @@ import { Loader2, ArrowDown, Check } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
 import { haptics } from "@/lib/haptics"
 
-const PULL_THRESHOLD = 75
+const PULL_THRESHOLD = 70
 const MAX_PULL = 130
+const VELOCITY_THRESHOLD = 0.65
 
 interface PullToRefreshProps {
     children: React.ReactNode
@@ -18,31 +19,51 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
     const [hasPassedThreshold, setHasPassedThreshold] = useState(false)
 
     const touchStartY = useRef(0)
+    const lastTouchY = useRef(0)
+    const lastTouchTime = useRef(0)
+    const velocityRef = useRef(0)
+
     const isPulling = useRef(false)
     const passedRef = useRef(false)
     const pullYRef = useRef(0)
+    const rafId = useRef<number | null>(null)
 
     const contentRef = useRef<HTMLDivElement>(null)
     const indicatorRef = useRef<HTMLDivElement>(null)
 
+    // 1. requestAnimationFrame-synced DOM mutations (120Hz display refresh alignment)
     const updateDomTransforms = (yPx: number, withTransition = false, transitionStyle = "") => {
-        const opacity = Math.min(yPx / 40, 1)
+        if (rafId.current && !withTransition) return
 
-        if (contentRef.current) {
-            contentRef.current.style.transition = withTransition ? transitionStyle : "none"
-            contentRef.current.style.transform = `translate3d(0, ${yPx}px, 0)`
-        }
-        if (indicatorRef.current) {
-            indicatorRef.current.style.transition = withTransition ? transitionStyle : "none"
-            indicatorRef.current.style.transform = `translate3d(0, ${yPx}px, 0)`
-            indicatorRef.current.style.opacity = `${opacity}`
-        }
+        rafId.current = requestAnimationFrame(() => {
+            const opacity = Math.min(yPx / 40, 1)
+
+            if (contentRef.current) {
+                // 6. Dynamic GPU memory management
+                contentRef.current.style.willChange = yPx > 0 ? "transform" : "auto"
+                contentRef.current.style.transition = withTransition ? transitionStyle : "none"
+                contentRef.current.style.transform = `translate3d(0, ${yPx}px, 0)`
+            }
+            if (indicatorRef.current) {
+                indicatorRef.current.style.willChange = yPx > 0 ? "transform, opacity" : "auto"
+                indicatorRef.current.style.transition = withTransition ? transitionStyle : "none"
+                indicatorRef.current.style.transform = `translate3d(0, ${yPx}px, 0)`
+                indicatorRef.current.style.opacity = String(opacity)
+            }
+
+            rafId.current = null
+        })
     }
 
     const handleTouchStart = useCallback((e: TouchEvent) => {
         if (typeof window === "undefined") return
         if (window.scrollY <= 2 && !isRefreshing) {
-            touchStartY.current = e.touches[0].clientY
+            const touch = e.touches[0]
+            touchStartY.current = touch.clientY
+            lastTouchY.current = touch.clientY
+            lastTouchTime.current = performance.now()
+            velocityRef.current = 0
+
             isPulling.current = true
             pullYRef.current = 0
             passedRef.current = false
@@ -58,27 +79,38 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             return
         }
 
-        const currentY = e.touches[0].clientY
-        const diff = currentY - touchStartY.current
+        const touch = e.touches[0]
+        const now = performance.now()
+        const diff = touch.clientY - touchStartY.current
+
+        // 7. Track velocity for fast flicks
+        const dt = now - lastTouchTime.current
+        if (dt > 0) {
+            const dy = touch.clientY - lastTouchY.current
+            velocityRef.current = dy / dt
+        }
+        lastTouchY.current = touch.clientY
+        lastTouchTime.current = now
 
         if (diff > 0) {
-            // Prevent Capacitor Webview page scroll conflict
-            if (e.cancelable) {
+            // 3. 8px slop threshold before preventDefault to preserve smooth page scroll start
+            if (diff > 8 && e.cancelable) {
                 e.preventDefault()
             }
 
-            // iOS-style progressive resistance math
+            // iOS progressive resistance math
             const pullDistance = Math.min(diff * 0.35 + Math.pow(diff, 0.8) * 0.08, MAX_PULL)
             pullYRef.current = pullDistance
 
-            // Direct 120Hz DOM mutation (Zero React state re-renders during drag)
             updateDomTransforms(pullDistance, false)
 
-            if (pullDistance >= PULL_THRESHOLD && !passedRef.current) {
+            const isQualifying = pullDistance >= PULL_THRESHOLD || (pullDistance > 45 && velocityRef.current > VELOCITY_THRESHOLD)
+
+            if (isQualifying && !passedRef.current) {
                 passedRef.current = true
                 setHasPassedThreshold(true)
                 haptics.light()
-            } else if (pullDistance < PULL_THRESHOLD && passedRef.current) {
+            } else if (!isQualifying && passedRef.current) {
                 passedRef.current = false
                 setHasPassedThreshold(false)
             }
@@ -89,16 +121,21 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         if (!isPulling.current) return
         isPulling.current = false
 
-        if (passedRef.current && !isRefreshing) {
+        const isTriggered = passedRef.current || (pullYRef.current > 45 && velocityRef.current > VELOCITY_THRESHOLD)
+
+        if (isTriggered && !isRefreshing) {
             setIsRefreshing(true)
 
             // Hold indicator at 60px during refresh
             pullYRef.current = 60
             updateDomTransforms(60, true, "transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1)")
 
+            // 6. Synced haptics
             requestAnimationFrame(() => {
                 haptics.medium()
             })
+
+            const startTime = Date.now()
 
             try {
                 // Clear sessionStorage cached media rows
@@ -121,6 +158,12 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 // Trigger custom refresh event for active page components
                 window.dispatchEvent(new CustomEvent("hprime:refresh-data"))
 
+                // 8. Minimum 300ms visibility so refresh indicator doesn't flash
+                const elapsed = Date.now() - startTime
+                if (elapsed < 300) {
+                    await new Promise(r => setTimeout(r, 300 - elapsed))
+                }
+
                 haptics.success()
             } catch (err) {
                 haptics.error()
@@ -129,12 +172,12 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 passedRef.current = false
                 setHasPassedThreshold(false)
 
-                // Native Web Animations API Overshoot Spring Bounce Back
+                // 4. Subtle Apple Spring Overshoot (-3px)
                 if (contentRef.current) {
-                    contentRef.current.animate(
+                    const animation = contentRef.current.animate(
                         [
                             { transform: "translate3d(0, 60px, 0)" },
-                            { transform: "translate3d(0, -6px, 0)" },
+                            { transform: "translate3d(0, -3px, 0)" },
                             { transform: "translate3d(0, 0px, 0)" }
                         ],
                         {
@@ -143,10 +186,15 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                             fill: "forwards"
                         }
                     )
+                    animation.onfinish = () => {
+                        if (contentRef.current) {
+                            contentRef.current.style.willChange = "auto"
+                        }
+                    }
                 }
 
                 if (indicatorRef.current) {
-                    indicatorRef.current.animate(
+                    const anim = indicatorRef.current.animate(
                         [
                             { transform: "translate3d(0, 60px, 0)", opacity: 1 },
                             { transform: "translate3d(0, 0px, 0)", opacity: 0 }
@@ -157,6 +205,11 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                             fill: "forwards"
                         }
                     )
+                    anim.onfinish = () => {
+                        if (indicatorRef.current) {
+                            indicatorRef.current.style.willChange = "auto"
+                        }
+                    }
                 }
 
                 pullYRef.current = 0
@@ -181,16 +234,22 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             window.removeEventListener("touchstart", handleTouchStart)
             window.removeEventListener("touchmove", handleTouchMove)
             window.removeEventListener("touchend", handleTouchEnd)
+            if (rafId.current) {
+                cancelAnimationFrame(rafId.current)
+            }
         }
     }, [handleTouchStart, handleTouchMove, handleTouchEnd])
 
     return (
-        <div className="relative w-full min-h-screen overflow-x-hidden">
-            {/* Pull to Refresh Indicator Container (Direct GPU Mutated) */}
+        // 2. touchAction: pan-y and 5. contain: layout paint
+        <div
+            className="relative w-full min-h-screen overflow-x-hidden"
+            style={{ touchAction: "pan-y" }}
+        >
+            {/* Pull to Refresh Indicator Container (Direct RAF Mutated) */}
             <div
                 ref={indicatorRef}
                 className="fixed top-3 left-0 right-0 z-[100] flex items-center justify-center pointer-events-none opacity-0"
-                style={{ willChange: "transform, opacity" }}
             >
                 <div className="flex items-center gap-2 px-3.5 py-1.5 bg-zinc-950/90 backdrop-blur-2xl border border-white/10 rounded-full shadow-2xl text-white/90">
                     {isRefreshing ? (
@@ -214,11 +273,11 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 </div>
             </div>
 
-            {/* Page Main Content Container (Direct GPU Mutated) */}
+            {/* Page Main Content Container (Direct RAF Mutated with contain: layout paint) */}
             <div
                 ref={contentRef}
                 className="w-full min-h-screen"
-                style={{ willChange: "transform" }}
+                style={{ contain: "layout paint" }}
             >
                 {children}
             </div>
