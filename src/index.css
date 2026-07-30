@@ -27,8 +27,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Disable rubber-band elastic overscroll & hide scrollbars globally across app UI */
-html, body {
+/* Disable rubber-band elastic overscroll, lock horizontal overflow, and hide scrollbars globally */
+html, body, #root {
+  overflow-x: hidden !important;
+  width: 100% !important;
+  max-width: 100vw !important;
   overscroll-behavior-y: none !important;
   -webkit-overflow-scrolling: touch;
 }

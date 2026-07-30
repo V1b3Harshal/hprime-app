@@ -102,8 +102,8 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
 
     return (
         <div className={cn(
-            "w-full max-w-[1920px] mx-auto my-0",
-            !noPadding ? "px-2 sm:px-4 md:px-12 lg:px-[9.25rem]" : "px-1 sm:px-2 md:px-4"
+            "w-full max-w-[1920px] mx-auto my-0 overflow-hidden",
+            !noPadding ? "px-3 sm:px-4 md:px-12 lg:px-[9.25rem]" : "px-1 sm:px-2 md:px-4"
         )}>
             <BlueprintFrame showDecorIcons={true} hideBottomLine={true} hideBottomCorners={true} offsetPx={14} className="w-full">
                 <div className={cn("relative w-full flex flex-col gap-1.5 md:gap-2 py-1.5 md:py-2 group/slider overflow-hidden rounded-xl", className)}>
