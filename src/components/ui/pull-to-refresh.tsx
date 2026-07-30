@@ -5,8 +5,8 @@ import { Loader2, ArrowDown, Check } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
 import { haptics } from "@/lib/haptics"
 
-const PULL_THRESHOLD = 75
-const MAX_PULL = 120
+const PULL_THRESHOLD = 50
+const MAX_PULL = 110
 
 interface PullToRefreshProps {
     children: React.ReactNode
@@ -51,7 +51,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
 
         rafId.current = requestAnimationFrame(() => {
             const targetY = currentYRef.current
-            const opacity = Math.min(targetY / 40, 1)
+            const opacity = Math.min(targetY / 30, 1)
 
             if (contentRef.current) {
                 contentRef.current.style.transition = "none"
@@ -70,8 +70,8 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         if (typeof window === "undefined" || isRefreshing) return
         const scrollY = window.scrollY || document.documentElement.scrollTop || 0
 
-        // Only engage pull-to-refresh if strictly at the very top of the page AND touch starts in upper region
-        if (scrollY <= 2 && e.touches[0].clientY < 250) {
+        // Large activation zone: anywhere near page top (scrollY <= 10) and upper region of viewport (clientY < 550px)
+        if (scrollY <= 10 && e.touches[0].clientY < 550) {
             touchStartY.current = e.touches[0].clientY
             touchStartX.current = e.touches[0].clientX
             isPulling.current = true
@@ -86,8 +86,8 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         if (!isPulling.current || isRefreshing || typeof window === "undefined") return
         const scrollY = window.scrollY || document.documentElement.scrollTop || 0
 
-        // Immediately abort if page scrolled down
-        if (scrollY > 2) {
+        // Abort if page scrolled down significantly
+        if (scrollY > 10) {
             isPulling.current = false
             updateDomTransforms(0, true, "transform 200ms ease-out")
             return
@@ -98,7 +98,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         const diffY = currentTouchY - touchStartY.current
         const diffX = Math.abs(currentTouchX - touchStartX.current)
 
-        // Ignore horizontal swipes (swiping rows left/right)
+        // Ignore horizontal swipes
         if (diffX > Math.abs(diffY)) {
             isPulling.current = false
             updateDomTransforms(0, true, "transform 200ms ease-out")
@@ -106,8 +106,8 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         }
 
         if (diffY > 0) {
-            // Smooth resistance damping
-            const pullDistance = Math.min(diffY * 0.4, MAX_PULL)
+            // Highly responsive 0.55x pulling multiplier
+            const pullDistance = Math.min(diffY * 0.55, MAX_PULL)
             updateDomTransforms(pullDistance, false)
 
             if (pullDistance >= PULL_THRESHOLD && !passedRef.current) {
@@ -127,7 +127,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
 
         if (passedRef.current && !isRefreshing) {
             setIsRefreshing(true)
-            updateDomTransforms(60, true, "transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1)")
+            updateDomTransforms(50, true, "transform 250ms cubic-bezier(0.2, 0.9, 0.3, 1)")
 
             requestAnimationFrame(() => {
                 haptics.medium()
@@ -157,8 +157,8 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 window.dispatchEvent(new CustomEvent("hprime:refresh-data"))
 
                 const elapsed = Date.now() - startTime
-                if (elapsed < 350) {
-                    await new Promise(r => setTimeout(r, 350 - elapsed))
+                if (elapsed < 300) {
+                    await new Promise(r => setTimeout(r, 300 - elapsed))
                 }
 
                 haptics.success()
@@ -168,7 +168,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 setIsRefreshing(false)
                 passedRef.current = false
                 setHasPassedThreshold(false)
-                updateDomTransforms(0, true, "transform 300ms cubic-bezier(0.2, 1.2, 0.4, 1)")
+                updateDomTransforms(0, true, "transform 280ms cubic-bezier(0.2, 1.2, 0.4, 1)")
             }
         } else {
             passedRef.current = false
@@ -197,7 +197,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
 
     return (
         <div className="relative w-full min-h-screen">
-            {/* Minimal No-Background Floating Refresh Indicator */}
+            {/* Floating Minimal Refresh Indicator */}
             <div
                 ref={indicatorRef}
                 className="fixed top-14 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-md"
@@ -222,7 +222,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 </div>
             </div>
 
-            {/* Main Page Shell (Transformed strictly during active pull) */}
+            {/* Main Page Shell */}
             <div ref={contentRef} className="w-full min-h-screen">
                 {children}
             </div>
