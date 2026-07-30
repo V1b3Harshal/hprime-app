@@ -9,11 +9,22 @@ const PULL_TOP_THRESHOLD = 50
 const PULL_BOTTOM_THRESHOLD = 40
 const MAX_PULL = 110
 
-// Smooth spring easing curve
-const SPRING_EASING = "cubic-bezier(0.16, 1, 0.3, 1)"
+// Authentic iOS/Android Overshoot Spring Elastic Rebound
+const AUTHENTIC_SPRING_REBOUND = "cubic-bezier(0.18, 1.2, 0.32, 1)"
+const SMOOTH_RELEASE_EASING = "cubic-bezier(0.16, 1, 0.3, 1)"
 
 interface PullToRefreshProps {
     children: React.ReactNode
+}
+
+/**
+ * Authentic Logarithmic Rubber-Band Stretch Physics
+ * Stiffer as you pull further, exactly like physical rubber elasticity
+ */
+function calculateRubberBandDistance(distancePx: number): number {
+    if (distancePx <= 0) return 0
+    const tension = MAX_PULL * 1.35
+    return MAX_PULL * (1 - Math.exp(-distancePx / tension))
 }
 
 export function PullToRefresh({ children }: PullToRefreshProps) {
@@ -21,6 +32,10 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
     const [isRefreshing, setIsRefreshing] = useState(false)
     const [hasPassedTopThreshold, setHasPassedTopThreshold] = useState(false)
     const [hasReachedEnd, setHasReachedEnd] = useState(false)
+
+    // Synchronous guards to prevent race conditions across frames & unmounts
+    const isMountedRef = useRef(true)
+    const isRefreshingRef = useRef(false)
 
     const touchStartY = useRef(0)
     const touchStartX = useRef(0)
@@ -35,15 +50,18 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
     const topIndicatorRef = useRef<HTMLDivElement>(null)
     const bottomIndicatorRef = useRef<HTMLDivElement>(null)
 
-    const updateDomTransforms = useCallback((yPx: number, withTransition = false, transitionDurationMs = 300) => {
+    const updateDomTransforms = useCallback((yPx: number, withTransition = false, transitionDurationMs = 300, isRebound = false) => {
         currentYRef.current = yPx
 
+        // Cancel any pending RAF frame to prevent transition stomping race conditions
+        if (rafId.current !== null) {
+            cancelAnimationFrame(rafId.current)
+            rafId.current = null
+        }
+
         if (withTransition) {
-            if (rafId.current) {
-                cancelAnimationFrame(rafId.current)
-                rafId.current = null
-            }
-            const transitionStyle = `transform ${transitionDurationMs}ms ${SPRING_EASING}, opacity ${transitionDurationMs}ms ease-out`
+            const easing = isRebound ? AUTHENTIC_SPRING_REBOUND : SMOOTH_RELEASE_EASING
+            const transitionStyle = `transform ${transitionDurationMs}ms ${easing}, opacity ${transitionDurationMs}ms ease-out`
 
             if (contentRef.current) {
                 contentRef.current.style.transition = transitionStyle
@@ -62,9 +80,11 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             return
         }
 
-        if (rafId.current !== null) return
-
         rafId.current = requestAnimationFrame(() => {
+            rafId.current = null
+
+            // Guard against stale unmounted execution or race conditions
+            if (!isMountedRef.current) return
             const targetY = currentYRef.current
 
             if (contentRef.current) {
@@ -83,13 +103,12 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 bottomIndicatorRef.current.style.transform = ""
                 bottomIndicatorRef.current.style.opacity = String(opacity)
             }
-
-            rafId.current = null
         })
     }, [])
 
     const handleTouchStart = useCallback((e: TouchEvent) => {
-        if (typeof window === "undefined" || isRefreshing) return
+        // Synchronous guard against double pulling during refresh
+        if (typeof window === "undefined" || isRefreshingRef.current || !isMountedRef.current) return
         const scrollY = window.scrollY || document.documentElement.scrollTop || 0
         const windowHeight = window.innerHeight || 0
         const pageHeight = document.documentElement.scrollHeight || 0
@@ -115,17 +134,17 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             isPulling.current = false
             pullDirection.current = null
         }
-    }, [isRefreshing])
+    }, [])
 
     const handleTouchMove = useCallback((e: TouchEvent) => {
-        if (!isPulling.current || isRefreshing || typeof window === "undefined") return
+        if (!isPulling.current || isRefreshingRef.current || !isMountedRef.current || typeof window === "undefined") return
 
         const currentTouchY = e.touches[0].clientY
         const currentTouchX = e.touches[0].clientX
         const diffY = currentTouchY - touchStartY.current
         const diffX = Math.abs(currentTouchX - touchStartX.current)
 
-        // Ignore horizontal swipes
+        // Ignore horizontal swipes cleanly
         if (diffX > Math.abs(diffY)) {
             isPulling.current = false
             updateDomTransforms(0, true, 200)
@@ -133,40 +152,42 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         }
 
         if (pullDirection.current === "down" && diffY > 0) {
-            const pullDistance = Math.min(diffY * 0.55, MAX_PULL)
+            const pullDistance = calculateRubberBandDistance(diffY)
             updateDomTransforms(pullDistance, false)
 
             if (pullDistance >= PULL_TOP_THRESHOLD && !passedTopRef.current) {
                 passedTopRef.current = true
-                setHasPassedTopThreshold(true)
+                if (isMountedRef.current) setHasPassedTopThreshold(true)
                 haptics.light()
             } else if (pullDistance < PULL_TOP_THRESHOLD && passedTopRef.current) {
                 passedTopRef.current = false
-                setHasPassedTopThreshold(false)
+                if (isMountedRef.current) setHasPassedTopThreshold(false)
             }
         } else if (pullDirection.current === "up" && diffY < 0) {
-            const pullDistance = Math.min(Math.abs(diffY) * 0.55, MAX_PULL)
+            const rawDistance = Math.abs(diffY)
+            const pullDistance = calculateRubberBandDistance(rawDistance)
             updateDomTransforms(-pullDistance, false)
 
             if (pullDistance >= PULL_BOTTOM_THRESHOLD && !passedBottomRef.current) {
                 passedBottomRef.current = true
-                setHasReachedEnd(true)
+                if (isMountedRef.current) setHasReachedEnd(true)
                 haptics.light()
             } else if (pullDistance < PULL_BOTTOM_THRESHOLD && passedBottomRef.current) {
                 passedBottomRef.current = false
-                setHasReachedEnd(false)
+                if (isMountedRef.current) setHasReachedEnd(false)
             }
         }
-    }, [isRefreshing, updateDomTransforms])
+    }, [updateDomTransforms])
 
     const handleTouchEnd = useCallback(async () => {
-        if (!isPulling.current) return
+        if (!isPulling.current || isRefreshingRef.current) return
         isPulling.current = false
 
         if (pullDirection.current === "down") {
-            if (passedTopRef.current && !isRefreshing) {
-                setIsRefreshing(true)
-                updateDomTransforms(50, true, 300)
+            if (passedTopRef.current && !isRefreshingRef.current) {
+                isRefreshingRef.current = true
+                if (isMountedRef.current) setIsRefreshing(true)
+                updateDomTransforms(50, true, 300, true)
 
                 requestAnimationFrame(() => {
                     haptics.medium()
@@ -200,29 +221,33 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 } catch (err) {
                     haptics.error()
                 } finally {
-                    setIsRefreshing(false)
-                    passedTopRef.current = false
-                    setHasPassedTopThreshold(false)
-                    updateDomTransforms(0, true, 350)
+                    isRefreshingRef.current = false
+                    if (isMountedRef.current) {
+                        setIsRefreshing(false)
+                        passedTopRef.current = false
+                        setHasPassedTopThreshold(false)
+                        updateDomTransforms(0, true, 350, true)
+                    }
                 }
             } else {
                 passedTopRef.current = false
-                setHasPassedTopThreshold(false)
-                updateDomTransforms(0, true, 250)
+                if (isMountedRef.current) setHasPassedTopThreshold(false)
+                updateDomTransforms(0, true, 300, true)
             }
         } else if (pullDirection.current === "up") {
             if (passedBottomRef.current) {
                 haptics.soft()
             }
             passedBottomRef.current = false
-            setHasReachedEnd(false)
-            updateDomTransforms(0, true, 320)
+            if (isMountedRef.current) setHasReachedEnd(false)
+            updateDomTransforms(0, true, 320, true)
         }
 
         pullDirection.current = null
-    }, [isRefreshing, queryClient, updateDomTransforms])
+    }, [queryClient, updateDomTransforms])
 
     useEffect(() => {
+        isMountedRef.current = true
         if (typeof window === "undefined") return
 
         window.addEventListener("touchstart", handleTouchStart, { passive: true })
@@ -230,11 +255,13 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         window.addEventListener("touchend", handleTouchEnd, { passive: true })
 
         return () => {
+            isMountedRef.current = false
             window.removeEventListener("touchstart", handleTouchStart)
             window.removeEventListener("touchmove", handleTouchMove)
             window.removeEventListener("touchend", handleTouchEnd)
-            if (rafId.current) {
+            if (rafId.current !== null) {
                 cancelAnimationFrame(rafId.current)
+                rafId.current = null
             }
         }
     }, [handleTouchStart, handleTouchMove, handleTouchEnd])
