@@ -5,8 +5,8 @@ import { Loader2, ArrowDown, Check } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
 import { haptics } from "@/lib/haptics"
 
-const PULL_THRESHOLD = 70
-const MAX_PULL = 130
+const PULL_THRESHOLD = 75
+const MAX_PULL = 120
 
 interface PullToRefreshProps {
     children: React.ReactNode
@@ -16,9 +16,9 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
     const queryClient = useQueryClient()
     const [isRefreshing, setIsRefreshing] = useState(false)
     const [hasPassedThreshold, setHasPassedThreshold] = useState(false)
-    const [pullY, setPullY] = useState(0)
 
     const touchStartY = useRef(0)
+    const touchStartX = useRef(0)
     const isPulling = useRef(false)
     const passedRef = useRef(false)
     const currentYRef = useRef(0)
@@ -27,8 +27,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
     const contentRef = useRef<HTMLDivElement>(null)
     const indicatorRef = useRef<HTMLDivElement>(null)
 
-    // Schedule RAF paint using latest position ref so no touchmove events are dropped
-    const requestDomPaint = useCallback((yPx: number, withTransition = false, transitionStyle = "") => {
+    const updateDomTransforms = useCallback((yPx: number, withTransition = false, transitionStyle = "") => {
         currentYRef.current = yPx
 
         if (withTransition) {
@@ -38,14 +37,13 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
             }
             if (contentRef.current) {
                 contentRef.current.style.transition = transitionStyle
-                contentRef.current.style.transform = `translate3d(0, ${yPx}px, 0)`
+                contentRef.current.style.transform = yPx > 0 ? `translate3d(0, ${yPx}px, 0)` : ""
             }
             if (indicatorRef.current) {
                 indicatorRef.current.style.transition = transitionStyle
                 indicatorRef.current.style.transform = `translate3d(0, ${yPx}px, 0)`
                 indicatorRef.current.style.opacity = yPx > 5 ? "1" : "0"
             }
-            setPullY(yPx)
             return
         }
 
@@ -57,27 +55,30 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
 
             if (contentRef.current) {
                 contentRef.current.style.transition = "none"
-                contentRef.current.style.transform = `translate3d(0, ${targetY}px, 0)`
+                contentRef.current.style.transform = targetY > 0 ? `translate3d(0, ${targetY}px, 0)` : ""
             }
             if (indicatorRef.current) {
                 indicatorRef.current.style.transition = "none"
                 indicatorRef.current.style.transform = `translate3d(0, ${targetY}px, 0)`
                 indicatorRef.current.style.opacity = String(opacity)
             }
-            setPullY(targetY)
             rafId.current = null
         })
     }, [])
 
     const handleTouchStart = useCallback((e: TouchEvent) => {
-        if (typeof window === "undefined") return
+        if (typeof window === "undefined" || isRefreshing) return
         const scrollY = window.scrollY || document.documentElement.scrollTop || 0
 
-        if (scrollY <= 5 && !isRefreshing) {
+        // Only engage pull-to-refresh if strictly at the very top of the page AND touch starts in upper region
+        if (scrollY <= 2 && e.touches[0].clientY < 250) {
             touchStartY.current = e.touches[0].clientY
+            touchStartX.current = e.touches[0].clientX
             isPulling.current = true
             passedRef.current = false
             currentYRef.current = 0
+        } else {
+            isPulling.current = false
         }
     }, [isRefreshing])
 
@@ -85,23 +86,29 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         if (!isPulling.current || isRefreshing || typeof window === "undefined") return
         const scrollY = window.scrollY || document.documentElement.scrollTop || 0
 
-        if (scrollY > 10) {
+        // Immediately abort if page scrolled down
+        if (scrollY > 2) {
             isPulling.current = false
-            requestDomPaint(0, true, "transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1)")
+            updateDomTransforms(0, true, "transform 200ms ease-out")
             return
         }
 
-        const currentY = e.touches[0].clientY
-        const diff = currentY - touchStartY.current
+        const currentTouchY = e.touches[0].clientY
+        const currentTouchX = e.touches[0].clientX
+        const diffY = currentTouchY - touchStartY.current
+        const diffX = Math.abs(currentTouchX - touchStartX.current)
 
-        if (diff > 0) {
-            if (diff > 5 && e.cancelable) {
-                e.preventDefault()
-            }
+        // Ignore horizontal swipes (swiping rows left/right)
+        if (diffX > Math.abs(diffY)) {
+            isPulling.current = false
+            updateDomTransforms(0, true, "transform 200ms ease-out")
+            return
+        }
 
-            // Resistance damping
-            const pullDistance = Math.min(diff * 0.4, MAX_PULL)
-            requestDomPaint(pullDistance, false)
+        if (diffY > 0) {
+            // Smooth resistance damping
+            const pullDistance = Math.min(diffY * 0.4, MAX_PULL)
+            updateDomTransforms(pullDistance, false)
 
             if (pullDistance >= PULL_THRESHOLD && !passedRef.current) {
                 passedRef.current = true
@@ -112,7 +119,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 setHasPassedThreshold(false)
             }
         }
-    }, [isRefreshing, requestDomPaint])
+    }, [isRefreshing, updateDomTransforms])
 
     const handleTouchEnd = useCallback(async () => {
         if (!isPulling.current) return
@@ -120,7 +127,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
 
         if (passedRef.current && !isRefreshing) {
             setIsRefreshing(true)
-            requestDomPaint(60, true, "transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1)")
+            updateDomTransforms(60, true, "transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1)")
 
             requestAnimationFrame(() => {
                 haptics.medium()
@@ -161,21 +168,22 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
                 setIsRefreshing(false)
                 passedRef.current = false
                 setHasPassedThreshold(false)
-                requestDomPaint(0, true, "transform 350ms cubic-bezier(0.2, 1.2, 0.4, 1)")
+                updateDomTransforms(0, true, "transform 300ms cubic-bezier(0.2, 1.2, 0.4, 1)")
             }
         } else {
             passedRef.current = false
             setHasPassedThreshold(false)
-            requestDomPaint(0, true, "transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1)")
+            updateDomTransforms(0, true, "transform 200ms ease-out")
         }
-    }, [isRefreshing, queryClient, requestDomPaint])
+    }, [isRefreshing, queryClient, updateDomTransforms])
 
     useEffect(() => {
         if (typeof window === "undefined") return
 
+        // 100% Passive event listeners -> Zero blocking on native page scrolling & flinging!
         window.addEventListener("touchstart", handleTouchStart, { passive: true })
-        window.addEventListener("touchmove", handleTouchMove, { passive: false })
-        window.addEventListener("touchend", handleTouchEnd)
+        window.addEventListener("touchmove", handleTouchMove, { passive: true })
+        window.addEventListener("touchend", handleTouchEnd, { passive: true })
 
         return () => {
             window.removeEventListener("touchstart", handleTouchStart)
@@ -188,41 +196,34 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
     }, [handleTouchStart, handleTouchMove, handleTouchEnd])
 
     return (
-        <div className="relative w-full min-h-screen overflow-x-hidden" style={{ touchAction: "pan-y" }}>
-            {/* Floating Pull to Refresh Pill */}
+        <div className="relative w-full min-h-screen">
+            {/* Minimal No-Background Floating Refresh Indicator */}
             <div
                 ref={indicatorRef}
-                className="fixed top-14 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0"
-                style={{ willChange: "transform, opacity" }}
+                className="fixed top-14 left-0 right-0 z-[120] flex items-center justify-center pointer-events-none opacity-0 drop-shadow-md"
             >
-                <div className="flex items-center gap-2 px-3.5 py-1.5 bg-zinc-950/95 backdrop-blur-2xl border border-white/15 rounded-full shadow-2xl text-white">
+                <div className="flex items-center gap-2 text-white/90">
                     {isRefreshing ? (
                         <>
-                            <Loader2 className="size-4 animate-spin text-red-500" />
-                            <span className="text-xs font-semibold tracking-wide text-zinc-200">Refreshing HPRIME...</span>
+                            <Loader2 className="size-5 animate-spin text-red-500" />
+                            <span className="text-xs font-semibold tracking-wide text-white/80">Refreshing...</span>
                         </>
                     ) : hasPassedThreshold ? (
                         <>
-                            <div className="size-4 rounded-full bg-red-600 flex items-center justify-center text-white">
-                                <Check className="size-3 stroke-[3]" />
-                            </div>
+                            <Check className="size-5 text-red-500 stroke-[3]" />
                             <span className="text-xs font-semibold tracking-wide text-white">Release to refresh</span>
                         </>
                     ) : (
                         <>
-                            <ArrowDown className="size-4 text-zinc-400" />
-                            <span className="text-xs font-medium tracking-wide text-zinc-400">Pull to refresh</span>
+                            <ArrowDown className="size-5 text-white/60" />
+                            <span className="text-xs font-medium tracking-wide text-white/60">Pull to refresh</span>
                         </>
                     )}
                 </div>
             </div>
 
-            {/* Page Content Container */}
-            <div
-                ref={contentRef}
-                className="w-full min-h-screen"
-                style={{ willChange: "transform" }}
-            >
+            {/* Main Page Shell (Transformed strictly during active pull) */}
+            <div ref={contentRef} className="w-full min-h-screen">
                 {children}
             </div>
         </div>
