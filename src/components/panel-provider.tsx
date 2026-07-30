@@ -258,10 +258,12 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         if (typeof window === 'undefined') return
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let appListener: any = null
+        let cleanupFn: (() => void) | null = null
+        let isMounted = true
+
         import('@capacitor/app').then(({ App }) => {
-            appListener = App.addListener('backButton', () => {
+            if (!isMounted) return
+            App.addListener('backButton', () => {
                 if (historyStack.length > 0) {
                     goBack()
                     return
@@ -277,12 +279,19 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
                 } else {
                     window.history.back()
                 }
-            })
+            }).then(handle => {
+                if (isMounted) {
+                    cleanupFn = () => handle.remove()
+                } else {
+                    handle.remove()
+                }
+            }).catch(() => {})
         }).catch(() => {})
 
         return () => {
-            if (appListener && typeof appListener.remove === 'function') {
-                appListener.remove()
+            isMounted = false
+            if (cleanupFn) {
+                cleanupFn()
             }
         }
     }, [historyStack, goBack])
