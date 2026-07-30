@@ -29,6 +29,9 @@ importers:
       '@gsap/react':
         specifier: ^2.1.2
         version: 2.1.2(gsap@3.15.0)(react@19.2.7)
+      '@lisse/react':
+        specifier: ^0.6.2
+        version: 0.6.2(react@19.2.7)
       '@radix-ui/react-avatar':
         specifier: ^1.2.2
         version: 1.2.2(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -77,9 +80,6 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
-      figma-squircle:
-        specifier: ^1.1.0
-        version: 1.1.0
       firebase:
         specifier: ^12.16.0
         version: 12.16.0
@@ -671,6 +671,16 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@lisse/core@0.6.2':
+    resolution: {integrity: sha512-mk41mpzdoOwokWg9h6uu/94bEAoKVY9w+HtRugNYtjcA1VIf2JQbk6ARjnOL2OYdAMzkSUrjdyCe4H6pVjjV0w==}
+    engines: {node: '>=18'}
+
+  '@lisse/react@0.6.2':
+    resolution: {integrity: sha512-NYQT5spS4ulCiwu1VbEyxOQ7W/rrkvjzC6B1hL+cyWRo5AGobFTnFdQUz7ENMjwg8q44cAHfFkHNPmho9Mms3w==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      react: '>=18.0.0'
 
   '@napi-rs/wasm-runtime@1.1.6':
     resolution: {integrity: sha512-ZLv/JdUfkvOy9eCnnBaGfiO+XimbjebAeO+MRQqD/B+FR1tnRN0tpKSJHRbE8sFfS6aqsXZ67TQjfwfsxULVbg==}
@@ -1717,9 +1727,6 @@ packages:
 
   fflate@0.4.8:
     resolution: {integrity: sha512-FJqqoDBR00Mdj9ppamLa/Y7vxm+PRmNWA67N846RvsoYVMKB4q3y/de5PA7gUmRMYK/8CMz2GDZQmCRN1wBcWA==}
-
-  figma-squircle@1.1.0:
-    resolution: {integrity: sha512-3aa6bOurrsybsuYo1TMRuasBpXgVjgnmOUtZ40il6e1dJF2lhTRq89z7oy1uzKDspbH3630rLZD2UvJqXDiktA==}
 
   firebase@12.16.0:
     resolution: {integrity: sha512-CNw6hFBdONkzF8UGLDx/RDRY9gVa5VmJNHd7qi4gdmA3ZuLkuOrhmWefB2l+FN+OxFpN77Itq7aO6zlTi780ag==}
@@ -3089,6 +3096,13 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
+  '@lisse/core@0.6.2': {}
+
+  '@lisse/react@0.6.2(react@19.2.7)':
+    dependencies:
+      '@lisse/core': 0.6.2
+      react: 19.2.7
+
   '@napi-rs/wasm-runtime@1.1.6(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)':
     dependencies:
       '@emnapi/core': 1.11.1
@@ -3949,8 +3963,6 @@ snapshots:
       picomatch: 4.0.5
 
   fflate@0.4.8: {}
-
-  figma-squircle@1.1.0: {}
 
   firebase@12.16.0:
     dependencies:
