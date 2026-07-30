@@ -19,7 +19,7 @@
     "SplashScreen": {
       "launchShowDuration": 500,
       "launchAutoHide": false,
-      "launchFadeOutDuration": 200,
+      "launchFadeOutDuration": 400,
       "backgroundColor": "#09090b",
       "androidSplashResourceName": "splash",
       "showSpinner": false

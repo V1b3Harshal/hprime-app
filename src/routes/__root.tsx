@@ -22,7 +22,7 @@ function RootLayout() {
     SplashScreen.hide().catch(() => {})
   }, [])
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-[#E50914] selection:text-white">
+    <div className="min-h-screen bg-background text-foreground selection:bg-[#E50914] selection:text-white animate-in fade-in duration-500 ease-out">
       <AuthProvider>
         <UserContentProvider>
           <PanelProvider>
