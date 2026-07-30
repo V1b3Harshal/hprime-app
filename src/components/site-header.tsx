@@ -38,12 +38,12 @@ export function SiteHeader() {
     return (
         <header
             className={cn(
-                "fixed top-0 left-0 right-0 z-[110] w-full h-14 md:h-[72px] pointer-events-none",
-                "bg-black/70 backdrop-blur-[12px] border-none shadow-md shadow-black/20"
+                "fixed top-0 left-0 right-0 z-[110] w-full pointer-events-none",
+                "pt-[env(safe-area-inset-top,0px)] bg-black/70 backdrop-blur-[12px] border-none shadow-md shadow-black/20"
             )}
         >
             {/* Header Content */}
-            <div className="relative flex justify-between items-center w-full max-w-[1920px] mx-auto px-6 md:px-16 lg:px-[9.25rem] py-0 md:py-3 h-full pointer-events-none">
+            <div className="relative flex justify-between items-center w-full max-w-[1920px] mx-auto px-4 sm:px-6 md:px-16 lg:px-[9.25rem] h-14 md:h-[72px] pointer-events-none">
 
                 <div className="animate-in fade-in slide-in-from-top-2 duration-700 lg:translate-x-[1.5px] pointer-events-auto">
                     <Link to="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">

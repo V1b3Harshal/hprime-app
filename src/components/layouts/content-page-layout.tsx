@@ -38,13 +38,13 @@ export function ContentPageLayout({
 
             {/* Hero: sits below the fixed navbar with clean breathing room */}
             {hero && (
-                <div className="pt-[68px] md:pt-[88px]">
+                <div className="pt-[calc(60px+env(safe-area-inset-top,0px))] md:pt-[88px]">
                     {hero}
                 </div>
             )}
 
             {/* Main content: compact top margin after hero */}
-            <main className={hero ? 'mt-3 md:mt-4' : 'pt-14 md:pt-[72px] mt-4'}>
+            <main className={hero ? 'mt-3 md:mt-4' : 'pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] mt-4'}>
                 {children}
             </main>
 
