@@ -140,7 +140,7 @@ export function SiteFooter({ hidden }: SiteFooterProps) {
   ]
 
   return (
-    <footer className="w-full bg-transparent relative z-10 px-6 md:px-16 lg:px-[9.25rem] pb-8 pt-4 md:pt-6">
+    <footer className="w-full bg-transparent relative z-10 px-6 md:px-16 lg:px-[9.25rem] pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-4 md:pt-6">
       <div className="w-full max-w-[1920px] mx-auto">
         {/* Astro-identical: plain relative div with border + extended lines + DecorIcon corners */}
         <div className="relative bg-zinc-950/80 border border-zinc-800/80 shadow-2xl bg-[radial-gradient(50%_80%_at_25%_0%,rgba(255,255,255,0.06),transparent)] select-none rounded-none">
@@ -316,7 +316,7 @@ export function SiteFooter({ hidden }: SiteFooterProps) {
                 </Link>
                 <span className="bg-white/10 h-4 w-px"></span>
                 <Link
-                  to="/dmca"
+                  to={"/dmca" as any}
                   onClick={() => { trackEvent('Clicked Footer Link', { link: 'DMCA' }) }}
                   className="hover:text-white transition-colors uppercase tracking-widest font-sans"
                 >
