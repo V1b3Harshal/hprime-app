@@ -76,10 +76,10 @@ export function UnifiedDrawerShell() {
             role="dialog" 
             aria-modal="true"
         >
-            {/* Backdrop Dimmer */}
+            {/* Backdrop Dismiss Target without dark depth layer */}
             <div 
                 className={cn(
-                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-black/40 transition-opacity duration-300 pointer-events-auto touch-none select-none z-0",
+                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-transparent transition-opacity duration-300 pointer-events-auto touch-none select-none z-0",
                     isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                 )}
                 onClick={closeAllPanels}
@@ -98,7 +98,7 @@ export function UnifiedDrawerShell() {
                     radius={24}
                     topOnly={true}
                     bgColor="rgba(9, 9, 11, 0.45)"
-                    className="w-full h-full backdrop-blur-2xl sm:backdrop-blur-3xl rounded-t-[20px] sm:rounded-t-[28px] rounded-b-none overflow-hidden shadow-2xl border-none"
+                    className="w-full h-full backdrop-blur-2xl sm:backdrop-blur-3xl rounded-t-[20px] sm:rounded-t-[28px] rounded-b-none overflow-hidden shadow-none border-none"
                 >
                     {/* Active Scrollable Content Mount Target */}
                     <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[20px] sm:rounded-t-[28px] rounded-b-none" />
