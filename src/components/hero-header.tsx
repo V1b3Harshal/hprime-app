@@ -83,10 +83,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
         return () => { isMounted = false }
     }, [media?.id, type])
 
-    if (isLoading || !media) return <HeroSkeleton />
-
-    const title = getMediaTitle(media, type)
-    const logoPathRaw = media.logoPath || (media as unknown as Record<string, unknown>).logo_path as string || dynamicLogo
+    const logoPathRaw = media ? (media.logoPath || (media as unknown as Record<string, unknown>).logo_path as string || dynamicLogo) : dynamicLogo
     const cleanLogoPath = logoPathRaw ? (logoPathRaw.startsWith('/') ? logoPathRaw : `/${logoPathRaw}`) : ""
 
     const logoCandidateUrls = useMemo(() => {
@@ -108,6 +105,10 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
     const handleLogoError = () => {
         setLogoImgIdx(prev => (prev + 1 < logoCandidateUrls.length ? prev + 1 : prev))
     }
+
+    if (isLoading || !media) return <HeroSkeleton />
+
+    const title = getMediaTitle(media, type)
     const releaseDate = isMovie(media, type) ? media.releaseDate : media.firstAirDate
     const year = releaseDate ? releaseDate.substring(0, 4) : ""
     const rating = media.voteAverage > 0 ? media.voteAverage.toFixed(1) : null

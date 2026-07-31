@@ -687,8 +687,6 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         return isLoading || !mediaState || mediaState.id !== mediaId
     }, [isLoading, mediaState, mediaId])
 
-    if (!isOpen) return null
-
     const backdropPath = media?.backdropPath || media?.posterPath
     const cleanModalPath = backdropPath ? (backdropPath.startsWith('/') ? backdropPath : `/${backdropPath}`) : ""
 
@@ -712,6 +710,8 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const handleModalImgError = () => {
         setModalImgIdx(prev => (prev + 1 < modalCandidateUrls.length ? prev + 1 : prev))
     }
+
+    if (!isOpen) return null
 
     const title = media ? (media.title || media.name || media.originalName || "Untitled") : ""
     const isMovie = mediaType === "movie"
