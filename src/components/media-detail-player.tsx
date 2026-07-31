@@ -35,6 +35,7 @@ export interface MediaDetailPlayerProps {
     conflict: Record<string, any> | null
     handleTakeOver: () => void
     playerOffset: number
+    isClosing?: boolean
 }
 
 export function MediaDetailPlayer({
@@ -59,17 +60,24 @@ export function MediaDetailPlayer({
     checking,
     conflict,
     handleTakeOver,
+    isClosing = false,
 }: MediaDetailPlayerProps) {
     const [showOverlay, setShowOverlay] = useState(true)
     const [seekFeedback, setSeekFeedback] = useState<{ side: "left" | "right"; seconds: number } | null>(null)
     const [showBingeCard, setShowBingeCard] = useState(false)
     const [bingeCountdown, setBingeCountdown] = useState(5)
+    const [isMounted, setIsMounted] = useState(false)
     const hideTimerRef = useRef<NodeJS.Timeout | null>(null)
     const seekTimerRef = useRef<NodeJS.Timeout | null>(null)
     const bingeTimerRef = useRef<NodeJS.Timeout | null>(null)
     const lastTapTimeRef = useRef<number>(0)
     const lastTapXRef = useRef<number>(0)
     const bingeDismissedRef = useRef(false)
+
+    useEffect(() => {
+        const timer = setTimeout(() => setIsMounted(true), 25)
+        return () => clearTimeout(timer)
+    }, [])
 
     // Force Native Android 180° Sensor-Landscape orientation & transparent status bar defaults
     useEffect(() => {
@@ -85,11 +93,15 @@ export function MediaDetailPlayer({
         })
 
         return () => {
-            ScreenOrientation.unlock().catch(() => {})
+            ScreenOrientation.lock({ orientation: "portrait" }).catch(() => {
+                ScreenOrientation.unlock().catch(() => {})
+            })
 
             if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
                 try {
-                    window.screen.orientation.unlock()
+                    (window.screen.orientation as any).lock("portrait").catch(() => {
+                        window.screen.orientation.unlock()
+                    })
                 } catch {}
             }
 
@@ -279,7 +291,10 @@ export function MediaDetailPlayer({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[99999] w-screen h-screen bg-black overflow-hidden flex items-center justify-center select-none m-0 p-0 cursor-pointer"
+            className={cn(
+                "fixed inset-0 z-[99999] w-screen h-screen bg-black overflow-hidden flex items-center justify-center select-none m-0 p-0 cursor-pointer transition-opacity duration-200 ease-out will-change-transform transform-gpu",
+                isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"
+            )}
             onClick={(e) => {
                 if ((e.target as HTMLElement).closest(".pointer-events-auto")) return
                 handleGestureTouch(e.clientX)

@@ -21,6 +21,7 @@ import { HeroShareButton } from "@/components/hero-share-button"
 import { MediaDetailSkeleton } from "@/components/skeletons/media-detail-skeleton"
 import { MediaDetailPlayer } from "@/components/media-detail-player"
 import { haptics } from "@/lib/haptics"
+import { ScreenOrientation } from "@capacitor/screen-orientation"
 import { BackButton } from "@/components/ui/back-button"
 import { Button } from "@/components/ui/button"
 import { BlueprintFrame } from "@/components/ui/decor-icon"
@@ -635,13 +636,28 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         setRefreshCount(c => c + 1)
     }
 
-    const handleClosePlayer = () => {
+    const [isClosingPlayer, setIsClosingPlayer] = useState(false)
+
+    const handleClosePlayer = useCallback(async () => {
         haptics.rigid()
-        setIsPlaying(false)
-        setPlayingEpisode(null)
-        refetch()
-        setTimeout(refetch, 1000)
-    }
+        setIsClosingPlayer(true)
+
+        try {
+            await ScreenOrientation.lock({ orientation: "portrait" })
+        } catch {
+            try {
+                ScreenOrientation.unlock()
+            } catch {}
+        }
+
+        setTimeout(() => {
+            setIsPlaying(false)
+            setPlayingEpisode(null)
+            setIsClosingPlayer(false)
+            refetch()
+            setTimeout(refetch, 1000)
+        }, 180)
+    }, [refetch])
 
     // Intercept native back gesture / browser back button when video is playing
     useEffect(() => {
@@ -796,6 +812,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                     conflict={conflict}
                     handleTakeOver={handleTakeOver}
                     playerOffset={playerOffset}
+                    isClosing={isClosingPlayer}
                 />
             ) : (
                 // ── Default Media Details Mode ──
