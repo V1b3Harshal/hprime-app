@@ -2,6 +2,7 @@ import axios, { AxiosAdapter, AxiosError, AxiosResponse, InternalAxiosRequestCon
 import { Capacitor } from '@capacitor/core';
 import { supabase } from '@/lib/supabase';
 import { getFingerprintSync, initFingerprint } from '@/lib/fingerprint';
+import { generateHmacSignature, generateSecureNonce } from '@/lib/security';
 
 // Pre-warm fingerprint on module load (client-side only)
 if (typeof window !== 'undefined') {
@@ -14,22 +15,22 @@ declare module 'axios' {
     }
 }
 
-// --- SIMPLE IN-MEMORY + SESSIONSTORAGE TTL CACHE (Client-side only) ---
+// --- SIMPLE IN-MEMORY + LOCALSTORAGE TTL CACHE (Client-side 24h Server Offloader) ---
 const cache = new Map<string, { data: unknown; expiry: number }>();
-const CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 Hours persistent cache
 
 export function clearApiCache() {
     cache.clear();
-    if (typeof window !== 'undefined' && window.sessionStorage) {
+    if (typeof window !== 'undefined' && window.localStorage) {
         try {
             const keysToRemove: string[] = [];
-            for (let i = 0; i < sessionStorage.length; i++) {
-                const key = sessionStorage.key(i);
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
                 if (key && (key.startsWith('hp_c_') || key.startsWith('hprime_') || key.startsWith('cache_'))) {
                     keysToRemove.push(key);
                 }
             }
-            keysToRemove.forEach(k => sessionStorage.removeItem(k));
+            keysToRemove.forEach(k => localStorage.removeItem(k));
         } catch { }
     }
 }
@@ -66,17 +67,17 @@ function tryReadCache(config: InternalAxiosRequestConfig): unknown | undefined {
     }
     if (cached) cache.delete(key);
 
-    // Try reading safe public media metadata from sessionStorage
-    if (typeof window !== 'undefined' && window.sessionStorage) {
+    // Try reading safe public media metadata from localStorage for 24h persistence
+    if (typeof window !== 'undefined' && window.localStorage) {
         try {
-            const raw = sessionStorage.getItem(`hp_c_${key}`);
+            const raw = localStorage.getItem(`hp_c_v2_${key}`);
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (parsed.expiry > Date.now()) {
                     cache.set(key, parsed);
                     return parsed.data;
                 }
-                sessionStorage.removeItem(`hp_c_${key}`);
+                localStorage.removeItem(`hp_c_v2_${key}`);
             }
         } catch { }
     }
@@ -91,7 +92,7 @@ function writeCache(config: InternalAxiosRequestConfig, data: unknown) {
         const item = { data, expiry: Date.now() + CACHE_TTL };
         cache.set(key, item);
 
-        // Only store safe public content rows in sessionStorage (no auth, user, or private data)
+        // Only store safe public content rows in localStorage (no auth, user, or private data)
         const isPublicRoute = (
             url.includes('/trending') ||
             url.includes('/discover') ||
@@ -101,9 +102,9 @@ function writeCache(config: InternalAxiosRequestConfig, data: unknown) {
             url.startsWith('/tv/')
         ) && !url.includes('/user') && !url.includes('/auth') && !url.includes('/admin');
 
-        if (isPublicRoute && typeof window !== 'undefined' && window.sessionStorage) {
+        if (isPublicRoute && typeof window !== 'undefined' && window.localStorage) {
             try {
-                sessionStorage.setItem(`hp_c_${key}`, JSON.stringify(item));
+                localStorage.setItem(`hp_c_v2_${key}`, JSON.stringify(item));
             } catch { }
         }
     }
@@ -164,23 +165,37 @@ api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
     return response;
 };
 
-        // Request interceptor: Smart Routing
-        api.interceptors.request.use(
-            async (config: InternalAxiosRequestConfig) => {
-                const url = config.url || '';
+// Request interceptor: Smart Routing & HMAC Request Integrity
+api.interceptors.request.use(
+    async (config: InternalAxiosRequestConfig) => {
+        const url = config.url || '';
+        const ts = Date.now();
+        const nonce = generateSecureNonce();
+        const method = config.method || 'GET';
 
-                // --- 1. LOCAL API ROUTING (Next.js server-side routes) ---
-                if (url.startsWith('/api/')) {
-                    config.baseURL = '';
-                    return config;
-                }
+        try {
+            const sig = await generateHmacSignature(method, url, ts, nonce, config.data);
+            config.headers['x-hp-sig'] = sig;
+            config.headers['x-hp-t'] = ts.toString();
+            config.headers['x-hp-nonce'] = nonce;
+        } catch {
+            config.headers['x-hp-sig'] = 'fallback';
+            config.headers['x-hp-t'] = ts.toString();
+            config.headers['x-hp-nonce'] = nonce;
+        }
 
-                // --- 2. SEARCH SECURE PROXY ROUTING ---
-                if (url.includes('/search/agent')) {
-                    config.baseURL = '';
-                    config.url = '/api/proxy/search';
-                    return config;
-                }
+        // --- 1. LOCAL API ROUTING (Next.js server-side routes) ---
+        if (url.startsWith('/api/')) {
+            config.baseURL = '';
+            return config;
+        }
+
+        // --- 2. SEARCH SECURE PROXY ROUTING ---
+        if (url.includes('/search/agent')) {
+            config.baseURL = '';
+            config.url = '/api/proxy/search';
+            return config;
+        }
 
         if (url.includes('/search/multi')) {
             config.baseURL = '';
@@ -189,8 +204,6 @@ api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
         }
 
         // Keep /suggest on the Search Worker (autocomplete/suggestions only)
-        // NOTE: /trending is intentionally excluded here — it must route to the
-        // Content Worker below. Routing it to the Search Worker causes a 404.
         if (url.includes('/suggest')) {
             if (process.env.NEXT_PUBLIC_SEARCH_WORKER_URL) {
                 config.baseURL = process.env.NEXT_PUBLIC_SEARCH_WORKER_URL;
@@ -199,8 +212,8 @@ api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
         }
 
         // --- 2. CONTENT WORKER ROUTING (GET Only) ---
-        const method = config.method?.toLowerCase();
-        if (method === 'get' && (
+        const methodLower = (config.method || 'GET').toLowerCase();
+        if (methodLower === 'get' && (
             url.includes('/movies/') ||
             url.includes('/tv-series/') ||
             url.includes('/discover') ||
@@ -251,7 +264,7 @@ api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
                 config.headers['x-fingerprint'] = fp;
             }
         } catch (e) {
-            console.error('[API] Auth session fetch failed:', e);
+            // Mask logs in production
         }
 
         return config;

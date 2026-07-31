@@ -4,7 +4,7 @@ import { MovieMetadata } from "@/types/movie"
 import { usePrefetch } from "@/hooks/use-prefetch"
 import { useMediaModal } from "@/components/media-modal-provider"
 import { useKillSwitch } from "@/hooks/use-kill-switch"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { encodeShareToken } from "@/lib/obfuscation"
 import { haptics } from "@/lib/haptics"
 import { SmoothCorners } from "@lisse/react"
@@ -52,7 +52,28 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
     if (!data) return null;
 
     const posterPath = data.posterPath || data.backdropPath
-    const imageUrl = getTmdbImage(posterPath, 'w342')
+    const cleanPosterPath = posterPath ? (posterPath.startsWith('/') ? posterPath : `/${posterPath}`) : ""
+
+    const candidateUrls = useMemo(() => {
+        if (!cleanPosterPath) return []
+        if (cleanPosterPath.startsWith('http')) return [cleanPosterPath]
+
+        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        return [
+            `${WORKER_URL}/image/t/p/w342${cleanPosterPath}`,
+            `https://image.tmdb.org/t/p/w342${cleanPosterPath}`,
+            `https://image.tmdb.org/t/p/w500${cleanPosterPath}`,
+            `https://image.tmdb.org/t/p/w185${cleanPosterPath}`,
+        ]
+    }, [cleanPosterPath])
+
+    const [imgIdx, setImgIdx] = useState(0)
+    const imageUrl = candidateUrls[imgIdx] || candidateUrls[0] || null
+
+    const handleImgError = () => {
+        setImgIdx(prev => (prev + 1 < candidateUrls.length ? prev + 1 : prev))
+    }
+
     const type = data.type || "movie"
 
     const content = (
@@ -71,11 +92,13 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
             {/* Smooth Fade-In Poster Image */}
             {imageUrl && (
                 <img
+                    key={imageUrl}
                     src={imageUrl}
                     alt={data.title || "Poster"}
                     loading={priority ? "eager" : "lazy"}
                     decoding="async"
                     onLoad={() => setIsImageLoaded(true)}
+                    onError={handleImgError}
                     className={cn(
                         "w-full h-full object-cover transition-opacity duration-500 ease-out select-none pointer-events-none",
                         isImageLoaded ? "opacity-100" : "opacity-0"

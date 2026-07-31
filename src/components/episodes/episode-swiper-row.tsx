@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useRef, useState, useEffect, useCallback } from "react"
+import React, { useRef, useState, useEffect, useCallback, useMemo } from "react"
 import { Play } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getTmdbImage } from "@/lib/image-utils"
@@ -195,7 +195,24 @@ interface EpisodeCardWrapperProps {
 
 function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeason, onClick }: EpisodeCardWrapperProps) {
     const released = checkIsReleased(episode.airDate)
-    const episodeThumb = getTmdbImage(episode.stillPath, 'w342')
+
+    const cleanEpPath = episode.stillPath ? (episode.stillPath.startsWith('/') ? episode.stillPath : `/${episode.stillPath}`) : ""
+
+    const epCandidateUrls = useMemo(() => {
+        if (!cleanEpPath) return []
+        if (cleanEpPath.startsWith('http')) return [cleanEpPath]
+
+        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        return [
+            `${WORKER_URL}/image/t/p/w342${cleanEpPath}`,
+            `https://image.tmdb.org/t/p/w342${cleanEpPath}`,
+            `https://image.tmdb.org/t/p/w500${cleanEpPath}`,
+            `https://image.tmdb.org/t/p/original${cleanEpPath}`,
+        ]
+    }, [cleanEpPath])
+
+    const [epImgIdx, setEpImgIdx] = useState(0)
+    const episodeThumb = epCandidateUrls[epImgIdx] || epCandidateUrls[0] || null
 
     return (
         <div

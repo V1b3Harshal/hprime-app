@@ -340,21 +340,12 @@ export function VideoPlayer({
 
     const syncProgress = (time: number, duration: number) => {
         const currentSession = stateRef.current.sessionId;
-        if (!currentSession) return;
-
         const currentT = Math.floor(time);
         const totalD = Math.floor(duration);
 
-        api.put(`/v1/user/session/${currentSession}/progress`, {
-            currentTime: currentT,
-            totalDuration: totalD
-        }).catch(err => {
-            if (err?.response?.status !== 401) {
-                console.warn("Failed to sync progress to backend:", err);
-            }
-        });
-
         const completionPercentage = totalD > 0 ? Math.min((currentT / totalD) * 100, 100) : 0;
+
+        // 1. Instant Local Save (0ms Latency)
         addToContinueWatching({
             id: tmdbId,
             type,
@@ -378,7 +369,45 @@ export function VideoPlayer({
                 }
             }));
         }
+
+        // 2. Debounced Backend Cloud Sync (Every 20 Seconds)
+        if (currentSession) {
+            const now = Date.now();
+            if (now - stateRef.current.lastProgressUpdate >= 20000) {
+                stateRef.current.lastProgressUpdate = now;
+                api.put(`/v1/user/session/${currentSession}/progress`, {
+                    currentTime: currentT,
+                    totalDuration: totalD
+                }).catch(() => {});
+            }
+        }
     };
+
+    // Seek Delta Coordinator (Double-Tap 10s Rewind & Fast-Forward)
+    useEffect(() => {
+        const handleSeekDelta = (e: Event) => {
+            const customEvt = e as CustomEvent;
+            const delta = customEvt.detail?.delta || 0;
+            if (!delta) return;
+
+            stateRef.current.currentTime = Math.max(0, stateRef.current.currentTime + delta);
+
+            if (containerRef.current) {
+                const iframes = containerRef.current.querySelectorAll('iframe');
+                iframes.forEach(frame => {
+                    try {
+                        frame.contentWindow?.postMessage({
+                            type: 'HPRIME_PLAYER_SEEK_DELTA',
+                            delta
+                        }, '*');
+                    } catch {}
+                });
+            }
+        };
+
+        window.addEventListener('hprime-seek-delta', handleSeekDelta);
+        return () => window.removeEventListener('hprime-seek-delta', handleSeekDelta);
+    }, []);
 
     // Global Message Handler Coordinator
     useEffect(() => {

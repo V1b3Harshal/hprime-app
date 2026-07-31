@@ -1,4 +1,4 @@
-import { getTmdbImage } from "@/lib/image-utils"
+import { useState, useMemo } from "react"
 
 interface BlurredBackgroundProps {
     imageSrc: string
@@ -10,13 +10,32 @@ interface BlurredBackgroundProps {
  * 
  * Features:
  * - Viewport-locked fixed background container (will NOT scroll with page content)
- * - Ambient glow duplicate of key art (scale-boosted & blur-filtered) using standard HTML5 img
+ * - Ambient glow duplicate of key art (scale-boosted & blur-filtered) with auto-failover
  * - Horizontal left vignette mask to preserve text contrast
  * - Bottom vertical vignette mask to blend into the main black body flow
  * - Top header shadow vignette mask for navigation header readability
  */
 export function BlurredBackground({ imageSrc, alt = "" }: BlurredBackgroundProps) {
-    const imageUrl = getTmdbImage(imageSrc, 'w500') // Lightweight size loads instantly and blurs beautifully
+    const cleanPath = imageSrc ? (imageSrc.startsWith('/') ? imageSrc : `/${imageSrc}`) : ""
+
+    const candidateUrls = useMemo(() => {
+        if (!cleanPath) return []
+        if (cleanPath.startsWith('http')) return [cleanPath]
+
+        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        return [
+            `${WORKER_URL}/image/t/p/w500${cleanPath}`,
+            `https://image.tmdb.org/t/p/w500${cleanPath}`,
+            `https://image.tmdb.org/t/p/w342${cleanPath}`,
+        ]
+    }, [cleanPath])
+
+    const [imgIdx, setImgIdx] = useState(0)
+    const imageUrl = candidateUrls[imgIdx] || candidateUrls[0] || null
+
+    const handleImgError = () => {
+        setImgIdx(prev => (prev + 1 < candidateUrls.length ? prev + 1 : prev))
+    }
 
     if (!imageUrl) {
         return (
@@ -29,20 +48,21 @@ export function BlurredBackground({ imageSrc, alt = "" }: BlurredBackgroundProps
     return (
         <div className="fixed inset-0 w-full h-full pointer-events-none overflow-hidden" style={{ zIndex: -1 }}>
             <div className="relative w-full h-full bg-[#070707]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                    key={imageUrl}
                     src={imageUrl}
                     alt={alt}
+                    onError={handleImgError}
                     className="absolute inset-0 w-full h-full object-cover blur-[80px] scale-[1.15] opacity-[0.55]"
                 />
                 
-                {/* Left horizontal vignette: Softer to allow color spill across the viewport */}
+                {/* Left horizontal vignette */}
                 <div className="absolute inset-y-0 left-0 w-[45%] bg-gradient-to-r from-[#070707]/75 via-[#070707]/30 to-transparent" />
                 
-                {/* Bottom vertical vignette: Softer to blend but keep lower viewport colourful */}
+                {/* Bottom vertical vignette */}
                 <div className="absolute bottom-0 inset-x-0 h-[30%] bg-gradient-to-t from-[#070707] via-[#070707]/35 to-transparent" />
                 
-                {/* Top vignette: Softer to blend navigation header */}
+                {/* Top vignette */}
                 <div className="absolute top-0 inset-x-0 h-[10%] bg-gradient-to-b from-[#070707]/40 to-transparent" />
             </div>
         </div>

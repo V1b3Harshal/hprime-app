@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { useMemo, useState, useEffect, useCallback } from "react"
 import { MediaItem, MediaType, getMediaTitle, isMovie } from "@/types/media"
 import { getTmdbImage } from "@/lib/image-utils"
 import { HeroSkeleton } from "@/components/skeletons/hero-skeleton"
@@ -22,9 +22,41 @@ interface HeroHeaderProps {
 
 export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPlay }: HeroHeaderProps) {
     const modal = useMediaModal()
-    const [dynamicLogo, setDynamicLogo] = React.useState<string | null>(null)
+    const [dynamicLogo, setDynamicLogo] = useState<string | null>(null)
+    const [currentImageIndex, setCurrentImageIndex] = useState(0)
 
-    React.useEffect(() => {
+    const rawPath = media?.backdropPath ||
+        (media as unknown as Record<string, unknown>)?.backdrop_path as string ||
+        media?.posterPath ||
+        (media as unknown as Record<string, unknown>)?.poster_path as string
+
+    const cleanPath = rawPath ? (rawPath.startsWith('/') ? rawPath : `/${rawPath}`) : ""
+
+    const candidateUrls = useMemo(() => {
+        if (!cleanPath) return []
+        if (cleanPath.startsWith('http')) return [cleanPath]
+
+        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        return [
+            `${WORKER_URL}/image/t/p/w1280${cleanPath}`,
+            `${WORKER_URL}/image/t/p/original${cleanPath}`,
+            `https://image.tmdb.org/t/p/w1280${cleanPath}`,
+            `https://image.tmdb.org/t/p/original${cleanPath}`,
+            `https://image.tmdb.org/t/p/w780${cleanPath}`,
+        ]
+    }, [cleanPath])
+
+    useEffect(() => {
+        setCurrentImageIndex(0)
+    }, [media?.id])
+
+    const activeBackdropUrl = candidateUrls[currentImageIndex] || candidateUrls[0] || ""
+
+    const handleImageError = useCallback(() => {
+        setCurrentImageIndex((prev) => (prev + 1 < candidateUrls.length ? prev + 1 : prev))
+    }, [candidateUrls.length])
+
+    useEffect(() => {
         setDynamicLogo(null)
         if (!media || !media.id) return
 
@@ -54,15 +86,28 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
     if (isLoading || !media) return <HeroSkeleton />
 
     const title = getMediaTitle(media, type)
-    const backdropUrl = getTmdbImage(
-        media.backdropPath ||
-        (media as unknown as Record<string, unknown>).backdrop_path as string ||
-        media.posterPath ||
-        (media as unknown as Record<string, unknown>).poster_path as string,
-        'w1280'
-    ) || ""
     const logoPathRaw = media.logoPath || (media as unknown as Record<string, unknown>).logo_path as string || dynamicLogo
-    const logoUrl = logoPathRaw ? getTmdbImage(logoPathRaw, 'w500') : null
+    const cleanLogoPath = logoPathRaw ? (logoPathRaw.startsWith('/') ? logoPathRaw : `/${logoPathRaw}`) : ""
+
+    const logoCandidateUrls = useMemo(() => {
+        if (!cleanLogoPath) return []
+        if (cleanLogoPath.startsWith('http')) return [cleanLogoPath]
+
+        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        return [
+            `${WORKER_URL}/image/t/p/w500${cleanLogoPath}`,
+            `${WORKER_URL}/image/t/p/original${cleanLogoPath}`,
+            `https://image.tmdb.org/t/p/w500${cleanLogoPath}`,
+            `https://image.tmdb.org/t/p/original${cleanLogoPath}`,
+        ]
+    }, [cleanLogoPath])
+
+    const [logoImgIdx, setLogoImgIdx] = useState(0)
+    const activeLogoUrl = logoCandidateUrls[logoImgIdx] || logoCandidateUrls[0] || null
+
+    const handleLogoError = () => {
+        setLogoImgIdx(prev => (prev + 1 < logoCandidateUrls.length ? prev + 1 : prev))
+    }
     const releaseDate = isMovie(media, type) ? media.releaseDate : media.firstAirDate
     const year = releaseDate ? releaseDate.substring(0, 4) : ""
     const rating = media.voteAverage > 0 ? media.voteAverage.toFixed(1) : null
@@ -78,27 +123,39 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                     className="relative h-[62dvh] sm:h-[64dvh] md:h-[65dvh] min-h-[380px] sm:min-h-[440px] max-h-[640px] landscape:h-[84vh] landscape:min-h-[280px] landscape:max-h-[460px] overflow-hidden rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none w-full border-none"
                 >
 
-                    {/* ── LAYER 1 · BACKDROP IMAGE (STEEP BOTTOM DISSOLVE) ───────────────── */}
-                    {backdropUrl && (
-                        <div
-                            className="absolute inset-0 z-0 bg-cover bg-center md:bg-top animate-in fade-in duration-1000"
+                    {/* ── LAYER 1 · BACKDROP IMAGE (AUTO-FAILOVER TO PREVENT BLANK BUG) ───────────────── */}
+                    {activeBackdropUrl && (
+                        <img
+                            key={activeBackdropUrl}
+                            src={activeBackdropUrl}
+                            alt={title || "Hero Backdrop"}
+                            onError={handleImageError}
+                            className="absolute inset-0 z-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-700 select-none pointer-events-none"
                             style={{
-                                backgroundImage: `url(${backdropUrl})`,
                                 WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
                                 maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
                             }}
                         />
                     )}
 
+                    {/* Ambient Glow */}
+                    <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-red-600/10 blur-[120px] rounded-full pointer-events-none" />
+
+                    {/* ── LAYER 2 · GRADIENT OVERLAYS ───────────────────────────────── */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/60 to-transparent z-10 pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0c]/90 via-[#0a0a0c]/40 to-transparent z-10 pointer-events-none" />
+
                     {/* ── LAYER 3 · CONTENT OVERLAY ─────────────────────────────────── */}
                     <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-4 sm:p-6 md:p-8 lg:p-12 lg:pl-[7.25rem] landscape:p-3 landscape:pb-4 landscape:pl-8">
                         <div className="w-full max-w-[620px] pointer-events-auto flex flex-col items-start gap-2.5 sm:gap-3 landscape:gap-2">
                             {/* Media logo / title */}
                             <div className="animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-100 fill-mode-both">
-                                {logoUrl ? (
+                                {activeLogoUrl ? (
                                     <img
-                                        src={logoUrl}
+                                        key={activeLogoUrl}
+                                        src={activeLogoUrl}
                                         alt={title || ""}
+                                        onError={handleLogoError}
                                         className="object-contain object-left drop-shadow-2xl w-auto max-w-[170px] sm:max-w-[220px] md:max-w-[300px] lg:max-w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px] landscape:h-[44px] landscape:max-w-[220px]"
                                     />
                                 ) : (
@@ -161,20 +218,21 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                                 )}
 
                                 <HeroMyListButton
-                                    id={String(media.id)}
+                                    id={media.id}
                                     type={type === 'tv' ? 'tv' : 'movie'}
-                                    title={title || ""}
+                                    title={title}
                                     posterPath={media.posterPath || undefined}
                                 />
 
                                 <HeroShareButton
-                                    id={String(media.id)}
+                                    id={media.id}
                                     type={type === 'tv' ? 'tv' : 'movie'}
-                                    title={title || ""}
+                                    title={title}
                                 />
                             </div>
                         </div>
                     </div>
+
                 </AppleSquirclePanel>
             </div>
         </div>

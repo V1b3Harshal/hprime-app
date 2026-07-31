@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 
-import React, { useState, useEffect, useRef, useMemo } from "react"
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Video as Youtube, Users, Clapperboard, PenTool, ArrowLeft, RefreshCw, AlertTriangle, PlayCircle, XCircle, Info, Download, Zap, Server, Crown, Link, Sparkles, Rocket, Flame, Activity, Globe, HelpCircle, Heart } from "lucide-react"
 import { trackEvent } from "@/lib/analytics"
 
@@ -577,24 +577,37 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         }
     }, [isOpen, mediaId, mediaType, selectedSeason, media])
 
-    const logoUrl = useMemo(() => {
+    const rawLogoPath = useMemo(() => {
         if (!media) return null
-        
         const logos = media.images?.logos || []
         if (logos.length > 0) {
             const enLogo = logos.find((img: any) => img.iso_639_1 === 'en') || logos[0]
-            if (enLogo && enLogo.file_path) {
-                return getTmdbImage(enLogo.file_path, 'w500')
-            }
+            if (enLogo && enLogo.file_path) return enLogo.file_path
         }
-        
-        const path = media.logoPath
-        if (path) {
-            return getTmdbImage(path, 'w500')
-        }
-        
-        return null
+        return media.logoPath || (media as unknown as Record<string, unknown>)?.logo_path as string || null
     }, [media])
+
+    const cleanLogoPath = rawLogoPath ? (rawLogoPath.startsWith('/') ? rawLogoPath : `/${rawLogoPath}`) : ""
+
+    const logoCandidateUrls = useMemo(() => {
+        if (!cleanLogoPath) return []
+        if (cleanLogoPath.startsWith('http')) return [cleanLogoPath]
+
+        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        return [
+            `https://image.tmdb.org/t/p/w500${cleanLogoPath}`,
+            `https://image.tmdb.org/t/p/original${cleanLogoPath}`,
+            `${WORKER_URL}/image/t/p/w500${cleanLogoPath}`,
+            `${WORKER_URL}/image/t/p/original${cleanLogoPath}`,
+        ]
+    }, [cleanLogoPath])
+
+    const [logoImgIdx, setLogoImgIdx] = useState(0)
+    const activeLogoUrl = logoCandidateUrls[logoImgIdx] || logoCandidateUrls[0] || null
+
+    const handleLogoError = () => {
+        setLogoImgIdx(prev => (prev + 1 < logoCandidateUrls.length ? prev + 1 : prev))
+    }
 
     const handleTakeOver = async () => {
         try {
@@ -677,18 +690,42 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     if (!isOpen) return null
 
     const backdropPath = media?.backdropPath || media?.posterPath
-    const imageUrl = getTmdbImage(backdropPath, "w1280")
+    const cleanModalPath = backdropPath ? (backdropPath.startsWith('/') ? backdropPath : `/${backdropPath}`) : ""
+
+    const modalCandidateUrls = useMemo(() => {
+        if (!cleanModalPath) return []
+        if (cleanModalPath.startsWith('http')) return [cleanModalPath]
+
+        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        return [
+            `https://image.tmdb.org/t/p/w1280${cleanModalPath}`,
+            `https://image.tmdb.org/t/p/original${cleanModalPath}`,
+            `${WORKER_URL}/image/t/p/w1280${cleanModalPath}`,
+            `${WORKER_URL}/image/t/p/original${cleanModalPath}`,
+            `https://image.tmdb.org/t/p/w780${cleanModalPath}`,
+        ]
+    }, [cleanModalPath])
+
+    const [modalImgIdx, setModalImgIdx] = useState(0)
+    const activeModalBackdropUrl = modalCandidateUrls[modalImgIdx] || modalCandidateUrls[0] || ""
+
+    const handleModalImgError = () => {
+        setModalImgIdx(prev => (prev + 1 < modalCandidateUrls.length ? prev + 1 : prev))
+    }
+
     const title = media ? (media.title || media.name || media.originalName || "Untitled") : ""
     const isMovie = mediaType === "movie"
     const trailer = media?.videos?.results?.find(v => v.type === 'Trailer' && v.site === 'YouTube')
 
     const renderTitle = () => {
-        if (logoUrl) {
+        if (activeLogoUrl) {
             return (
                 <div className="relative mb-2 w-full flex items-center justify-start select-none animate-in fade-in duration-300">
                     <img
-                        src={logoUrl}
+                        key={activeLogoUrl}
+                        src={activeLogoUrl}
                         alt={`${title} logo`}
+                        onError={handleLogoError}
                         className="object-contain object-left drop-shadow-2xl w-auto max-w-[200px] sm:max-w-[260px] md:max-w-[340px] lg:max-w-[400px] h-[40px] sm:h-[54px] md:h-[70px] lg:h-[86px]"
                     />
                 </div>
@@ -711,6 +748,27 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const target = typeof document !== 'undefined' ? document.getElementById('hprime-drawer-content') : null
     if (!target) return null
 
+    const handleNextEpisode = useCallback(() => {
+        if (isMovie || !seasonDetails?.episodes) return
+        const currentEpNum = playingEpisode?.episodeNumber || 1
+        const nextEp = seasonDetails.episodes.find(e => e.episodeNumber === currentEpNum + 1)
+        if (nextEp) {
+            setPlayingEpisode(nextEp)
+            setRefreshKey(k => k + 1)
+            if (media) {
+                addToContinueWatching({
+                    id: media.id,
+                    type: "tv",
+                    title: title,
+                    posterPath: media.posterPath || undefined,
+                    backdropPath: media.backdropPath || undefined,
+                    season: selectedSeason,
+                    episode: nextEp.episodeNumber
+                })
+            }
+        }
+    }, [isMovie, seasonDetails, playingEpisode, media, title, selectedSeason, addToContinueWatching])
+
     return createPortal(
         <div ref={modalRef} className="flex-1 flex flex-col min-h-0 relative overflow-hidden">
             {isCurrentlyPlaying && media ? (
@@ -722,6 +780,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                     selectedSeason={selectedSeason}
                     playingEpisode={playingEpisode}
                     handleClosePlayer={handleClosePlayer}
+                    onNextEpisode={handleNextEpisode}
                     providerDropdownRef={providerDropdownRef}
                     showProviderDropdown={showProviderDropdown}
                     setShowProviderDropdown={setShowProviderDropdown}
@@ -759,12 +818,15 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                         <div className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain">
                             {/* Hero Header Section */}
                             <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
-                                {/* Background Image */}
-                                {backdropPath && imageUrl ? (
-                                    <div
-                                        className="absolute inset-0 w-full h-full bg-cover bg-center md:bg-top animate-in fade-in duration-1000"
+                                {/* Background Image with Auto-Failover */}
+                                {activeModalBackdropUrl ? (
+                                    <img
+                                        key={activeModalBackdropUrl}
+                                        src={activeModalBackdropUrl}
+                                        alt={title || "Backdrop"}
+                                        onError={handleModalImgError}
+                                        className="absolute inset-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-700 select-none pointer-events-none"
                                         style={{
-                                            backgroundImage: `url(${imageUrl})`,
                                             WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
                                             maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
                                         }}

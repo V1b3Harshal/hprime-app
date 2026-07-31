@@ -44,6 +44,24 @@ interface UserContentContextType {
 
 const UserContentContext = createContext<UserContentContextType | undefined>(undefined)
 
+// Helper: Smart Resume Cutoff calculation
+const calculateSmartProgress = (watched?: number, total?: number, rawPct?: number) => {
+    const w = watched || 0
+    const t = total || 0
+    let pct = rawPct !== undefined ? rawPct : (t > 0 ? Math.min((w / t) * 100, 100) : 0)
+
+    // 1. Started < 60s or < 1% -> Treat as 0% (Start from beginning)
+    if (w < 60 || pct < 1) {
+        return { watched_duration: 0, total_duration: t, completion_percentage: 0 }
+    }
+    // 2. Stopped with < 3% remaining or >= 97% completion (credits) -> Mark 100% completed
+    if (pct >= 97 || (t > 0 && t - w <= 30)) {
+        return { watched_duration: 0, total_duration: t, completion_percentage: 100 }
+    }
+
+    return { watched_duration: w, total_duration: t, completion_percentage: Math.round(pct) }
+}
+
 function normalizeItem(raw: Record<string, unknown>): UserMediaItem {
     const contentId = String(raw.content_id || raw.contentId || raw.id || "")
     const type = (raw.content_type || raw.contentType || raw.media_type || raw.type || "movie") as "movie" | "tv"
@@ -60,11 +78,16 @@ function normalizeItem(raw: Record<string, unknown>): UserMediaItem {
         episode = parseInt(parts[2], 10)
     }
     
-    const completion_percentage = typeof raw.completion_percentage === "number"
+    const rawPct = typeof raw.completion_percentage === "number"
         ? raw.completion_percentage
         : typeof raw.progress === "number"
             ? raw.progress
             : 0
+
+    const watched = typeof raw.watched_duration === "number" ? raw.watched_duration : 0
+    const total = typeof raw.total_duration === "number" ? raw.total_duration : 0
+
+    const smart = calculateSmartProgress(watched, total, rawPct)
 
     return {
         id: rootId,
@@ -73,11 +96,11 @@ function normalizeItem(raw: Record<string, unknown>): UserMediaItem {
         posterPath: (raw.posterPath || raw.poster_path) as string | undefined,
         backdropPath: (raw.backdropPath || raw.backdrop_path) as string | undefined,
         type,
-        progress: completion_percentage,
-        watched_duration: typeof raw.watched_duration === "number" ? raw.watched_duration : undefined,
-        total_duration: typeof raw.total_duration === "number" ? raw.total_duration : undefined,
-        completion_percentage,
-        last_watched: raw.last_watched as string | undefined,
+        progress: smart.completion_percentage,
+        watched_duration: smart.watched_duration,
+        total_duration: smart.total_duration,
+        completion_percentage: smart.completion_percentage,
+        last_watched: (raw.last_watched || raw.updated_at || new Date().toISOString()) as string,
         season,
         episode,
     }
@@ -99,13 +122,39 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
     const myListIdSet = useRef<Set<string>>(new Set())
     const fetchCount = useRef(0)
 
+    // Load local storage items on initial mount for 0ms Instant Loading
+    useEffect(() => {
+        if (typeof window !== "undefined") {
+            try {
+                const saved = localStorage.getItem("hprime_cw_list_v2")
+                if (saved) {
+                    const parsed: UserMediaItem[] = JSON.parse(saved)
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        setContinueWatching(parsed)
+                        setLoadingCW(false)
+                    }
+                }
+            } catch {}
+        }
+    }, [])
+
+    // State updater helper that automatically persists to localStorage
+    const updateContinueWatchingState = useCallback((updater: (prev: UserMediaItem[]) => UserMediaItem[]) => {
+        setContinueWatching(prev => {
+            const next = updater(prev)
+            if (typeof window !== "undefined") {
+                try {
+                    localStorage.setItem("hprime_cw_list_v2", JSON.stringify(next))
+                } catch {}
+            }
+            return next
+        })
+    }, [])
+
     const fetchData = useCallback(async () => {
         if (!userId) {
-            setMyList([])
-            setContinueWatching([])
             setLoadingMyList(false)
             setLoadingCW(false)
-            myListIdSet.current = new Set()
             return
         }
 
@@ -125,9 +174,9 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
             if (tick === fetchCount.current) setLoadingMyList(false)
         }
 
-        // Fetch continue-watching (limit 20)
+        // Fetch continue-watching (limit 30)
         try {
-            const resp = await api.get("/v1/user/continue-watching?limit=20")
+            const resp = await api.get("/v1/user/continue-watching?limit=30")
             if (tick !== fetchCount.current) return
             const raw: Record<string, unknown>[] = resp.data?.data || resp.data || []
             
@@ -164,17 +213,15 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
 
                 return [...justStarted, ...reconciled]
                     .sort((a, b) => getTimestamp(b.last_watched) - getTimestamp(a.last_watched))
-                    .slice(0, 20)
+                    .slice(0, 30)
             }
 
-            // Server now returns title + poster_path + backdrop_path directly — no TMDB enrichment needed
-            // However, legacy items might be missing posterPath, so we enrich them in the background
+            updateContinueWatchingState(prev => reconcile(uniqueItems, prev))
+            setLoadingCW(false)
+
+            // Perform enrichment for legacy items missing posters in background
             const legacyItems = uniqueItems.filter(item => !item.posterPath)
             if (legacyItems.length > 0) {
-                // Set initial items with reconciliation so UI is instantly responsive (no blank poster lag)
-                setContinueWatching(prev => reconcile(uniqueItems, prev))
-
-                // Perform enrichment in background
                 Promise.allSettled(
                     legacyItems.map(async (item) => {
                         try {
@@ -198,37 +245,37 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
                     const enrichedMap = new Map<string, { posterPath?: string; backdropPath?: string; title?: string }>()
                     
                     for (const res of results) {
-                        if (res.status === 'fulfilled' && res.value) {
-                            enrichedMap.set(String(res.value.id), res.value)
+                        if (res.status === "fulfilled" && res.value && res.value.id) {
+                            enrichedMap.set(res.value.id, {
+                                posterPath: res.value.posterPath,
+                                backdropPath: res.value.backdropPath,
+                                title: res.value.title
+                            })
                         }
                     }
 
                     if (enrichedMap.size > 0) {
-                        setContinueWatching(prev => 
-                            prev.map(item => {
-                                const enriched = enrichedMap.get(String(item.id))
-                                if (enriched) {
-                                    return {
-                                        ...item,
-                                        posterPath: enriched.posterPath || item.posterPath,
-                                        backdropPath: enriched.backdropPath || item.backdropPath,
-                                        title: enriched.title || item.title
-                                    }
+                        updateContinueWatchingState(prev => prev.map(item => {
+                            const enriched = enrichedMap.get(String(item.id))
+                            if (enriched) {
+                                return {
+                                    ...item,
+                                    posterPath: item.posterPath || enriched.posterPath,
+                                    backdropPath: item.backdropPath || enriched.backdropPath,
+                                    title: item.title === "Untitled" && enriched.title ? enriched.title : item.title
                                 }
-                                return item
-                            })
-                        )
+                            }
+                            return item
+                        }))
                     }
                 })
-            } else {
-                setContinueWatching(prev => reconcile(uniqueItems, prev))
             }
         } catch (err) {
-            console.error("Failed to fetch continue watching, keeping existing data:", err)
+            console.warn("Failed to fetch continue watching, keeping existing data:", err)
         } finally {
             if (tick === fetchCount.current) setLoadingCW(false)
         }
-    }, [userId])
+    }, [userId, updateContinueWatchingState])
 
     useEffect(() => {
         fetchData()
@@ -247,7 +294,7 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
         const id = String(item.id)
         const inList = myListIdSet.current.has(id)
 
-        // Optimistic update
+        // Optimistic UI Update
         if (inList) {
             myListIdSet.current.delete(id)
             setMyList(prev => prev.filter(f => String(f.id) !== id))
@@ -258,20 +305,19 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
                 content_id: id,
                 title: item.title,
                 type: item.type,
-                posterPath: item.posterPath,
+                posterPath: item.posterPath
             }])
         }
 
         try {
-            await api.post(`/v1/user/watchlist/${id}`, {
+            await api.post("/v1/user/watchlist/toggle", {
+                contentId: id,
                 contentType: item.type,
                 title: item.title,
-                posterPath: item.posterPath || "",
+                posterPath: item.posterPath
             })
-            // No need to refetch
         } catch (err) {
             console.error("Failed to toggle watchlist:", err)
-            // Rollback
             if (inList) {
                 myListIdSet.current.add(id)
                 setMyList(prev => [...prev, {
@@ -288,7 +334,7 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
         }
     }, [])
 
-    // Optimistic: instantly push a just-watched item to the front of Continue Watching
+    // Optimistic: instantly push a just-watched item to Continue Watching with Local-First & Smart Cutoff
     const addToContinueWatching = useCallback((item: {
         id: string | number
         type: "movie" | "tv"
@@ -306,10 +352,15 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
             ? `${id}-${item.season}-${item.episode}`
             : id
 
-        setContinueWatching(prev => {
+        updateContinueWatchingState(prev => {
             const existing = prev.find(i => String(i.id) === id)
             
-            // Merge fields. Prefer new values, fall back to existing values.
+            const watched = item.watched_duration !== undefined ? item.watched_duration : existing?.watched_duration
+            const total = item.total_duration !== undefined ? item.total_duration : existing?.total_duration
+            const rawPct = item.completion_percentage !== undefined ? item.completion_percentage : existing?.completion_percentage
+
+            const smart = calculateSmartProgress(watched, total, rawPct)
+
             const mergedItem: UserMediaItem = {
                 id,
                 content_id: contentId,
@@ -317,26 +368,20 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
                 posterPath: item.posterPath || existing?.posterPath,
                 backdropPath: item.backdropPath || existing?.backdropPath,
                 type: item.type,
-                watched_duration: item.watched_duration !== undefined ? item.watched_duration : existing?.watched_duration,
-                total_duration: item.total_duration !== undefined ? item.total_duration : existing?.total_duration,
-                completion_percentage: item.completion_percentage !== undefined 
-                    ? item.completion_percentage 
-                    : (item.total_duration && item.watched_duration 
-                        ? Math.min((item.watched_duration / item.total_duration) * 100, 100) 
-                        : existing?.completion_percentage || 0),
+                watched_duration: smart.watched_duration,
+                total_duration: smart.total_duration,
+                completion_percentage: smart.completion_percentage,
+                progress: smart.completion_percentage,
                 last_watched: new Date().toISOString(),
                 season: item.season !== undefined ? item.season : existing?.season,
                 episode: item.episode !== undefined ? item.episode : existing?.episode,
             }
 
-            // Also keep standard 'progress' field synchronized with completion_percentage
-            mergedItem.progress = mergedItem.completion_percentage
-
-            // Remove any existing entry for this root ID, then prepend
+            // Remove any existing entry for this root ID, then prepend to top
             const filtered = prev.filter(i => String(i.id) !== id)
-            return [mergedItem, ...filtered].slice(0, 20)
+            return [mergedItem, ...filtered].slice(0, 30)
         })
-    }, [])
+    }, [updateContinueWatchingState])
 
     return (
         <UserContentContext.Provider value={{

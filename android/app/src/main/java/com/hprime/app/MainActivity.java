@@ -68,6 +68,42 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void applyTransientSystemBars() {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Window window = getWindow();
+                    if (window == null) return;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        android.view.WindowInsetsController controller = window.getInsetsController();
+                        if (controller != null) {
+                            controller.hide(android.view.WindowInsets.Type.statusBars() | android.view.WindowInsets.Type.navigationBars());
+                            controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                        }
+                    } else {
+                        window.getDecorView().setSystemUiVisibility(
+                            android.view.View.SYSTEM_UI_FLAG_FULLSCREEN |
+                            android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+                            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+                            android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+                            android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+                            android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                        );
+                    }
+                } catch (Exception ignored) {}
+            }
+        });
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            applyTransientSystemBars();
+        }
+    }
+
     public void setImmersiveFullscreen(final boolean enable) {
         runOnUiThread(new Runnable() {
             @Override
@@ -96,10 +132,14 @@ public class MainActivity extends BridgeActivity {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                             android.view.WindowInsetsController controller = window.getInsetsController();
                             if (controller != null) {
-                                controller.show(android.view.WindowInsets.Type.statusBars() | android.view.WindowInsets.Type.navigationBars());
+                                controller.hide(android.view.WindowInsets.Type.navigationBars());
+                                controller.show(android.view.WindowInsets.Type.statusBars());
+                                controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
                             }
                         } else {
                             window.getDecorView().setSystemUiVisibility(
+                                android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+                                android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
                                 android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
                                 android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
                                 android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
