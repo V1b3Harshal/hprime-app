@@ -42,6 +42,7 @@ export function MediaDetailPlayer({
     media,
     mediaType,
     isMovie,
+    title,
     selectedSeason,
     playingEpisode,
     handleClosePlayer,
