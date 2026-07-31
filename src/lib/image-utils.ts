@@ -1,26 +1,23 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
-
-const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz';
+export function getContentWorkerUrl(): string {
+    if (typeof import.meta !== 'undefined' && import.meta.env) {
+        return (import.meta.env.VITE_CONTENT_WORKER_URL as string) ||
+               (import.meta.env.NEXT_PUBLIC_CONTENT_WORKER_URL as string) ||
+               'https://content.hprime.xyz'
+    }
+    return 'https://content.hprime.xyz'
+}
 
 /**
- * Generates an instant, zero-latency TMDB CDN image URL.
- * Uses TMDB's free global Fastly/BunnyCDN infrastructure directly to preserve
- * Cloudflare Free Tier daily worker limits and eliminate proxy hanging.
- * 
- * @param path - The TMDB image path (starting with /) or a full URL
- * @param size - TMDB size string (default: 'w500')
+ * Generates an instant CDN image URL.
+ * Uses Worker proxy first with direct TMDB CDN fallback.
  */
 export function getTmdbImage(path: string | null | undefined, size: string = 'w500'): string | null {
     if (!path) return null;
-
-    // If it's already a full URL (e.g. Supabase storage or external), return it
     if (path.startsWith('http')) return path;
 
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
-
-    // Direct TMDB CDN URL loads instantly without consuming Cloudflare Worker daily subrequest limits
-    return `https://image.tmdb.org/t/p/${size}${cleanPath}`;
+    const workerUrl = getContentWorkerUrl()
+    return `${workerUrl}/image/t/p/${size}${cleanPath}`;
 }
 
 /**

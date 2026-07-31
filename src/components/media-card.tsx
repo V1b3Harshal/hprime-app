@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils"
-import { getTmdbImage } from "@/lib/image-utils"
+import { getTmdbImage, getContentWorkerUrl } from "@/lib/image-utils"
 import { MovieMetadata } from "@/types/movie"
 import { usePrefetch } from "@/hooks/use-prefetch"
 import { useMediaModal } from "@/components/media-modal-provider"
@@ -51,19 +51,20 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
 
     if (!data) return null;
 
-    const posterPath = data.posterPath || data.backdropPath
+    const rawData = data as unknown as Record<string, unknown>
+    const posterPath = data.posterPath || (rawData?.poster_path as string) || data.backdropPath || (rawData?.backdrop_path as string)
     const cleanPosterPath = posterPath ? (posterPath.startsWith('/') ? posterPath : `/${posterPath}`) : ""
 
     const candidateUrls = useMemo(() => {
         if (!cleanPosterPath) return []
         if (cleanPosterPath.startsWith('http')) return [cleanPosterPath]
 
-        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        const WORKER_URL = getContentWorkerUrl()
         return [
             `${WORKER_URL}/image/t/p/w342${cleanPosterPath}`,
             `https://image.tmdb.org/t/p/w342${cleanPosterPath}`,
+            `${WORKER_URL}/image/t/p/w500${cleanPosterPath}`,
             `https://image.tmdb.org/t/p/w500${cleanPosterPath}`,
-            `https://image.tmdb.org/t/p/w185${cleanPosterPath}`,
         ]
     }, [cleanPosterPath])
 

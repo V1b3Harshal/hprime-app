@@ -27,23 +27,8 @@ export const ConfigRow = memo(function ConfigRow({ config, onDataLoaded, initial
     useEffect(() => {
         const rowId = config.id || config.title;
 
-        // If we have initial items (even an empty array), we trust SSR and don't re-fetch
-        if (Array.isArray(initialItems) && initialItems.length > 0) {
-            console.log(`[ConfigRow] ${rowId}: Using SSR data (${initialItems.length} items)`);
-
-            // Only fire callback once per mount
-            if (onDataLoadedRef.current && initialItems.length > 0 && !hasLoadedInitial.current) {
-                hasLoadedInitial.current = true
-                onDataLoadedRef.current(initialItems)
-            }
-
-            // If we have initial items, we are definitely done loading
-            setIsLoading(false);
-            return
-        }
-
         const fetchData = async () => {
-            console.log(`[ConfigRow] ${rowId}: No SSR data, fetching client-side...`);
+            console.log(`[ConfigRow] ${rowId}: Fetching data...`);
             try {
                 setIsLoading(true)
 
@@ -88,9 +73,32 @@ export const ConfigRow = memo(function ConfigRow({ config, onDataLoaded, initial
             }
         }
 
+        // Listen for manual pull-to-refresh event
+        const handleRefresh = () => {
+            fetchData()
+        }
+        window.addEventListener("hprime:refresh-data", handleRefresh)
+
+        // If we have initial items (even an empty array), we trust SSR and don't re-fetch on mount
+        if (Array.isArray(initialItems) && initialItems.length > 0) {
+            console.log(`[ConfigRow] ${rowId}: Using SSR data (${initialItems.length} items)`);
+
+            // Only fire callback once per mount
+            if (onDataLoadedRef.current && initialItems.length > 0 && !hasLoadedInitial.current) {
+                hasLoadedInitial.current = true
+                onDataLoadedRef.current(initialItems)
+            }
+
+            // If we have initial items, we are definitely done loading
+            setIsLoading(false);
+            return () => window.removeEventListener("hprime:refresh-data", handleRefresh)
+        }
+
         fetchData()
+
+        return () => window.removeEventListener("hprime:refresh-data", handleRefresh)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [config.id])
+    }, [config.endpoint, JSON.stringify(config.params), config.id, config.title, initialItems])
 
     if (isLoading) {
         return <RowSkeleton noPadding={noPadding} />

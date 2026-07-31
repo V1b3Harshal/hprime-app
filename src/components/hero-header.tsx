@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState, useEffect, useCallback } from "react"
 import { MediaItem, MediaType, getMediaTitle, isMovie } from "@/types/media"
-import { getTmdbImage } from "@/lib/image-utils"
+import { getTmdbImage, getContentWorkerUrl } from "@/lib/image-utils"
 import { HeroSkeleton } from "@/components/skeletons/hero-skeleton"
 import { HeroMyListButton } from "@/components/hero-my-list-button"
 import { HeroShareButton } from "@/components/hero-share-button"
@@ -36,11 +36,11 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
         if (!cleanPath) return []
         if (cleanPath.startsWith('http')) return [cleanPath]
 
-        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        const WORKER_URL = getContentWorkerUrl()
         return [
             `${WORKER_URL}/image/t/p/w1280${cleanPath}`,
-            `${WORKER_URL}/image/t/p/original${cleanPath}`,
             `https://image.tmdb.org/t/p/w1280${cleanPath}`,
+            `${WORKER_URL}/image/t/p/original${cleanPath}`,
             `https://image.tmdb.org/t/p/original${cleanPath}`,
             `https://image.tmdb.org/t/p/w780${cleanPath}`,
         ]
@@ -90,11 +90,11 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
         if (!cleanLogoPath) return []
         if (cleanLogoPath.startsWith('http')) return [cleanLogoPath]
 
-        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        const WORKER_URL = getContentWorkerUrl()
         return [
             `${WORKER_URL}/image/t/p/w500${cleanLogoPath}`,
-            `${WORKER_URL}/image/t/p/original${cleanLogoPath}`,
             `https://image.tmdb.org/t/p/w500${cleanLogoPath}`,
+            `${WORKER_URL}/image/t/p/original${cleanLogoPath}`,
             `https://image.tmdb.org/t/p/original${cleanLogoPath}`,
         ]
     }, [cleanLogoPath])
