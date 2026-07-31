@@ -416,37 +416,23 @@ export function MediaDetailPlayer({
                 )}
             </div>
 
-            {/* Double-Tap Rewind (-10s) Apple Squircle Ripple Indicator (Left Side) */}
+            {/* Double-Tap Rewind (-10s) Minimalist Indicator (Lower Left) */}
             {seekFeedback?.side === "left" && (
-                <div className="absolute left-10 top-1/2 -translate-y-1/2 z-30 pointer-events-none animate-in fade-in zoom-in-75 duration-150">
-                    <AppleSquirclePanel
-                        radius={24}
-                        bgColor="rgba(10,10,12,0.92)"
-                        strokeWidth={0}
-                        className="px-6 py-4 flex flex-col items-center justify-center gap-1.5 backdrop-blur-3xl text-white shadow-2xl scale-110"
-                    >
-                        <div className="flex items-center gap-1 text-red-500 animate-pulse">
-                            <RotateCcw className="w-7 h-7 stroke-[2.5]" />
-                        </div>
-                        <span className="text-xs font-black tracking-wider text-white uppercase font-mono">-{seekFeedback.seconds}s</span>
-                    </AppleSquirclePanel>
+                <div className="absolute left-14 bottom-16 z-30 pointer-events-none animate-in fade-in zoom-in-90 duration-150 flex flex-col items-center gap-1 text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
+                    <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/10 text-red-500">
+                        <RotateCcw className="w-5 h-5 stroke-[2.5] animate-pulse" />
+                    </div>
+                    <span className="text-xs font-black tracking-wider text-white font-mono drop-shadow">-{seekFeedback.seconds}s</span>
                 </div>
             )}
 
-            {/* Double-Tap Fast-Forward (+10s) Apple Squircle Ripple Indicator (Right Side) */}
+            {/* Double-Tap Fast-Forward (+10s) Minimalist Indicator (Lower Right) */}
             {seekFeedback?.side === "right" && (
-                <div className="absolute right-10 top-1/2 -translate-y-1/2 z-30 pointer-events-none animate-in fade-in zoom-in-75 duration-150">
-                    <AppleSquirclePanel
-                        radius={24}
-                        bgColor="rgba(10,10,12,0.92)"
-                        strokeWidth={0}
-                        className="px-6 py-4 flex flex-col items-center justify-center gap-1.5 backdrop-blur-3xl text-white shadow-2xl scale-110"
-                    >
-                        <div className="flex items-center gap-1 text-red-500 animate-pulse">
-                            <RotateCw className="w-7 h-7 stroke-[2.5]" />
-                        </div>
-                        <span className="text-xs font-black tracking-wider text-white uppercase font-mono">+{seekFeedback.seconds}s</span>
-                    </AppleSquirclePanel>
+                <div className="absolute right-14 bottom-16 z-30 pointer-events-none animate-in fade-in zoom-in-90 duration-150 flex flex-col items-center gap-1 text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
+                    <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/10 text-red-500">
+                        <RotateCw className="w-5 h-5 stroke-[2.5] animate-pulse" />
+                    </div>
+                    <span className="text-xs font-black tracking-wider text-white font-mono drop-shadow">+{seekFeedback.seconds}s</span>
                 </div>
             )}
 
@@ -509,8 +495,8 @@ export function MediaDetailPlayer({
             {!checking && !conflict && (
                 <div
                     className={cn(
-                        "absolute inset-x-0 top-0 z-20 pointer-events-none transition-all duration-300 ease-out pt-[max(14px,env(safe-area-inset-top,0px))] pb-3 px-8 sm:px-16 flex items-center justify-center bg-gradient-to-b from-black/90 via-black/40 to-transparent",
-                        showOverlay || showProviderDropdown ? "opacity-100 translate-y-0 scale-100" : "opacity-0 -translate-y-4 scale-95 pointer-events-none"
+                        "absolute inset-x-0 top-0 z-20 pointer-events-none transition-all duration-300 ease-in-out will-change-[opacity,transform] transform-gpu pt-[max(14px,env(safe-area-inset-top,0px))] pb-3 px-8 sm:px-16 flex items-center justify-center bg-gradient-to-b from-black/90 via-black/40 to-transparent",
+                        showOverlay || showProviderDropdown ? "opacity-100 translate-y-0 scale-100 pointer-events-auto" : "opacity-0 -translate-y-3 scale-98 pointer-events-none"
                     )}
                 >
                     {/* Floating Controls Row */}
@@ -551,7 +537,7 @@ export function MediaDetailPlayer({
                                 </button>
                             </AppleSquirclePanel>
 
-                            {/* Apple Squircle Provider Selector Server Modal (Borderless 4-Column Side-by-Side Grid, Fits 100% in Landscape Viewport) */}
+                            {/* Apple Squircle Provider Selector Server Modal */}
                             {showProviderDropdown && (
                                 <div className="fixed top-14 left-1/2 -translate-x-1/2 z-[250] w-[95vw] max-w-[560px] max-h-[72vh] shadow-2xl pointer-events-auto">
                                     <AppleSquirclePanel
@@ -585,7 +571,7 @@ export function MediaDetailPlayer({
                                                 </AppleSquirclePanel>
                                             </div>
 
-                                            {/* 4-Column Side-by-Side Grid (Ultra-compact vertical height for Landscape) */}
+                                            {/* 4-Column Side-by-Side Grid */}
                                             <div className="grid grid-cols-4 gap-2">
                                                 {availableProviders.map((p) => (
                                                     <AppleSquirclePanel
@@ -662,12 +648,12 @@ export function MediaDetailPlayer({
                             </button>
                         </AppleSquirclePanel>
 
-                        {/* 4. Borderless Apple Squircle Unmute / Sound Control Button */}
+                        {/* 4. Minimalist Apple Squircle Mute/Unmute Toggle Button */}
                         <AppleSquirclePanel
-                            radius={16}
+                            radius={14}
                             bgColor="rgba(12,12,14,0.9)"
                             strokeWidth={0}
-                            className="h-8 px-3.5 flex items-center justify-center backdrop-blur-2xl text-white shadow-2xl hover:scale-105 active:scale-95 transition-all w-auto cursor-pointer"
+                            className="h-8 w-8 flex items-center justify-center backdrop-blur-2xl text-white shadow-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer"
                         >
                             <button
                                 onClick={(e) => {
@@ -675,22 +661,22 @@ export function MediaDetailPlayer({
                                     haptics.medium()
                                     setIsMuted(prev => {
                                         const next = !prev
-                                        if (typeof window !== "undefined") {
-                                            window.dispatchEvent(new CustomEvent("hprime-audio-toggle", { detail: { muted: next } }))
+                                        const iframe = document.querySelector("iframe")
+                                        if (iframe?.contentWindow) {
+                                            iframe.contentWindow.postMessage({ type: "hprime-audio-toggle", muted: next }, "*")
                                         }
                                         return next
                                     })
                                     resetHideTimer()
                                 }}
-                                className="flex items-center gap-1.5 h-full text-xs font-bold relative"
-                                title={isMuted ? "Unmute Sound" : "Mute Sound"}
+                                className="w-full h-full flex items-center justify-center text-white"
+                                title={isMuted ? "Unmute" : "Mute"}
                             >
                                 {isMuted ? (
-                                    <VolumeX className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+                                    <VolumeX className="w-4 h-4 text-amber-400 animate-pulse" />
                                 ) : (
-                                    <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                                    <Volume2 className="w-4 h-4 text-emerald-400" />
                                 )}
-                                <span className="font-bold text-[11px] tracking-tight">{isMuted ? "Unmute" : "Sound"}</span>
                             </button>
                         </AppleSquirclePanel>
                     </div>
