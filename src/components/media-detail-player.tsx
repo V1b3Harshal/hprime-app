@@ -117,6 +117,69 @@ export function MediaDetailPlayer({
         }
     }, [])
 
+    // Native OS Media Session API (Android Lockscreen, Notification Shade & Bluetooth Earbud Controls)
+    useEffect(() => {
+        if (typeof window === "undefined" || !("mediaSession" in navigator)) return
+
+        const posterUrl = media?.posterPath 
+            ? (media.posterPath.startsWith('http') ? media.posterPath : `https://image.tmdb.org/t/p/w500${media.posterPath.startsWith('/') ? media.posterPath : '/' + media.posterPath}`)
+            : "https://hprime.xyz/logo.png"
+
+        const backdropUrl = media?.backdropPath
+            ? (media.backdropPath.startsWith('http') ? media.backdropPath : `https://image.tmdb.org/t/p/w1280${media.backdropPath.startsWith('/') ? media.backdropPath : '/' + media.backdropPath}`)
+            : posterUrl
+
+        const episodeTitle = playingEpisode?.name ? `S${selectedSeason} E${playingEpisode.episode_number}: ${playingEpisode.name}` : undefined
+        const subTitle = isMovie 
+            ? (media?.tagline || "HPrime Cinema") 
+            : (episodeTitle || `Season ${selectedSeason} Episode ${playingEpisode?.episode_number || 1}`)
+
+        try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: title || "HPrime Video",
+                artist: subTitle,
+                album: "HPrime",
+                artwork: [
+                    { src: posterUrl, sizes: "512x512", type: "image/png" },
+                    { src: backdropUrl, sizes: "1280x720", type: "image/png" },
+                ],
+            })
+
+            navigator.mediaSession.setActionHandler("play", () => {
+                const iframe = document.querySelector("iframe")
+                if (iframe?.contentWindow) {
+                    iframe.contentWindow.postMessage({ type: "play" }, "*")
+                }
+            })
+
+            navigator.mediaSession.setActionHandler("pause", () => {
+                const iframe = document.querySelector("iframe")
+                if (iframe?.contentWindow) {
+                    iframe.contentWindow.postMessage({ type: "pause" }, "*")
+                }
+            })
+
+            if (onNextEpisode) {
+                navigator.mediaSession.setActionHandler("nexttrack", () => {
+                    onNextEpisode()
+                })
+            }
+        } catch (e) {
+            console.warn("[MediaSession] Failed to set native OS metadata:", e)
+        }
+
+        return () => {
+            if (typeof window !== "undefined" && "mediaSession" in navigator) {
+                try {
+                    navigator.mediaSession.metadata = null
+                    navigator.mediaSession.setActionHandler("play", null)
+                    navigator.mediaSession.setActionHandler("pause", null)
+                    navigator.mediaSession.setActionHandler("nexttrack", null)
+                } catch {}
+            }
+        }
+    }, [media, title, isMovie, selectedSeason, playingEpisode, onNextEpisode])
+
     // Synchronize Android System Bars with Header Overlay state
     useEffect(() => {
         if (showOverlay) {
