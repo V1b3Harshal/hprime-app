@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import { createPortal } from "react-dom"
-import { ChevronDown, RefreshCw, AlertTriangle, XCircle, PlayCircle, X, RotateCcw, RotateCw } from "lucide-react"
+import { ChevronDown, RefreshCw, AlertTriangle, XCircle, PlayCircle, X, RotateCcw, RotateCw, Volume2, VolumeX } from "lucide-react"
 import { VideoPlayer } from "@/components/video-player"
 import { BackButton } from "@/components/ui/back-button"
 import { ScreenOrientation } from "@capacitor/screen-orientation"
@@ -68,6 +68,7 @@ export function MediaDetailPlayer({
     const [showBingeCard, setShowBingeCard] = useState(false)
     const [bingeCountdown, setBingeCountdown] = useState(5)
     const [isMounted, setIsMounted] = useState(false)
+    const [isMuted, setIsMuted] = useState(false)
     const hideTimerRef = useRef<NodeJS.Timeout | null>(null)
     const seekTimerRef = useRef<NodeJS.Timeout | null>(null)
     const bingeTimerRef = useRef<NodeJS.Timeout | null>(null)
@@ -658,6 +659,38 @@ export function MediaDetailPlayer({
                                         {refreshCount}
                                     </span>
                                 )}
+                            </button>
+                        </AppleSquirclePanel>
+
+                        {/* 4. Borderless Apple Squircle Unmute / Sound Control Button */}
+                        <AppleSquirclePanel
+                            radius={16}
+                            bgColor="rgba(12,12,14,0.9)"
+                            strokeWidth={0}
+                            className="h-8 px-3.5 flex items-center justify-center backdrop-blur-2xl text-white shadow-2xl hover:scale-105 active:scale-95 transition-all w-auto cursor-pointer"
+                        >
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation()
+                                    haptics.medium()
+                                    setIsMuted(prev => {
+                                        const next = !prev
+                                        if (typeof window !== "undefined") {
+                                            window.dispatchEvent(new CustomEvent("hprime-audio-toggle", { detail: { muted: next } }))
+                                        }
+                                        return next
+                                    })
+                                    resetHideTimer()
+                                }}
+                                className="flex items-center gap-1.5 h-full text-xs font-bold relative"
+                                title={isMuted ? "Unmute Sound" : "Mute Sound"}
+                            >
+                                {isMuted ? (
+                                    <VolumeX className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+                                ) : (
+                                    <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                                )}
+                                <span className="font-bold text-[11px] tracking-tight">{isMuted ? "Unmute" : "Sound"}</span>
                             </button>
                         </AppleSquirclePanel>
                     </div>
