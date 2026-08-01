@@ -350,11 +350,11 @@ export function MediaDetailPlayer({
             className="fixed inset-0 z-[99999] w-full h-full bg-black overflow-hidden select-none m-0 p-0 will-change-transform transform-gpu"
             style={{ transform: "translateZ(0)", backfaceVisibility: "hidden" }}
         >
-            {/* Branded Logo Splash — only on entry, landscape only */}
+            {/* Unified Branded Loader — logo + spinner, covers rotation + stream check + iframe load */}
             <div
                 className={cn(
-                    "absolute inset-0 z-10 flex items-center justify-center pointer-events-none transition-opacity duration-500 ease-out",
-                    isLandscapeReady && !isMounted && !isClosing ? "opacity-100" : "opacity-0"
+                    "absolute inset-0 z-10 flex flex-col items-center justify-center gap-8 pointer-events-none transition-opacity duration-500 ease-out",
+                    (isLandscapeReady && (!isMounted || checking)) && !isClosing ? "opacity-100" : "opacity-0"
                 )}
             >
                 <img
@@ -363,6 +363,7 @@ export function MediaDetailPlayer({
                     className="w-44 h-auto opacity-80 select-none"
                     draggable={false}
                 />
+                <RefreshCw className="w-5 h-5 text-white/30 animate-spin" />
             </div>
 
             {/* Inner content layer — fades in after rotation, fades out on close */}
@@ -379,10 +380,7 @@ export function MediaDetailPlayer({
             {/* 100% Full-Bleed Video iFrame Container */}
             <div className="absolute inset-0 w-full h-full z-0 flex items-center justify-center p-0 m-0 overflow-hidden">
                 {checking ? (
-                    <div className="flex flex-col items-center gap-3 z-10">
-                        <RefreshCw className="w-8 h-8 text-red-500 animate-spin" />
-                        <div className="text-white/40 text-xs font-semibold uppercase tracking-widest">Verifying Stream...</div>
-                    </div>
+                    null
                 ) : conflict ? (
                     <div className="flex flex-col items-center gap-5 max-w-sm text-center p-6 bg-zinc-950/90 backdrop-blur-xl border border-white/10 rounded-2xl z-10 shadow-2xl">
                         <div className="w-14 h-14 rounded-full bg-amber-500/10 flex items-center justify-center border border-amber-500/20">
