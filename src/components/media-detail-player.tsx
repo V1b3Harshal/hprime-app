@@ -73,11 +73,6 @@ export function MediaDetailPlayer({
     const lastTapTimeRef = useRef<number>(0)
     const lastTapXRef = useRef<number>(0)
 
-    useEffect(() => {
-        const timer = setTimeout(() => setIsMounted(true), 180)
-        return () => clearTimeout(timer)
-    }, [])
-
     // Force Native Android 180° Sensor-Landscape orientation & full immersive mode
     useEffect(() => {
         StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {})
@@ -100,19 +95,12 @@ export function MediaDetailPlayer({
             })
         })
 
+        // Fade in player UI after orientation lock completes smoothly (220ms)
+        const mountTimer = setTimeout(() => setIsMounted(true), 220)
+
         return () => {
             clearTimeout(timerId)
-            ScreenOrientation.lock({ orientation: "portrait" }).catch(() => {
-                ScreenOrientation.unlock().catch(() => {})
-            })
-
-            if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
-                try {
-                    (window.screen.orientation as any).lock("portrait").catch(() => {
-                        window.screen.orientation.unlock()
-                    })
-                } catch {}
-            }
+            clearTimeout(mountTimer)
 
             StatusBar.show().catch(() => {})
 

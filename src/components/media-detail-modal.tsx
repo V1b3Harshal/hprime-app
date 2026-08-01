@@ -639,21 +639,24 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         haptics.rigid()
         setIsClosingPlayer(true)
 
-        try {
-            await ScreenOrientation.lock({ orientation: "portrait" })
-        } catch {
+        // Step 1: Wait 200ms for player container to fade out to 100% solid black
+        setTimeout(async () => {
             try {
-                ScreenOrientation.unlock()
-            } catch { }
-        }
+                await ScreenOrientation.lock({ orientation: "portrait" })
+            } catch {
+                try {
+                    ScreenOrientation.unlock()
+                } catch { }
+            }
 
-        // Wait 380ms for native Android screen orientation rotation to complete 100% smoothly before unmounting player
-        setTimeout(() => {
-            setIsPlaying(false)
-            setPlayingEpisode(null)
-            setIsClosingPlayer(false)
-            refetch()
-        }, 380)
+            // Step 2: Wait 300ms for native screen rotation to complete in pitch-blackness before unmounting player
+            setTimeout(() => {
+                setIsPlaying(false)
+                setPlayingEpisode(null)
+                setIsClosingPlayer(false)
+                refetch()
+            }, 300)
+        }, 200)
     }, [refetch])
 
     // Intercept native back gesture / browser back button when video is playing
