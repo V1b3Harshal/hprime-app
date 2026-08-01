@@ -64,43 +64,45 @@ export function SingleDeviceModal() {
                 radius={24}
                 bgColor="rgba(14,14,18,0.96)"
                 strokeWidth={0}
-                className="w-full max-w-[420px] p-6 text-white shadow-2xl backdrop-blur-3xl flex flex-col items-center text-center gap-4 animate-in zoom-in-95 duration-200"
+                className="w-full max-w-[420px] p-6 text-white shadow-2xl backdrop-blur-3xl border border-white/10 animate-in zoom-in-95 duration-200"
             >
-                <div className="w-14 h-14 rounded-2xl bg-red-600/10 border border-red-500/20 flex items-center justify-center text-red-500 shadow-inner">
-                    <DeviceMobile className="w-7 h-7 stroke-[2.2] animate-pulse" />
-                </div>
+                <div className="flex flex-col items-center justify-center text-center gap-4 w-full">
+                    <div className="w-14 h-14 rounded-2xl bg-red-600/10 border border-red-500/20 flex items-center justify-center text-red-500 shadow-inner shrink-0">
+                        <DeviceMobile className="w-7 h-7 stroke-[2.2] animate-pulse" />
+                    </div>
 
-                <div className="space-y-1.5">
-                    <h3 className="text-lg font-black tracking-tight text-white">Account In Use On Another Device</h3>
-                    <p className="text-xs text-white/70 font-medium leading-relaxed">
-                        Your HPRIME account was accessed on <span className="font-bold text-red-400">{displacedInfo.activeDeviceName}</span>. Single-device enforcement allows 1 active session at a time.
-                    </p>
-                </div>
+                    <div className="space-y-1.5">
+                        <h3 className="text-lg font-black tracking-tight text-white">Account In Use On Another Device</h3>
+                        <p className="text-xs text-white/70 font-medium leading-relaxed">
+                            Your HPRIME account was accessed on <span className="font-bold text-red-400">{displacedInfo.activeDeviceName}</span>. Single-device enforcement allows 1 active session at a time.
+                        </p>
+                    </div>
 
-                <div className="w-full flex flex-col gap-2.5 pt-2">
-                    <AppleSquirclePanel
-                        radius={14}
-                        bgColor="#dc2626"
-                        strokeWidth={0}
-                        className="w-full h-11 transition-all hover:bg-red-700 active:scale-95 shadow-lg shadow-red-600/30 cursor-pointer"
-                    >
-                        <button
-                            disabled={isReclaiming}
-                            onClick={handleReclaimDevice}
-                            className="w-full h-full flex items-center justify-center gap-2 text-xs font-black text-white"
+                    <div className="w-full flex flex-col gap-2.5 pt-2">
+                        <AppleSquirclePanel
+                            radius={14}
+                            bgColor="#dc2626"
+                            strokeWidth={0}
+                            className="w-full h-11 transition-all hover:bg-red-700 active:scale-95 shadow-lg shadow-red-600/30 cursor-pointer"
                         >
-                            <ArrowsClockwise className={`w-4 h-4 ${isReclaiming ? "animate-spin" : ""}`} />
-                            {isReclaiming ? "Activating This Device..." : "Switch Active Session To This Device"}
-                        </button>
-                    </AppleSquirclePanel>
+                            <button
+                                disabled={isReclaiming}
+                                onClick={handleReclaimDevice}
+                                className="w-full h-full flex items-center justify-center gap-2 text-xs font-black text-white"
+                            >
+                                <ArrowsClockwise className={`w-4 h-4 ${isReclaiming ? "animate-spin" : ""}`} />
+                                {isReclaiming ? "Activating This Device..." : "Switch Active Session To This Device"}
+                            </button>
+                        </AppleSquirclePanel>
 
-                    <button
-                        onClick={handleSignOut}
-                        className="w-full py-2.5 text-xs font-bold text-white/50 hover:text-white flex items-center justify-center gap-1.5 transition-colors"
-                    >
-                        <SignOut className="w-3.5 h-3.5" />
-                        Sign Out
-                    </button>
+                        <button
+                            onClick={handleSignOut}
+                            className="w-full py-2.5 text-xs font-bold text-white/50 hover:text-white flex items-center justify-center gap-1.5 transition-colors"
+                        >
+                            <SignOut className="w-3.5 h-3.5" />
+                            Sign Out
+                        </button>
+                    </div>
                 </div>
             </AppleSquirclePanel>
         </div>

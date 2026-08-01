@@ -312,7 +312,8 @@ api.interceptors.response.use(
         const axiosError = error as AxiosError;
         const isLogoutRequest = axiosError.config?.url?.includes('/v1/auth/logout');
         const resData = axiosError.response?.data as Record<string, unknown> | undefined;
-        const isDisplaced = (axiosError.response?.status === 401 || axiosError.response?.status === 409) && resData?.code === 'SESSION_DISPLACED';
+        const isDisplaced = (axiosError.response?.status === 401 || axiosError.response?.status === 409) && 
+            (resData?.code === 'SESSION_DISPLACED' || resData?.code === 'SESSION_SUPERSEDED');
 
         if (isDisplaced && !isLogoutRequest) {
             console.warn('[API] Session displaced by another device:', resData?.activeDeviceName);
@@ -323,13 +324,6 @@ api.interceptors.response.use(
                         message: resData?.message || 'Your account was accessed on another device.'
                     }
                 }));
-            }
-        } else if (axiosError.response?.status === 401 && !isLogoutRequest) {
-            console.warn('[API] Received 401 Unauthorized from backend endpoint:', axiosError.config?.url)
-            if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('hprime:session_superseded', {
-                    detail: { reason: resData?.message || 'Logged in from another device' }
-                }))
             }
         }
 
