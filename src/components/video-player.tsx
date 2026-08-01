@@ -659,8 +659,9 @@ export function VideoPlayer({
 
     if (isLoading) {
         return (
-            <div className="flex aspect-video w-full items-center justify-center bg-black rounded-lg border border-white/10">
-                <Loader2 className="h-8 w-8 animate-spin text-white" />
+            <div className="flex flex-col gap-6 w-full h-full items-center justify-center bg-black">
+                <img src="/logo3.svg" alt="HPrime" className="w-36 h-auto opacity-70 select-none" draggable={false} />
+                <Loader2 className="h-5 w-5 animate-spin text-white/30" />
             </div>
         )
     }
