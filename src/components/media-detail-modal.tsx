@@ -811,34 +811,33 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
                     {media && (
                         <div
-                            className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain font-sans animate-in fade-in duration-500"
+                            className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain font-sans animate-in fade-in duration-500 bg-zinc-950"
                             onTouchStart={(e) => e.stopPropagation()}
                             onTouchMove={(e) => e.stopPropagation()}
                         >
-                            {/* Hero Header Section */}
-                            <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
-                                {/* Background Image with Auto-Failover */}
+                            {/* Unified Single-Screen Backdrop Background */}
+                            <div className="relative w-full min-h-[440px] md:min-h-[500px] shrink-0 pt-20 sm:pt-28 md:pt-36 pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden">
                                 {activeModalBackdropUrl ? (
                                     <img
                                         key={activeModalBackdropUrl}
                                         src={activeModalBackdropUrl}
                                         alt={title || "Backdrop"}
-                                        className="absolute inset-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-700 select-none pointer-events-none"
+                                        className="absolute inset-0 w-full h-[600px] object-cover object-center md:object-top animate-in fade-in duration-700 select-none pointer-events-none"
                                         style={{
-                                            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
-                                            maskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 45%, rgba(0,0,0,0.3) 75%, transparent 100%)',
+                                            maskImage: 'linear-gradient(to bottom, black 0%, black 45%, rgba(0,0,0,0.3) 75%, transparent 100%)',
                                         }}
                                     />
                                 ) : (
-                                    <div className="absolute inset-0 bg-zinc-900" />
+                                    <div className="absolute inset-0 bg-zinc-950" />
                                 )}
 
-                                {/* Modern Glass Gradient Overlays */}
-                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-t from-zinc-950/80 via-zinc-950/20 to-transparent" />
-                                <div className="absolute inset-0 w-[80%] pointer-events-none z-10 bg-gradient-to-r from-black/30 via-black/10 to-transparent" />
+                                {/* Single Seamless Atmosphere Overlays (Zero Seams) */}
+                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-b from-black/50 via-zinc-950/80 to-zinc-950" />
+                                <div className="absolute inset-0 w-[85%] pointer-events-none z-10 bg-gradient-to-r from-zinc-950/90 via-zinc-950/40 to-transparent" />
 
                                 {/* Hero Info Content Layer */}
-                                <div className="relative z-20 flex flex-col justify-end h-full w-full px-4 md:px-8 lg:px-12 pb-6 text-left">
+                                <div className="relative z-20 flex flex-col justify-end w-full text-left">
                                     <div className="w-full max-w-[95%] sm:max-w-[500px] lg:max-w-[700px] flex flex-col gap-2.5 z-20">
                                         {renderTitle()}
 
