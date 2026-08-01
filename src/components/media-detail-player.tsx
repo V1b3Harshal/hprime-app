@@ -74,7 +74,7 @@ export function MediaDetailPlayer({
     const lastTapXRef = useRef<number>(0)
 
     useEffect(() => {
-        const timer = setTimeout(() => setIsMounted(true), 25)
+        const timer = setTimeout(() => setIsMounted(true), 180)
         return () => clearTimeout(timer)
     }, [])
 
@@ -347,16 +347,17 @@ export function MediaDetailPlayer({
     return createPortal(
         <div
             className={cn(
-                "fixed inset-0 z-[99999] w-screen h-screen bg-black overflow-hidden flex items-center justify-center select-none m-0 p-0 cursor-pointer transition-opacity duration-300 ease-out will-change-transform transform-gpu",
+                "fixed inset-0 z-[99999] w-full h-full bg-black overflow-hidden flex items-center justify-center select-none m-0 p-0 cursor-pointer transition-opacity duration-300 ease-out will-change-transform transform-gpu",
                 isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"
             )}
+            style={{ transform: "translateZ(0)", backfaceVisibility: "hidden" }}
             onClick={(e) => {
                 if ((e.target as HTMLElement).closest(".pointer-events-auto")) return
                 handleGestureTouch(e.clientX)
             }}
         >
             {/* 100% Full-Bleed Video iFrame Container */}
-            <div className="absolute inset-0 w-full h-full w-[100vw] h-[100vh] z-0 flex items-center justify-center p-0 m-0 overflow-hidden">
+            <div className="absolute inset-0 w-full h-full z-0 flex items-center justify-center p-0 m-0 overflow-hidden">
                 {checking ? (
                     <div className="flex flex-col items-center gap-3 z-10">
                         <RefreshCw className="w-8 h-8 text-red-500 animate-spin" />
