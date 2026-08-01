@@ -350,13 +350,11 @@ export function MediaDetailPlayer({
             className="fixed inset-0 z-[99999] w-full h-full bg-black overflow-hidden select-none m-0 p-0 will-change-transform transform-gpu"
             style={{ transform: "translateZ(0)", backfaceVisibility: "hidden" }}
         >
-            {/* Branded Logo Splash — only visible in landscape, hidden during portrait rotation */}
+            {/* Branded Logo Splash — only on entry, landscape only */}
             <div
                 className={cn(
-                    "absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 pointer-events-none transition-opacity ease-out",
-                    isLandscapeReady && !isMounted ? "opacity-100 duration-500" : 
-                    isMounted && !isClosing ? "opacity-0 duration-500" :
-                    isClosing ? "opacity-100 duration-300" : "opacity-0 duration-0"
+                    "absolute inset-0 z-10 flex items-center justify-center pointer-events-none transition-opacity duration-500 ease-out",
+                    isLandscapeReady && !isMounted && !isClosing ? "opacity-100" : "opacity-0"
                 )}
             >
                 <img
@@ -365,10 +363,6 @@ export function MediaDetailPlayer({
                     className="w-44 h-auto opacity-80 select-none"
                     draggable={false}
                 />
-                {/* Subtle loading bar */}
-                <div className="w-24 h-[2px] rounded-full bg-white/10 overflow-hidden">
-                    <div className="h-full w-full bg-gradient-to-r from-transparent via-red-500 to-transparent animate-[shimmer_1.5s_ease-in-out_infinite] rounded-full" />
-                </div>
             </div>
 
             {/* Inner content layer — fades in after rotation, fades out on close */}
