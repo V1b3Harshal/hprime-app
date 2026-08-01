@@ -74,6 +74,7 @@ export function MediaDetailPlayer({
     const lastTapXRef = useRef<number>(0)
 
     // Force Native Android 180° Sensor-Landscape orientation & full immersive mode
+    // Key: the portal mounts as a solid black wall FIRST, then we rotate in darkness
     useEffect(() => {
         StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {})
         StatusBar.setStyle({ style: Style.Dark }).catch(() => {})
@@ -87,16 +88,22 @@ export function MediaDetailPlayer({
         enableImmersive()
         const timerId = setTimeout(enableImmersive, 300)
 
-        ScreenOrientation.lock({ orientation: "sensor-landscape" as any }).catch(() => {
-            ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
-                if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
-                    (window.screen.orientation as any).lock("landscape").catch(() => {})
-                }
+        // Wait 2 animation frames for the solid black wall to fully paint,
+        // THEN lock orientation so the rotation happens in total darkness
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                ScreenOrientation.lock({ orientation: "sensor-landscape" as any }).catch(() => {
+                    ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
+                        if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
+                            (window.screen.orientation as any).lock("landscape").catch(() => {})
+                        }
+                    })
+                })
             })
         })
 
-        // Fade in player UI after orientation lock completes smoothly (220ms)
-        const mountTimer = setTimeout(() => setIsMounted(true), 220)
+        // Fade in player content after rotation is fully complete (500ms gives Android plenty of time)
+        const mountTimer = setTimeout(() => setIsMounted(true), 500)
 
         return () => {
             clearTimeout(timerId)
@@ -334,16 +341,20 @@ export function MediaDetailPlayer({
 
     return createPortal(
         <div
-            className={cn(
-                "fixed inset-0 z-[99999] w-full h-full bg-black overflow-hidden flex items-center justify-center select-none m-0 p-0 cursor-pointer transition-opacity duration-300 ease-out will-change-transform transform-gpu",
-                isMounted && !isClosing ? "opacity-100" : "opacity-0 pointer-events-none"
-            )}
+            className="fixed inset-0 z-[99999] w-full h-full bg-black overflow-hidden select-none m-0 p-0 will-change-transform transform-gpu"
             style={{ transform: "translateZ(0)", backfaceVisibility: "hidden" }}
-            onClick={(e) => {
-                if ((e.target as HTMLElement).closest(".pointer-events-auto")) return
-                handleGestureTouch(e.clientX)
-            }}
         >
+            {/* Inner content layer — fades in after rotation, fades out on close */}
+            <div
+                className={cn(
+                    "absolute inset-0 w-full h-full flex items-center justify-center cursor-pointer transition-opacity duration-300 ease-out",
+                    isMounted && !isClosing ? "opacity-100" : "opacity-0"
+                )}
+                onClick={(e) => {
+                    if ((e.target as HTMLElement).closest(".pointer-events-auto")) return
+                    handleGestureTouch(e.clientX)
+                }}
+            >
             {/* 100% Full-Bleed Video iFrame Container */}
             <div className="absolute inset-0 w-full h-full z-0 flex items-center justify-center p-0 m-0 overflow-hidden">
                 {checking ? (
@@ -579,6 +590,8 @@ export function MediaDetailPlayer({
                     </div>
                 </div>
             )}
+            {/* Close inner content layer */}
+            </div>
         </div>,
         document.body
     )

@@ -639,7 +639,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         haptics.rigid()
         setIsClosingPlayer(true)
 
-        // Step 1: Wait 200ms for player container to fade out to 100% solid black
+        // Step 1: Wait 300ms for inner content to fade to opacity-0 (black wall stays solid)
         setTimeout(async () => {
             try {
                 await ScreenOrientation.lock({ orientation: "portrait" })
@@ -649,14 +649,14 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                 } catch { }
             }
 
-            // Step 2: Wait 300ms for native screen rotation to complete in pitch-blackness before unmounting player
+            // Step 2: Wait 400ms for native screen rotation to complete behind the solid black wall
             setTimeout(() => {
                 setIsPlaying(false)
                 setPlayingEpisode(null)
                 setIsClosingPlayer(false)
                 refetch()
-            }, 300)
-        }, 200)
+            }, 400)
+        }, 300)
     }, [refetch])
 
     // Intercept native back gesture / browser back button when video is playing
