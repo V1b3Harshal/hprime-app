@@ -55,25 +55,13 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
     const posterPath = data.posterPath || (rawData?.poster_path as string) || data.backdropPath || (rawData?.backdrop_path as string)
     const cleanPosterPath = posterPath ? (posterPath.startsWith('/') ? posterPath : `/${posterPath}`) : ""
 
-    const candidateUrls = useMemo(() => {
-        if (!cleanPosterPath) return []
-        if (cleanPosterPath.startsWith('http')) return [cleanPosterPath]
+    const imageUrl = useMemo(() => {
+        if (!cleanPosterPath) return null
+        if (cleanPosterPath.startsWith('http')) return cleanPosterPath
 
         const WORKER_URL = getContentWorkerUrl()
-        return [
-            `${WORKER_URL}/image/t/p/w342${cleanPosterPath}`,
-            `https://image.tmdb.org/t/p/w342${cleanPosterPath}`,
-            `${WORKER_URL}/image/t/p/w500${cleanPosterPath}`,
-            `https://image.tmdb.org/t/p/w500${cleanPosterPath}`,
-        ]
+        return `${WORKER_URL}/image/t/p/w342${cleanPosterPath}`
     }, [cleanPosterPath])
-
-    const [imgIdx, setImgIdx] = useState(0)
-    const imageUrl = candidateUrls[imgIdx] || candidateUrls[0] || null
-
-    const handleImgError = () => {
-        setImgIdx(prev => (prev + 1 < candidateUrls.length ? prev + 1 : prev))
-    }
 
     const type = data.type || "movie"
 
@@ -99,7 +87,6 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
                     loading={priority ? "eager" : "lazy"}
                     decoding="async"
                     onLoad={() => setIsImageLoaded(true)}
-                    onError={handleImgError}
                     className={cn(
                         "w-full h-full object-cover transition-opacity duration-500 ease-out select-none pointer-events-none",
                         isImageLoaded ? "opacity-100" : "opacity-0"
@@ -114,10 +101,13 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
                 </div>
             )}
 
+            {/* Subtle Glass Hover Shine */}
+            <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none z-10" />
+
             {/* Type Badge Overlay */}
             {(showTypeBadge || type === 'person') && (
                 <div
-                    className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-black/70 backdrop-blur-md rounded-md text-[9px] font-black text-white/90 uppercase tracking-wider z-20"
+                    className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-black/80 backdrop-blur-md rounded-md text-[9px] font-black text-white/90 uppercase tracking-wider z-20 shadow-md border border-white/10"
                 >
                     {type === 'person' ? 'PERSON' : type === 'tv' ? 'TV' : 'MOVIE'}
                 </div>
@@ -125,9 +115,9 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
 
             {/* Progress Bar overlay */}
             {realtimeProgress !== undefined && realtimeProgress > 0 && (
-                <div className="absolute bottom-2 left-2 right-2 h-1 bg-white/20 overflow-hidden z-20 rounded-full">
+                <div className="absolute bottom-2 left-2 right-2 h-1 bg-white/20 overflow-hidden z-20 rounded-full shadow-sm">
                     <div
-                        className="h-full bg-red-600 rounded-full"
+                        className="h-full bg-red-600 rounded-full shadow-[0_0_8px_rgba(220,38,38,0.8)]"
                         style={{ width: `${Math.max(realtimeProgress, 5)}%` }}
                     />
                 </div>
@@ -143,7 +133,7 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
                     haptics.light()
                     onClick?.();
                 }}
-                className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer", className)}
+                className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer active:scale-[0.97] transition-transform duration-150 ease-out active:opacity-90 select-none", className)}
             >
                 {content}
             </button>
@@ -166,7 +156,7 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
                 if (isBanned(data.id)) return;
                 prefetchMedia(data.type === 'tv' ? 'tv' : 'movie', data.id)
             }}
-            className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer", className)}
+            className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer active:scale-[0.97] transition-transform duration-150 ease-out active:opacity-90 select-none", className)}
         >
             {content}
         </a>

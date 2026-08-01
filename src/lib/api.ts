@@ -2,6 +2,7 @@ import axios, { AxiosAdapter, AxiosError, AxiosResponse, InternalAxiosRequestCon
 import { Capacitor } from '@capacitor/core';
 import { supabase } from '@/lib/supabase';
 import { getFingerprintSync, initFingerprint } from '@/lib/fingerprint';
+import { getDeviceIdSync } from '@/lib/device';
 import { generateHmacSignature, generateSecureNonce } from '@/lib/security';
 
 // Pre-warm fingerprint on module load (client-side only)
@@ -48,7 +49,7 @@ function getNormalizedBaseUrl(url: string, currentBaseUrl: string): string {
         url.includes('/tv/')
     );
     if (isContentWorkerRoute) {
-        return process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz';
+        return (import.meta.env.VITE_CONTENT_WORKER_URL as string) || 'https://content.hprime.xyz';
     }
     return currentBaseUrl;
 }
@@ -111,7 +112,7 @@ function writeCache(config: InternalAxiosRequestConfig, data: unknown) {
 }
 
 export const getApiBaseUrl = () => {
-    const envUrl = process.env.NEXT_PUBLIC_API_URL || '';
+    const envUrl = (import.meta.env.VITE_API_URL as string) || '';
     if (envUrl && !envUrl.includes('localhost')) {
         return envUrl;
     }
@@ -174,7 +175,8 @@ api.interceptors.request.use(
         const method = config.method || 'GET';
 
         try {
-            const sig = await generateHmacSignature(method, url, ts, nonce, config.data);
+            const token = await getValidToken();
+            const sig = await generateHmacSignature(method, url, ts, nonce, config.data, token);
             config.headers['x-hp-sig'] = sig;
             config.headers['x-hp-t'] = ts.toString();
             config.headers['x-hp-nonce'] = nonce;
@@ -205,8 +207,9 @@ api.interceptors.request.use(
 
         // Keep /suggest on the Search Worker (autocomplete/suggestions only)
         if (url.includes('/suggest')) {
-            if (process.env.NEXT_PUBLIC_SEARCH_WORKER_URL) {
-                config.baseURL = process.env.NEXT_PUBLIC_SEARCH_WORKER_URL;
+            const searchWorkerUrl = import.meta.env.VITE_SEARCH_WORKER_URL as string;
+            if (searchWorkerUrl) {
+                config.baseURL = searchWorkerUrl;
                 return config;
             }
         }
@@ -224,7 +227,7 @@ api.interceptors.request.use(
             url.includes('/movie/') ||
             url.includes('/tv/')
         )) {
-            const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL;
+            const WORKER_URL = (import.meta.env.VITE_CONTENT_WORKER_URL as string) || 'https://content.hprime.xyz';
             if (WORKER_URL) {
                 let workerPath = url;
                 if (url.includes('/movies/')) {
@@ -262,6 +265,10 @@ api.interceptors.request.use(
             const fp = getFingerprintSync();
             if (fp) {
                 config.headers['x-fingerprint'] = fp;
+            }
+            const deviceId = getDeviceIdSync();
+            if (deviceId) {
+                config.headers['x-hp-device-id'] = deviceId;
             }
         } catch (e) {
             // Mask logs in production
@@ -304,12 +311,24 @@ api.interceptors.response.use(
     (error: unknown) => {
         const axiosError = error as AxiosError;
         const isLogoutRequest = axiosError.config?.url?.includes('/v1/auth/logout');
+        const resData = axiosError.response?.data as Record<string, unknown> | undefined;
+        const isDisplaced = (axiosError.response?.status === 401 || axiosError.response?.status === 409) && resData?.code === 'SESSION_DISPLACED';
 
-        if (axiosError.response?.status === 401 && !isLogoutRequest) {
+        if (isDisplaced && !isLogoutRequest) {
+            console.warn('[API] Session displaced by another device:', resData?.activeDeviceName);
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('hprime:session-displaced', {
+                    detail: {
+                        activeDeviceName: resData?.activeDeviceName || 'Another Device',
+                        message: resData?.message || 'Your account was accessed on another device.'
+                    }
+                }));
+            }
+        } else if (axiosError.response?.status === 401 && !isLogoutRequest) {
             console.warn('[API] Received 401 Unauthorized from backend endpoint:', axiosError.config?.url)
             if (typeof window !== 'undefined') {
                 window.dispatchEvent(new CustomEvent('hprime:session_superseded', {
-                    detail: { reason: (axiosError.response?.data as Record<string, unknown>)?.message || 'Logged in from another device' }
+                    detail: { reason: resData?.message || 'Logged in from another device' }
                 }))
             }
         }

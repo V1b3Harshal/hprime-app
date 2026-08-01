@@ -202,7 +202,7 @@ function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeaso
         if (!cleanEpPath) return []
         if (cleanEpPath.startsWith('http')) return [cleanEpPath]
 
-        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        const WORKER_URL = (import.meta.env.VITE_CONTENT_WORKER_URL as string) || 'https://content.hprime.xyz'
         return [
             `${WORKER_URL}/image/t/p/w342${cleanEpPath}`,
             `https://image.tmdb.org/t/p/w342${cleanEpPath}`,

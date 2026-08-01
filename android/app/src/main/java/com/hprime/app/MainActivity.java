@@ -68,7 +68,7 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    private void applyTransientSystemBars() {
+    private void applyEdgeToEdgeWindow() {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -78,33 +78,41 @@ public class MainActivity extends BridgeActivity {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                         android.view.WindowInsetsController controller = window.getInsetsController();
                         if (controller != null) {
-                            controller.hide(android.view.WindowInsets.Type.statusBars() | android.view.WindowInsets.Type.navigationBars());
-                            controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                            controller.show(android.view.WindowInsets.Type.statusBars() | android.view.WindowInsets.Type.navigationBars());
                         }
+                        window.setDecorFitsSystemWindows(false);
                     } else {
                         window.getDecorView().setSystemUiVisibility(
-                            android.view.View.SYSTEM_UI_FLAG_FULLSCREEN |
-                            android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-                            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
                             android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
                             android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
                             android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                         );
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        window.setStatusBarColor(Color.TRANSPARENT);
+                        window.setNavigationBarColor(Color.TRANSPARENT);
                     }
                 } catch (Exception ignored) {}
             }
         });
     }
 
+    private boolean isImmersiveMode = false;
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
-            applyTransientSystemBars();
+            if (isImmersiveMode) {
+                setImmersiveFullscreen(true);
+            } else {
+                applyEdgeToEdgeWindow();
+            }
         }
     }
 
     public void setImmersiveFullscreen(final boolean enable) {
+        this.isImmersiveMode = enable;
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -129,22 +137,7 @@ public class MainActivity extends BridgeActivity {
                             );
                         }
                     } else {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                            android.view.WindowInsetsController controller = window.getInsetsController();
-                            if (controller != null) {
-                                controller.hide(android.view.WindowInsets.Type.navigationBars());
-                                controller.show(android.view.WindowInsets.Type.statusBars());
-                                controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                            }
-                        } else {
-                            window.getDecorView().setSystemUiVisibility(
-                                android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-                                android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
-                                android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
-                                android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
-                                android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                            );
-                        }
+                        applyEdgeToEdgeWindow();
                     }
                 } catch (Exception ignored) {}
             }
@@ -190,6 +183,15 @@ public class MainActivity extends BridgeActivity {
             webView.setVerticalScrollBarEnabled(false);
             webView.setHorizontalScrollBarEnabled(false);
             webView.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+
+            // Native App Feel: Disable long-press text selection popup menu on WebView
+            webView.setOnLongClickListener(new android.view.View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(android.view.View v) {
+                    return true; // Consume long-press event natively so selection callout never shows
+                }
+            });
+            webView.setLongClickable(false);
 
             // OWASP Hardening: Disable remote Chrome DevTools debugging in production release builds
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
@@ -290,16 +292,16 @@ public class MainActivity extends BridgeActivity {
                             return true;
                         }
 
-                        // 3. Main-frame navigation guard: prevent main app window from leaving app/stealth origins
+                        // 3. Main-frame navigation guard: prevent ad scripts from hijacking the top-level app window
                         if (request.isForMainFrame()) {
                             String currentUrl = view.getUrl();
                             String currentHost = (currentUrl != null) ? android.net.Uri.parse(currentUrl).getHost() : null;
 
+                            // Allow internal app navigation, backend API, Supabase, and Google OAuth
                             if (host != null && (
                                 (currentHost != null && host.equalsIgnoreCase(currentHost)) ||
+                                host.contains("eatt-peacch.sbs") ||
                                 host.contains("hprime.xyz") || 
-                                host.contains("eatt-peacch.sbs") || 
-                                host.contains("watchfree.net") || 
                                 host.contains("localhost") || 
                                 host.contains("127.0.0.1") || 
                                 host.contains("supabase.co") || 

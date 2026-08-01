@@ -22,6 +22,7 @@ interface SwiperRowProps {
     onItemClick?: (item: TVShow | Movie) => void
     noPadding?: boolean
     isPriorityRow?: boolean
+    enableLoop?: boolean
 }
 
 function getBrandGlow(title: string): string {
@@ -47,31 +48,78 @@ function getBrandGlow(title: string): string {
     return "from-white/[0.04] via-zinc-900/10 to-transparent"
 }
 
-export function SwiperRow({ title, items, type = "movie", className, isLoading, limit = 100, onItemClick, noPadding = false, isPriorityRow = false }: SwiperRowProps) {
+export function SwiperRow({ title, items, type = "movie", className, isLoading, limit = 100, onItemClick, noPadding = false, isPriorityRow = false, enableLoop = true }: SwiperRowProps) {
     const containerRef = React.useRef<HTMLDivElement>(null);
-    const [isBeginning, setIsBeginning] = React.useState(true);
-    const [isEnd, setIsEnd] = React.useState(false);
-    
     const modal = useMediaModal()
-
     const lastCardIndexRef = React.useRef(-1);
+    const isAdjustingRef = React.useRef(false);
+
+    const displayItems = React.useMemo(() => {
+        if (!items || items.length === 0) return []
+        const sliced = items.slice(0, limit)
+        // Enable 3x loop buffer if enableLoop is true and items >= 5
+        if (enableLoop && sliced.length >= 5) {
+            return [...sliced, ...sliced, ...sliced]
+        }
+        return sliced
+    }, [items, limit, enableLoop])
+
+    const isLooping = enableLoop && items && items.length >= 5
+
+    // Synchronously initialize scroll position to middle set B on initial render
+    React.useLayoutEffect(() => {
+        if (!isLooping) return
+        const el = containerRef.current
+        if (!el) return
+
+        const setInitialScroll = () => {
+            const singleSetWidth = el.scrollWidth / 3
+            if (singleSetWidth > 0) {
+                el.scrollLeft = singleSetWidth
+            }
+        }
+
+        setInitialScroll()
+        
+        // Double rAF fallback for initial layout rendering
+        const rafId = requestAnimationFrame(() => {
+            requestAnimationFrame(setInitialScroll)
+        })
+
+        return () => cancelAnimationFrame(rafId)
+    }, [isLooping, displayItems])
 
     const checkScroll = React.useCallback(() => {
         const el = containerRef.current
-        if (!el) return
-        setIsBeginning(el.scrollLeft <= 8)
-        setIsEnd(el.scrollWidth - el.clientWidth - el.scrollLeft <= 8)
+        if (!el || isAdjustingRef.current) return
+
+        const scrollLeft = el.scrollLeft
+
+        if (isLooping) {
+            const singleSetWidth = el.scrollWidth / 3
+            if (singleSetWidth > 0) {
+                if (scrollLeft <= singleSetWidth * 0.5) {
+                    isAdjustingRef.current = true
+                    el.scrollLeft += singleSetWidth
+                    requestAnimationFrame(() => { isAdjustingRef.current = false })
+                } else if (scrollLeft >= singleSetWidth * 1.5) {
+                    isAdjustingRef.current = true
+                    el.scrollLeft -= singleSetWidth
+                    requestAnimationFrame(() => { isAdjustingRef.current = false })
+                }
+            }
+        }
 
         // Trigger subtle haptic tick as user scrolls past each card in row
         const cardWidth = el.firstElementChild?.clientWidth || 140
-        const currentIndex = Math.round(el.scrollLeft / (cardWidth + 8))
+        const currentIndex = Math.round(scrollLeft / (cardWidth + 8))
         if (currentIndex !== lastCardIndexRef.current && lastCardIndexRef.current !== -1) {
             lastCardIndexRef.current = currentIndex
             haptics.soft()
         } else if (lastCardIndexRef.current === -1) {
             lastCardIndexRef.current = currentIndex
         }
-    }, [])
+    }, [isLooping])
 
     React.useEffect(() => {
         const el = containerRef.current
@@ -87,15 +135,13 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
             el.removeEventListener("scroll", checkScroll)
             window.removeEventListener("resize", checkScroll)
         }
-    }, [items, checkScroll])
+    }, [displayItems, checkScroll])
 
     if (isLoading) {
         return <RowSkeleton className={className} noPadding={noPadding} />
     }
 
     if (!items || items.length === 0) return null
-
-    const displayItems = items.slice(0, limit);
 
     return (
         <div className={cn(

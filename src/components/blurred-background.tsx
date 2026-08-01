@@ -22,7 +22,7 @@ export function BlurredBackground({ imageSrc, alt = "" }: BlurredBackgroundProps
         if (!cleanPath) return []
         if (cleanPath.startsWith('http')) return [cleanPath]
 
-        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
+        const WORKER_URL = (import.meta.env.VITE_CONTENT_WORKER_URL as string) || 'https://content.hprime.xyz'
         return [
             `${WORKER_URL}/image/t/p/w500${cleanPath}`,
             `https://image.tmdb.org/t/p/w500${cleanPath}`,

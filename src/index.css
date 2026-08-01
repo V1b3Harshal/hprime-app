@@ -27,6 +27,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 /* Prevent horizontal page overflow while allowing natural vertical scrolling */
 html {
   overflow-x: hidden;
@@ -35,14 +41,25 @@ html {
 body {
   overflow-x: hidden;
   overflow-y: auto;
-  min-h-screen: 100vh;
+  min-height: 100vh;
   -webkit-overflow-scrolling: touch;
 }
 
-/* Globally hide scrollbars across all browsers, Chromium WebViews, and mobile engines */
+/* Globally hide scrollbars and enforce native app non-selectable behavior */
 *, *::before, *::after, html, body, #root {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Allow text selection ONLY in input, textarea, and editable fields */
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
 }
 
 ::-webkit-scrollbar,

@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { createRootRoute, Outlet } from '@tanstack/react-router'
 import { SplashScreen } from '@capacitor/splash-screen'
+import { CapacitorUpdater } from '@capgo/capacitor-updater'
 import { AuthModal } from '../components/auth/AuthModal'
 import { UpdateBanner } from '../components/UpdateBanner'
+import { SingleDeviceModal } from '@/components/single-device-modal'
 import { AuthProvider } from '@/components/auth-provider'
 import { UserContentProvider } from '@/components/user-content-provider'
 import { PanelProvider } from '@/components/panel-provider'
@@ -21,9 +23,32 @@ function RootLayout() {
   useEffect(() => {
     // Hide native Android splash as soon as fully-styled App Shell is mounted
     SplashScreen.hide().catch(() => {})
+    CapacitorUpdater.notifyAppReady().catch(() => {})
+
+    // Global Native App Protection: Disable right-click, text selection callouts, & image dragging
+    const handleContextMenu = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return
+      }
+      e.preventDefault()
+    }
+
+    const handleDragStart = (e: DragEvent) => {
+      e.preventDefault()
+    }
+
+    document.addEventListener('contextmenu', handleContextMenu, { capture: true })
+    document.addEventListener('dragstart', handleDragStart, { capture: true })
+
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu, { capture: true })
+      document.removeEventListener('dragstart', handleDragStart, { capture: true })
+    }
   }, [])
+
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-[#E50914] selection:text-white animate-in fade-in duration-500 ease-out">
+    <div className="min-h-screen bg-background text-foreground select-none animate-in fade-in duration-500 ease-out">
       <AuthProvider>
         <UserContentProvider>
           <PanelProvider>
@@ -40,6 +65,7 @@ function RootLayout() {
                       </main>
                     </div>
                     <AuthModal />
+                    <SingleDeviceModal />
                     <UpdateBanner />
                   </SearchModalProvider>
                 </MediaModalProvider>

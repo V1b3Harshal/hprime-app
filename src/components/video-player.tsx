@@ -196,19 +196,16 @@ export function getProviderUrl(
     if (p.includes('vidlink')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
         let url = `https://vidlink.pro${embedPath}?cb=${cb}&autoplay=true&primaryColor=e50914&secondaryColor=170000&iconColor=e50914&icons=default&title=false&poster=true&player=jw`;
-        if (isTv) url += `&nextbutton=true`;
         if (progressInt > 0) url += `&startAt=${progressInt}`;
         return url;
     }
     if (p.includes('111movies')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        return `https://111movies.net${embedPath}?cb=${cb}`;
+        return `https://111movies.net${embedPath}?cb=${cb}&autoplay=1&muted=0`;
     }
     if (p.includes('vidsrc')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        let url = `https://vidsrc-embed.ru${embedPath}?cb=${cb}&autoplay=1`;
-        if (isTv) url += `&autonext=1`;
-        return url;
+        return `https://vidsrc-embed.ru${embedPath}?cb=${cb}&autoplay=1`;
     }
     if (p.includes('vixsrc')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
@@ -225,14 +222,12 @@ export function getProviderUrl(
     if (p.includes('vidking')) {
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
         let url = `https://www.vidking.net${embedPath}?cb=${cb}&autoPlay=true&color=e50914`;
-        if (isTv) url += `&nextEpisode=true&episodeSelector=true`;
         if (progressInt > 0) url += `&progress=${progressInt}`;
         return url;
     }
     if (p.includes('videasy')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
         let url = `https://player.videasy.net${embedPath}?cb=${cb}&color=e50914&overlay=true`;
-        if (isTv) url += `&nextEpisode=true&episodeSelector=true&autoplayNextEpisode=true`;
         if (progressInt > 0) url += `&progress=${progressInt}`;
         return url;
     }
@@ -248,7 +243,7 @@ export function getProviderUrl(
     }
     if (p.includes('vidrock')) {
         const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        let url = `https://vidrock.ru${embedPath}?cb=${cb}&autoplay=true&autonext=true&theme=e50914`;
+        let url = `https://vidrock.ru${embedPath}?cb=${cb}&autoplay=true&theme=e50914`;
         if (progressInt > 0) url += `&progress=${progressInt}`;
         return url;
     }
@@ -432,7 +427,7 @@ export function VideoPlayer({
 
                 if (parsed.currentTime > 0 && !stateRef.current.hasConfirmedPlayback) {
                     stateRef.current.hasConfirmedPlayback = true;
-                    if (process.env.NEXT_PUBLIC_POSTHOG_KEY && typeof window !== 'undefined') {
+                    if (import.meta.env.VITE_POSTHOG_KEY && typeof window !== 'undefined') {
                         posthog.capture('Playback Confirmed', {
                             provider,
                             media_title: mediaTitle,
@@ -449,7 +444,7 @@ export function VideoPlayer({
 
             if (parsed.genericError) {
                 console.error(`Provider error caught via postMessage:`, parsed.genericError);
-                if (process.env.NEXT_PUBLIC_POSTHOG_KEY && typeof window !== 'undefined') {
+                if (import.meta.env.VITE_POSTHOG_KEY && typeof window !== 'undefined') {
                     posthog.capture('Playback Failed', {
                         error_message: parsed.genericError,
                         provider,
@@ -468,15 +463,6 @@ export function VideoPlayer({
                 if (now - stateRef.current.lastProgressUpdate > 10000) {
                     stateRef.current.lastProgressUpdate = now;
                     syncProgress(parsed.currentTime, parsed.duration);
-                }
-            }
-
-            if (parsed.episodeChange && type === 'tv') {
-                const { season: s, episode: e } = parsed.episodeChange;
-                if (!isNaN(s) && !isNaN(e) && (s !== season || e !== episode)) {
-                    console.log(`Native Episode Change: S${s}E${e}`);
-                    stateRef.current.nativeEpisodeAdvance = true;
-                    onEpisodeChange?.(s, e);
                 }
             }
         };
@@ -596,73 +582,7 @@ export function VideoPlayer({
                 const cb = Math.floor(Math.random() * 10000000);
                 const streamUrl = getProviderUrl(provider, tmdbId, type, season, episode, cb, initialProgress);
 
-                const isVidsrc = streamUrl.includes('vidsrc');
-                const refPolicy = isVidsrc ? 'no-referrer' : 'no-referrer-when-downgrade';
-
-                const htmlShield = `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Player</title>
-  <style>
-    body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
-    iframe { border: 0; width: 100%; height: 100%; position: absolute; top: 0; left: 0; transform: translateZ(0); will-change: transform; }
-  </style>
-</head>
-<body>
-  <iframe 
-    id="inner-player"
-    src="${streamUrl}"
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-    referrerpolicy="${refPolicy}"
-  ></iframe>
-  <script>
-    // Neutralize popup ads spawned by third-party iframe providers
-    window.open = function() {
-      console.log('[HPRIME Shield] Neutralized provider popup ad');
-      return null;
-    };
-
-    document.addEventListener('fullscreenchange', () => {
-      window.parent.postMessage({
-        source: 'hprime_player_shield',
-        type: 'HPRIME_FULLSCREEN_TOGGLE',
-        isFullscreen: !!document.fullscreenElement
-      }, '*');
-    });
-
-    ['touchstart', 'click', 'mousemove', 'pointerdown'].forEach(function(evt) {
-      document.addEventListener(evt, function() {
-        window.parent.postMessage({
-          source: 'hprime_player_shield',
-          type: 'HPRIME_PLAYER_INTERACT'
-        }, '*');
-      }, { passive: true });
-    });
-
-    window.addEventListener('message', (event) => {
-      window.parent.postMessage({
-        source: 'hprime_player_shield',
-        origin: event.origin,
-        data: event.data
-      }, '*');
-    });
-  </script>
-</body>
-</html>`;
-
-                // Revoke old Blob URL before generating new one to prevent memory leaks
-                if (stateRef.current.blobUrl) {
-                    URL.revokeObjectURL(stateRef.current.blobUrl);
-                    stateRef.current.blobUrl = null;
-                }
-
-                const blob = new Blob([htmlShield], { type: 'text/html' });
-                const shieldBlobUrl = URL.createObjectURL(blob);
-                stateRef.current.blobUrl = shieldBlobUrl;
-
-                setEmbedUrl(shieldBlobUrl);
+                setEmbedUrl(streamUrl);
             } catch (err: any) {
                 if (isMounted) {
                     setError("Failed to load stream. Please try refreshing or switching providers.");
@@ -676,10 +596,6 @@ export function VideoPlayer({
 
         return () => {
             isMounted = false;
-            if (stateRef.current.blobUrl) {
-                URL.revokeObjectURL(stateRef.current.blobUrl);
-                stateRef.current.blobUrl = null;
-            }
         };
     }, [tmdbId, type, season, episode, provider, refreshKey]);
 
@@ -773,7 +689,7 @@ export function VideoPlayer({
                 key={`${refreshKey}-${provider}`}
                 src={finalUrl}
                 className="w-full h-full w-[100vw] h-[100vh] border-0 border-none outline-none ring-0 shadow-none transform-gpu m-0 p-0 absolute inset-0 object-cover"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; share; fullscreen *"
+                allow="accelerometer; autoplay *; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; share *"
                 loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"
             />

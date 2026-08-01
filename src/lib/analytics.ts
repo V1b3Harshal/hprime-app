@@ -1,7 +1,7 @@
 import posthog from 'posthog-js'
 
-const POSTHOG_KEY = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_POSTHOG_KEY) || process.env.NEXT_PUBLIC_POSTHOG_KEY
-const POSTHOG_HOST = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_POSTHOG_HOST) || process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com'
+const POSTHOG_KEY = (import.meta.env.VITE_POSTHOG_KEY as string) || ''
+const POSTHOG_HOST = (import.meta.env.VITE_POSTHOG_HOST as string) || 'https://us.i.posthog.com'
 
 let isInitialized = false
 
@@ -20,7 +20,7 @@ export function initAnalytics() {
                 },
                 loaded: () => {
                     isInitialized = true
-                    if (process.env.NODE_ENV === 'development') {
+                    if (import.meta.env.DEV) {
                         // ph.debug()
                     }
                 }

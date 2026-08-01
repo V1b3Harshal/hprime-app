@@ -11,6 +11,8 @@ import { signOutFromGoogle } from "@/lib/auth-helper"
 import { checkAndApplyUpdates } from "@/lib/auto-updater"
 import { api, API_BASE_URL } from "@/lib/api"
 
+import { getDeviceId, getDeviceInfo } from "@/lib/device"
+
 type AuthContextType = {
     user: User | null
     session: Session | null

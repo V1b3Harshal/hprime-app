@@ -1,6 +1,6 @@
 import React from "react"
 import { cn } from "@/lib/utils"
-import { PlayCircle, Maximize, ArrowLeft, Server, RefreshCw, Check } from "lucide-react"
+import { Play, Maximize, ArrowLeft, Server, RefreshCw, Check } from "lucide-react"
 
 export interface TourStep {
     id: string
@@ -91,8 +91,8 @@ export function PlayerTourBeacon({
                     <div className="flex items-center gap-2.5">
                         {step.iconType === "provider" && <Server className="w-5 h-5 text-orange-400 shrink-0" />}
                         {step.iconType === "fix" && <RefreshCw className="w-5 h-5 text-emerald-400 shrink-0" />}
-                        {step.iconType === "play_ad" && <PlayCircle className="w-5 h-5 text-red-500 shrink-0" />}
-                        {step.iconType === "fullscreen_back" && <Maximize className="w-5 h-5 text-sky-400 shrink-0" />}
+                        {step.iconType === "play_ad" && <Play className="w-5 h-5 text-red-500 shrink-0" />}
+                        {step.iconType === "fullscreen_back" && <Maximize className="w-5 h-5 text-purple-400 shrink-0" />}
                         <h4 className="font-bold text-sm tracking-tight text-white">{step.title}</h4>
                     </div>
                     <span className="text-[11px] font-semibold text-white/40 bg-white/5 px-2 py-0.5 rounded-full shrink-0">
@@ -102,9 +102,9 @@ export function PlayerTourBeacon({
 
                 {/* Unified Body Content (No Separators) */}
                 <div className="text-xs text-white/70 leading-relaxed">
-                    {step.iconType === "play_ad" ? (
-                        <p>
-                            If an ad pop-up opens on first tap, close it and tap <PlayCircle className="w-3.5 h-3.5 text-red-500 inline mx-0.5" /> <strong>Play</strong> again to start streaming.
+                    {step.id === "play_ad_instruction" ? (
+                        <p className="text-xs text-amber-400/90 font-medium bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20 mt-1">
+                            If an ad pop-up opens on first tap, close it and tap <Play className="w-3.5 h-3.5 text-red-500 inline mx-0.5" /> <strong>Play</strong> again to start streaming.
                         </p>
                     ) : step.iconType === "fullscreen_back" ? (
                         <p>

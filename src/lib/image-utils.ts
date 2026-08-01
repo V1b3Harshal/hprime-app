@@ -1,10 +1,5 @@
 export function getContentWorkerUrl(): string {
-    if (typeof import.meta !== 'undefined' && import.meta.env) {
-        return (import.meta.env.VITE_CONTENT_WORKER_URL as string) ||
-               (import.meta.env.NEXT_PUBLIC_CONTENT_WORKER_URL as string) ||
-               'https://content.hprime.xyz'
-    }
-    return 'https://content.hprime.xyz'
+    return (import.meta.env.VITE_CONTENT_WORKER_URL as string) || 'https://content.hprime.xyz'
 }
 
 /**
@@ -16,8 +11,8 @@ export function getTmdbImage(path: string | null | undefined, size: string = 'w5
     if (path.startsWith('http')) return path;
 
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    const workerUrl = getContentWorkerUrl()
-    return `${workerUrl}/image/t/p/${size}${cleanPath}`;
+    const WORKER_URL = getContentWorkerUrl();
+    return `${WORKER_URL}/image/t/p/${size}${cleanPath}`;
 }
 
 /**

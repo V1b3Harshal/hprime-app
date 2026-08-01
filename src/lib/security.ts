@@ -8,8 +8,13 @@
  * - Web Crypto HMAC-SHA256 Request Signing
  */
 
-const HMAC_SECRET = process.env.NEXT_PUBLIC_HMAC_SECRET || "hp_v2_secure_token_salt_99";
+const BASE_HMAC_SECRET = (import.meta.env.VITE_HMAC_SECRET as string) || "hp_v2_secure_token_salt_99";
 const EMPTY_BODY_HASH = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+export function getDynamicHmacSecret(sessionToken?: string | null): string {
+    if (!sessionToken) return BASE_HMAC_SECRET;
+    return computeSha256HexSync(`${BASE_HMAC_SECRET}:${sessionToken.substring(0, 32)}`);
+}
 
 /**
  * Generate cryptographically secure hex nonce using Web Crypto API
@@ -90,7 +95,8 @@ export async function generateHmacSignature(
     urlPath: string,
     timestamp: number,
     nonce: string,
-    bodyData?: unknown
+    bodyData?: unknown,
+    sessionToken?: string | null
 ): Promise<string> {
     try {
         let bodyHash = EMPTY_BODY_HASH;
@@ -111,10 +117,11 @@ export async function generateHmacSignature(
 
         const canonicalPath = canonicalizeUrl(urlPath);
         const canonicalString = `${method.toUpperCase()}\n${canonicalPath}\n${timestamp}\n${nonce}\n${bodyHash}`;
+        const activeSecret = getDynamicHmacSecret(sessionToken);
 
         if (typeof window !== 'undefined' && window.crypto?.subtle) {
             const encoder = new TextEncoder();
-            const keyData = encoder.encode(HMAC_SECRET);
+            const keyData = encoder.encode(activeSecret);
             const messageData = encoder.encode(canonicalString);
 
             const cryptoKey = await window.crypto.subtle.importKey(
@@ -130,7 +137,7 @@ export async function generateHmacSignature(
             return sigArray.map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
-        return computeSha256HexSync(`${canonicalString}:${HMAC_SECRET}`);
+        return computeSha256HexSync(`${canonicalString}:${activeSecret}`);
     } catch {
         return computeSha256HexSync(`${method}:${urlPath}:${timestamp}:${nonce}`);
     }

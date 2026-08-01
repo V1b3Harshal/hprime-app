@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils"
 import { BlueprintFrame } from "@/components/ui/decor-icon"
+import { Skeleton } from "@/components/ui/skeleton"
 
 /**
- * RowSkeleton — Pixel-accurate clone of SwiperRow.
+ * RowSkeleton — Pixel-accurate clone of SwiperRow/ConfigRow.
  * Matches live card dimensions, responsive sizing, squircle clipping, and zero layout shift.
  */
 export function RowSkeleton({ className, noPadding = false }: { className?: string, noPadding?: boolean }) {
@@ -17,7 +18,7 @@ export function RowSkeleton({ className, noPadding = false }: { className?: stri
                     
                     {/* Row Header Skeleton */}
                     <div className="flex items-center justify-between px-3 md:px-5 pt-1 pb-1">
-                        <div className="h-5 md:h-6 w-36 md:w-48 bg-zinc-800/90 rounded-md skeleton-box" />
+                        <Skeleton className="h-5 md:h-6 w-36 md:w-48 rounded-md" />
                     </div>
 
                     {/* Horizontal Card Row Skeleton (Exact SwiperRow responsive card widths & gap) */}
@@ -27,13 +28,12 @@ export function RowSkeleton({ className, noPadding = false }: { className?: stri
                                 key={i}
                                 className="flex-shrink-0 w-[calc((100%-1.0rem)/3)] max-w-[7rem] md:w-[calc((100%-3.0rem)/5)] md:max-w-[8.75rem] lg:w-[calc((100%-6.0rem)/7)] lg:max-w-[11.25rem] h-auto aspect-[2/3] snap-start relative overflow-visible font-sans py-2"
                             >
-                                <div className="w-full h-full aspect-[2/3] rounded-[14px] sm:rounded-[18px] bg-zinc-900/90 overflow-hidden shadow-lg skeleton-box flex flex-col justify-end p-2.5 sm:p-3">
-                                    {/* Card Inner Bottom Title & Rating Skeleton */}
+                                <Skeleton className="w-full h-full aspect-[2/3] rounded-[14px] sm:rounded-[18px] flex flex-col justify-end p-2.5 sm:p-3">
                                     <div className="w-full flex flex-col gap-1.5 z-10 pointer-events-none">
-                                        <div className="w-[85%] h-3.5 sm:h-4 bg-white/15 rounded-sm skeleton-box" />
-                                        <div className="w-[50%] h-2.5 sm:h-3 bg-white/10 rounded-sm skeleton-box" />
+                                        <Skeleton className="w-[85%] h-3.5 sm:h-4 rounded-sm bg-white/15" />
+                                        <Skeleton className="w-[50%] h-2.5 sm:h-3 rounded-sm bg-white/10" />
                                     </div>
-                                </div>
+                                </Skeleton>
                             </div>
                         ))}
                     </div>

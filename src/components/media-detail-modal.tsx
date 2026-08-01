@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
-import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Video as Youtube, Users, Clapperboard, PenTool, ArrowLeft, RefreshCw, AlertTriangle, PlayCircle, XCircle, Info, Download, Zap, Server, Crown, Link, Sparkles, Rocket, Flame, Activity, Globe, HelpCircle, Heart } from "lucide-react"
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
+import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Youtube, Users, Clapperboard, PenTool, ArrowLeft, RefreshCw, AlertTriangle, XCircle, Info, Download, Zap, Server, Crown, Link, Sparkles, Rocket, Flame, Activity, Globe, HelpCircle, Heart } from "lucide-react"
 import { trackEvent } from "@/lib/analytics"
 
 import { api, API_BASE_URL } from "@/lib/api"
 import axios from 'axios'
-import { getTmdbImage } from "@/lib/image-utils"
+import { getTmdbImage, getContentWorkerUrl } from "@/lib/image-utils"
 import { cn } from "@/lib/utils"
 import { formatShortDate, formatReleaseDate, isReleased, getAvailabilityDate } from "@/lib/date-utils"
 import { useUserContent, UserMediaItem } from "@/components/user-content-provider"
@@ -22,13 +22,11 @@ import { MediaDetailSkeleton } from "@/components/skeletons/media-detail-skeleto
 import { MediaDetailPlayer } from "@/components/media-detail-player"
 import { haptics } from "@/lib/haptics"
 import { ScreenOrientation } from "@capacitor/screen-orientation"
-import { BackButton } from "@/components/ui/back-button"
-import { Button } from "@/components/ui/button"
+
 import { BlueprintFrame } from "@/components/ui/decor-icon"
 
 import { createPortal } from "react-dom"
-import { EpisodeCard, EpisodeSkeletonCard } from "@/components/episodes/episode-card"
-import { VideoPlayer } from "@/components/video-player"
+
 import { getTabId } from "@/lib/tab-id"
 import { useKillSwitch } from "@/hooks/use-kill-switch"
 import { supabase } from "@/lib/supabase"
@@ -56,7 +54,7 @@ const PROVIDERS = [
         id: 'zxcstream',
         label: 'ZXCStream',
         badge: 'HLS',
-        icon: PlayCircle,
+        icon: Play,
     },
     {
         id: 'autoembed',
@@ -110,13 +108,13 @@ const PROVIDERS = [
         id: 'vidsrc',
         label: 'VidSrc',
         badge: 'Free',
-        icon: PlayCircle,
+        icon: Play,
     },
     {
         id: 'vidrock',
         label: 'VidRock',
         badge: 'Sync',
-        icon: PlayCircle,
+        icon: Play,
     },
     {
         id: '111movies',
@@ -295,9 +293,9 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
 
 
-    
 
-    
+
+
     const { user } = useAuth()
     const openAuthModal = useAuthModalStore((s) => s.openModal)
     const { continueWatching, addToContinueWatching, refetch } = useUserContent()
@@ -373,16 +371,29 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         checkConcurrency()
     }, [isPlaying, playingEpisode])
 
-    // Dropdowns click outside closer
+    // Dropdowns click outside closer (guarded against opening tap event)
     useEffect(() => {
-        const handleClickOutside = (e: MouseEvent) => {
+        if (!showProviderDropdown) return
+
+        const handleClickOutside = (e: Event) => {
             if (providerDropdownRef.current && !providerDropdownRef.current.contains(e.target as Node)) {
                 setShowProviderDropdown(false)
             }
         }
-        document.addEventListener('mousedown', handleClickOutside)
-        return () => document.removeEventListener('mousedown', handleClickOutside)
-    }, [])
+
+        const timer = setTimeout(() => {
+            document.addEventListener('pointerdown', handleClickOutside)
+            document.addEventListener('mousedown', handleClickOutside)
+            document.addEventListener('touchstart', handleClickOutside)
+        }, 150)
+
+        return () => {
+            clearTimeout(timer)
+            document.removeEventListener('pointerdown', handleClickOutside)
+            document.removeEventListener('mousedown', handleClickOutside)
+            document.removeEventListener('touchstart', handleClickOutside)
+        }
+    }, [showProviderDropdown])
 
     // Persist provider selection
     useEffect(() => {
@@ -397,10 +408,10 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         const currSeason = isMovie ? undefined : selectedSeason
         const currEpisode = isMovie ? undefined : playingEpisode?.episodeNumber
 
-        trackEvent('Player Modal Opened', { 
-            tmdb_id: media.id, 
-            media_type: mediaType, 
-            season_number: currSeason, 
+        trackEvent('Player Modal Opened', {
+            tmdb_id: media.id,
+            media_type: mediaType,
+            season_number: currSeason,
             episode_number: currEpisode,
             media_title: title,
             initial_provider: provider
@@ -588,27 +599,13 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         return media.logoPath || (media as unknown as Record<string, unknown>)?.logo_path as string || null
     }, [media])
 
-    const cleanLogoPath = rawLogoPath ? (rawLogoPath.startsWith('/') ? rawLogoPath : `/${rawLogoPath}`) : ""
-
-    const logoCandidateUrls = useMemo(() => {
-        if (!cleanLogoPath) return []
-        if (cleanLogoPath.startsWith('http')) return [cleanLogoPath]
-
-        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
-        return [
-            `https://image.tmdb.org/t/p/w500${cleanLogoPath}`,
-            `https://image.tmdb.org/t/p/original${cleanLogoPath}`,
-            `${WORKER_URL}/image/t/p/w500${cleanLogoPath}`,
-            `${WORKER_URL}/image/t/p/original${cleanLogoPath}`,
-        ]
-    }, [cleanLogoPath])
-
-    const [logoImgIdx, setLogoImgIdx] = useState(0)
-    const activeLogoUrl = logoCandidateUrls[logoImgIdx] || logoCandidateUrls[0] || null
-
-    const handleLogoError = () => {
-        setLogoImgIdx(prev => (prev + 1 < logoCandidateUrls.length ? prev + 1 : prev))
-    }
+    const activeLogoUrl = useMemo(() => {
+        if (!rawLogoPath) return null
+        if (rawLogoPath.startsWith('http')) return rawLogoPath
+        const clean = rawLogoPath.startsWith('/') ? rawLogoPath : `/${rawLogoPath}`
+        const WORKER_URL = getContentWorkerUrl()
+        return `${WORKER_URL}/image/t/p/w500${clean}`
+    }, [rawLogoPath])
 
     const handleTakeOver = async () => {
         try {
@@ -647,21 +644,22 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         } catch {
             try {
                 ScreenOrientation.unlock()
-            } catch {}
+            } catch { }
         }
 
+        // Wait 380ms for native Android screen orientation rotation to complete 100% smoothly before unmounting player
         setTimeout(() => {
             setIsPlaying(false)
             setPlayingEpisode(null)
             setIsClosingPlayer(false)
             refetch()
-            setTimeout(refetch, 1000)
-        }, 180)
+        }, 380)
     }, [refetch])
 
     // Intercept native back gesture / browser back button when video is playing
     useEffect(() => {
         if (isPlaying && typeof window !== 'undefined') {
+            (window as any).__hprimeActiveVideoCloseHandler = handleClosePlayer
             window.history.pushState({ hprimeVideoPlayer: true }, '')
 
             const handleVideoPopState = () => {
@@ -670,10 +668,11 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
             window.addEventListener('popstate', handleVideoPopState)
             return () => {
+                (window as any).__hprimeActiveVideoCloseHandler = null
                 window.removeEventListener('popstate', handleVideoPopState)
             }
         }
-    }, [isPlaying])
+    }, [isPlaying, handleClosePlayer])
 
     const handleEpisodeChange = (newSeason: number, newEpisode: number) => {
         setSelectedSeason(newSeason)
@@ -685,7 +684,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
             episodeNumber: newEpisode
         }
         setPlayingEpisode(finalEp)
-        
+
         if (media) {
             addToContinueWatching({
                 id: media.id,
@@ -706,26 +705,12 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const backdropPath = media?.backdropPath || media?.posterPath
     const cleanModalPath = backdropPath ? (backdropPath.startsWith('/') ? backdropPath : `/${backdropPath}`) : ""
 
-    const modalCandidateUrls = useMemo(() => {
-        if (!cleanModalPath) return []
-        if (cleanModalPath.startsWith('http')) return [cleanModalPath]
-
-        const WORKER_URL = process.env.NEXT_PUBLIC_CONTENT_WORKER_URL || 'https://content.hprime.xyz'
-        return [
-            `https://image.tmdb.org/t/p/w1280${cleanModalPath}`,
-            `https://image.tmdb.org/t/p/original${cleanModalPath}`,
-            `${WORKER_URL}/image/t/p/w1280${cleanModalPath}`,
-            `${WORKER_URL}/image/t/p/original${cleanModalPath}`,
-            `https://image.tmdb.org/t/p/w780${cleanModalPath}`,
-        ]
+    const activeModalBackdropUrl = useMemo(() => {
+        if (!cleanModalPath) return ""
+        if (cleanModalPath.startsWith('http')) return cleanModalPath
+        const WORKER_URL = getContentWorkerUrl()
+        return `${WORKER_URL}/image/t/p/w1280${cleanModalPath}`
     }, [cleanModalPath])
-
-    const [modalImgIdx, setModalImgIdx] = useState(0)
-    const activeModalBackdropUrl = modalCandidateUrls[modalImgIdx] || modalCandidateUrls[0] || ""
-
-    const handleModalImgError = () => {
-        setModalImgIdx(prev => (prev + 1 < modalCandidateUrls.length ? prev + 1 : prev))
-    }
 
     if (!isOpen) return null
 
@@ -734,30 +719,20 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const trailer = media?.videos?.results?.find(v => v.type === 'Trailer' && v.site === 'YouTube')
 
     const renderTitle = () => {
-        if (activeLogoUrl) {
-            return (
-                <div className="relative mb-2 w-full flex items-center justify-start select-none animate-in fade-in duration-300">
+        return (
+            <div
+                onClick={() => haptics.soft()}
+                className="relative min-h-[40px] sm:min-h-[54px] md:min-h-[70px] lg:min-h-[86px] flex items-end w-full mb-2 cursor-pointer active:scale-[0.97] transition-transform duration-150 ease-out active:opacity-90 select-none"
+            >
+                {activeLogoUrl ? (
                     <img
                         key={activeLogoUrl}
                         src={activeLogoUrl}
                         alt={`${title} logo`}
-                        onError={handleLogoError}
-                        className="object-contain object-left drop-shadow-2xl w-auto max-w-[200px] sm:max-w-[260px] md:max-w-[340px] lg:max-w-[400px] h-[40px] sm:h-[54px] md:h-[70px] lg:h-[86px]"
+                        className="object-contain object-left drop-shadow-2xl w-auto max-w-[200px] sm:max-w-[260px] md:max-w-[340px] lg:max-w-[400px] h-[40px] sm:h-[54px] md:h-[70px] lg:h-[86px] animate-in fade-in duration-300 pointer-events-none"
                     />
-                </div>
-            )
-        }
-
-        if (isDetailsLoading) {
-            return (
-                <div className="w-[50%] max-w-[250px] h-[40px] sm:h-[54px] md:h-[70px] lg:h-[86px] bg-white/10 animate-pulse rounded-md mb-2" />
-            )
-        }
-
-        return (
-            <h2 className="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-black text-white drop-shadow-2xl tracking-tighter leading-none select-none line-clamp-2 text-left w-full">
-                {title}
-            </h2>
+                ) : null}
+            </div>
         )
     }
 
@@ -822,7 +797,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                     {error && !media && (
                         <div className="flex flex-col items-center justify-center p-8 space-y-4 text-center">
                             <p className="text-red-500 font-semibold">{error}</p>
-                            <button 
+                            <button
                                 onClick={onClose}
                                 className="bg-white/10 hover:bg-white/20 text-white text-xs px-4 py-2 rounded-xl border border-white/10 transition-all"
                             >
@@ -832,7 +807,11 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                     )}
 
                     {media && (
-                        <div className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain">
+                        <div
+                            className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain font-sans animate-in fade-in duration-500"
+                            onTouchStart={(e) => e.stopPropagation()}
+                            onTouchMove={(e) => e.stopPropagation()}
+                        >
                             {/* Hero Header Section */}
                             <div className="h-[55dvh] sm:h-[60dvh] md:h-[65dvh] min-h-[380px] max-h-[620px] w-full relative shrink-0 overflow-hidden">
                                 {/* Background Image with Auto-Failover */}
@@ -841,17 +820,16 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                         key={activeModalBackdropUrl}
                                         src={activeModalBackdropUrl}
                                         alt={title || "Backdrop"}
-                                        onError={handleModalImgError}
                                         className="absolute inset-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-700 select-none pointer-events-none"
                                         style={{
                                             WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
-                                            maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                            maskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
                                         }}
                                     />
                                 ) : (
                                     <div className="absolute inset-0 bg-zinc-900" />
                                 )}
-                                
+
                                 {/* Modern Glass Gradient Overlays */}
                                 <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-t from-zinc-950/80 via-zinc-950/20 to-transparent" />
                                 <div className="absolute inset-0 w-[80%] pointer-events-none z-10 bg-gradient-to-r from-black/30 via-black/10 to-transparent" />
@@ -860,7 +838,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                 <div className="relative z-20 flex flex-col justify-end h-full w-full px-4 md:px-8 lg:px-12 pb-6 text-left">
                                     <div className="w-full max-w-[95%] sm:max-w-[500px] lg:max-w-[700px] flex flex-col gap-2.5 z-20">
                                         {renderTitle()}
-                                        
+
                                         {/* Quick Badges */}
                                         <div className="flex flex-wrap items-center gap-1.5 md:gap-2.5 text-[11px] sm:text-xs text-white/80">
                                             {isDetailsLoading ? (
@@ -871,55 +849,55 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                 </>
                                             ) : (
                                                 <>
-                                                     {media.genres && media.genres.length > 0 && (
-                                                         <BlueprintFrame offsetPx={10}>
-                                                             <span className="bg-zinc-950/80 text-white/90 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none font-bold text-[10px] uppercase tracking-wider select-none">
-                                                                 {media.genres[0].name}
-                                                             </span>
-                                                         </BlueprintFrame>
-                                                     )}
-                                                     
-                                                     {media.voteAverage ? (
-                                                         <BlueprintFrame offsetPx={10} linesColor="bg-amber-500/40" decorColor="stroke-amber-500 text-amber-500">
-                                                             <span className="flex items-center gap-1 sm:gap-1.5 bg-amber-500/10 text-yellow-400 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none font-bold select-none">
-                                                                 <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-yellow-400" />
-                                                                 <span>{media.voteAverage?.toFixed(1)}</span>
-                                                             </span>
-                                                         </BlueprintFrame>
-                                                     ) : null}
+                                                    {media.genres && media.genres.length > 0 && (
+                                                        <BlueprintFrame offsetPx={10}>
+                                                            <span className="bg-zinc-950/80 text-white/90 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none font-bold text-[10px] uppercase tracking-wider select-none">
+                                                                {media.genres[0].name}
+                                                            </span>
+                                                        </BlueprintFrame>
+                                                    )}
 
-                                                     {isMovie ? (
-                                                         media.runtime ? (
-                                                             <BlueprintFrame offsetPx={10}>
-                                                                 <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-medium">
-                                                                     <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                                                                     <span>
-                                                                         {Math.floor(media.runtime / 60)}h {media.runtime % 60}m
-                                                                     </span>
-                                                                 </span>
-                                                             </BlueprintFrame>
-                                                         ) : null
-                                                     ) : (
-                                                         media.numberOfSeasons ? (
-                                                             <BlueprintFrame offsetPx={10}>
-                                                                 <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-medium">
-                                                                     <Tv className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                                                                     <span>{media.numberOfSeasons} {media.numberOfSeasons === 1 ? 'Season' : 'Seasons'}</span>
-                                                                 </span>
-                                                             </BlueprintFrame>
-                                                         ) : null
-                                                     )}
+                                                    {media.voteAverage ? (
+                                                        <BlueprintFrame offsetPx={10} linesColor="bg-amber-500/40" decorColor="stroke-amber-500 text-amber-500">
+                                                            <span className="flex items-center gap-1 sm:gap-1.5 bg-amber-500/10 text-yellow-400 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none font-bold select-none">
+                                                                <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-yellow-400" />
+                                                                <span>{media.voteAverage?.toFixed(1)}</span>
+                                                            </span>
+                                                        </BlueprintFrame>
+                                                    ) : null}
 
-                                                     {(isMovie ? media.releaseDate : media.firstAirDate) ? (
-                                                         <BlueprintFrame offsetPx={10}>
-                                                             <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-mono font-medium">
-                                                                 <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                                                                 <span>
-                                                                     {formatReleaseDate(isMovie ? media.releaseDate : media.firstAirDate)}
-                                                                 </span>
-                                                             </span>
-                                                         </BlueprintFrame>
-                                                     ) : null}
+                                                    {isMovie ? (
+                                                        media.runtime ? (
+                                                            <BlueprintFrame offsetPx={10}>
+                                                                <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-medium">
+                                                                    <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                                    <span>
+                                                                        {Math.floor(media.runtime / 60)}h {media.runtime % 60}m
+                                                                    </span>
+                                                                </span>
+                                                            </BlueprintFrame>
+                                                        ) : null
+                                                    ) : (
+                                                        media.numberOfSeasons ? (
+                                                            <BlueprintFrame offsetPx={10}>
+                                                                <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-medium">
+                                                                    <Tv className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                                    <span>{media.numberOfSeasons} {media.numberOfSeasons === 1 ? 'Season' : 'Seasons'}</span>
+                                                                </span>
+                                                            </BlueprintFrame>
+                                                        ) : null
+                                                    )}
+
+                                                    {(isMovie ? media.releaseDate : media.firstAirDate) ? (
+                                                        <BlueprintFrame offsetPx={10}>
+                                                            <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-mono font-medium">
+                                                                <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                                <span>
+                                                                    {formatReleaseDate(isMovie ? media.releaseDate : media.firstAirDate)}
+                                                                </span>
+                                                            </span>
+                                                        </BlueprintFrame>
+                                                    ) : null}
                                                 </>
                                             )}
                                         </div>
@@ -955,9 +933,9 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                                 }
                                                             }}
                                                             className={cn(
-                                                                "relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2.5 rounded-none outline-none select-none overflow-hidden",
-                                                                isMediaAvailable 
-                                                                    ? "bg-red-950/30 text-red-100 font-semibold cursor-pointer" 
+                                                                "relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2.5 rounded-none outline-none select-none overflow-hidden active:scale-[0.96] transition-transform duration-150 ease-out active:opacity-90",
+                                                                isMediaAvailable
+                                                                    ? "bg-red-950/30 text-red-100 font-semibold cursor-pointer"
                                                                     : "bg-orange-950/30 text-orange-200/80 font-semibold cursor-not-allowed opacity-75"
                                                             )}
                                                         >
@@ -1047,11 +1025,11 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                             trailer ? "cursor-pointer" : "cursor-not-allowed opacity-50"
                                                         )}
                                                     >
-                                                         <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-14 rounded-full bg-amber-500/15 blur-xl" />
-                                                         <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0">
-                                                             <path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/>
-                                                             <path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                                                         </svg>
+                                                        <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-14 rounded-full bg-amber-500/15 blur-xl" />
+                                                        <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0">
+                                                            <path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z" />
+                                                            <path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                                                        </svg>
                                                     </button>
                                                 </BlueprintFrame>
                                                 <HeroMyListButton
@@ -1154,7 +1132,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                             <h2 className="text-white font-bold text-base md:text-lg lg:text-xl tracking-wide font-sans">
                                                 Episodes
                                             </h2>
-                                            
+
                                             <BlueprintFrame offsetPx={10} showDecorIcons={true}>
                                                 <div className="relative">
                                                     <select

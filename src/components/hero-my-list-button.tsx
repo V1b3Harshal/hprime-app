@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
-import { Bookmark, Loader2 } from "lucide-react"
+import { Bookmark, Loader2 as CircleNotch } from "lucide-react"
 import { useUserContent } from "@/hooks/use-user-content"
 import { cn } from "@/lib/utils"
 import { haptics } from "@/lib/haptics"
@@ -40,7 +40,7 @@ export function HeroMyListButton({ id, type, title, posterPath, className }: Her
                 onClick={handleToggle}
                 disabled={isMutating}
                 className={cn(
-                    "relative z-10 h-11 w-11 flex items-center justify-center bg-blue-950/30 text-blue-300 cursor-pointer rounded-none outline-none select-none overflow-hidden"
+                    "relative z-10 h-11 w-11 flex items-center justify-center bg-blue-950/30 text-blue-300 cursor-pointer rounded-none outline-none select-none overflow-hidden active:scale-95 transition-transform duration-150 ease-out active:opacity-90"
                 )}
                 title={active ? "Remove from My List" : "Add to My List"}
             >
@@ -48,9 +48,9 @@ export function HeroMyListButton({ id, type, title, posterPath, className }: Her
                 <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-14 rounded-full bg-cyan-500/15 blur-xl" />
 
                 {isMutating ? (
-                    <Loader2 className="size-5 text-blue-400 animate-spin opacity-60" />
+                    <CircleNotch className="size-5 text-blue-400 animate-spin opacity-60" />
                 ) : active ? (
-                    <Bookmark className="size-5 fill-blue-500 text-blue-400" />
+                    <Bookmark className="size-5 fill-blue-500 text-blue-400" weight="fill" />
                 ) : (
                     <Bookmark className="size-5 text-blue-300/80" />
                 )}

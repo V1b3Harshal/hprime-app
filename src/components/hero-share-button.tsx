@@ -6,6 +6,7 @@ import { sileo } from "@/lib/custom-toast"
 import { cn } from "@/lib/utils"
 import { encodeShareToken } from "@/lib/obfuscation"
 import { BlueprintFrame } from "@/components/ui/decor-icon"
+import { haptics } from "@/lib/haptics"
 
 interface HeroShareButtonProps {
     id: string | number
@@ -20,6 +21,7 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
     const handleShare = async (e: React.MouseEvent) => {
         e.preventDefault()
         e.stopPropagation()
+        haptics.light()
 
         const token = encodeShareToken(Number(id), type)
         const shareUrl = `${window.location.origin}/?s=${token}`
@@ -70,7 +72,7 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
                 type="button"
                 onClick={handleShare}
                 className={cn(
-                    "relative z-10 h-11 w-11 flex items-center justify-center bg-emerald-950/30 text-emerald-300 cursor-pointer rounded-none outline-none select-none overflow-hidden"
+                    "relative z-10 h-11 w-11 flex items-center justify-center bg-emerald-950/30 text-emerald-300 cursor-pointer rounded-none outline-none select-none overflow-hidden active:scale-95 transition-transform duration-150 ease-out active:opacity-90"
                 )}
                 title="Share"
             >

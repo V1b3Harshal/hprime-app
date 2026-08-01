@@ -17,9 +17,9 @@
       "statsUrl": ""
     },
     "SplashScreen": {
-      "launchShowDuration": 500,
-      "launchAutoHide": false,
-      "launchFadeOutDuration": 400,
+      "launchShowDuration": 1000,
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 300,
       "backgroundColor": "#09090b",
       "androidSplashResourceName": "splash",
       "showSpinner": false

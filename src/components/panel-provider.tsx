@@ -104,10 +104,10 @@ export function UnifiedDrawerShell() {
             role="dialog" 
             aria-modal="true"
         >
-            {/* Backdrop Dismiss Target without blur or tint */}
+            {/* Backdrop Dismiss Target */}
             <div 
                 className={cn(
-                    "fixed top-[calc(56px+env(safe-area-inset-top,0px))] md:top-[72px] bottom-0 left-0 right-0 bg-transparent transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
+                    "fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
                     isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                 )}
                 onClick={closeAllPanels}
@@ -121,6 +121,8 @@ export function UnifiedDrawerShell() {
                     "h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-72px)] max-h-[920px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
+                onTouchStart={(e) => e.stopPropagation()}
+                onTouchMove={(e) => e.stopPropagation()}
             >
                 {/* Active Scrollable Content Mount Target */}
                 <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-none border-none overscroll-contain" />
@@ -256,8 +258,10 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
         })
     }, [])
 
-    const goBack = useCallback(() => {
-        haptics.soft()
+    const goBack = useCallback((options?: { skipHaptics?: boolean }) => {
+        if (!options?.skipHaptics) {
+            haptics.soft()
+        }
         setHistoryStack(prev => {
             if (prev.length <= 1) return []
             return prev.slice(0, prev.length - 1)
@@ -286,18 +290,23 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
         }
     }, [])
 
-    // Capacitor Hardware Android Back Button Plugin Integration
+    // Global Native Android Hardware / Gesture Back Button Listener
     useEffect(() => {
-        if (typeof window === 'undefined') return
-
-        let cleanupFn: (() => void) | null = null
         let isMounted = true
+        let cleanupFn: (() => void) | null = null
 
         import('@capacitor/app').then(({ App }) => {
             if (!isMounted) return
             App.addListener('backButton', () => {
+                // Priority 1: If a video player is active, close the video player first (returns to media info modal)
+                if (typeof window !== 'undefined' && typeof (window as any).__hprimeActiveVideoCloseHandler === 'function') {
+                    (window as any).__hprimeActiveVideoCloseHandler()
+                    return
+                }
+
                 if (historyStack.length > 0) {
-                    goBack()
+                    // Skip JS haptic because Android OS already produces native back haptic tick
+                    goBack({ skipHaptics: true })
                     return
                 }
 
