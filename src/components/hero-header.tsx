@@ -93,7 +93,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                     radius={22}
                     topOnly={true}
                     bgColor="transparent"
-                    className="relative h-[62dvh] sm:h-[64dvh] md:h-[65dvh] min-h-[380px] sm:min-h-[440px] max-h-[640px] landscape:h-[84vh] landscape:min-h-[280px] landscape:max-h-[460px] overflow-hidden rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none w-full border-none"
+                    className="relative w-full min-h-[360px] sm:min-h-[440px] md:min-h-[500px] max-h-[620px] aspect-[16/10] sm:aspect-[21/9] overflow-hidden rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none border-none"
                 >
 
                     {/* ── LAYER 1 · BACKDROP IMAGE ───────────────── */}

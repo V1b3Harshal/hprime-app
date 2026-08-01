@@ -114,11 +114,13 @@ export function UnifiedDrawerShell() {
                 onTouchMove={(e) => e.preventDefault()}
             />
 
-            {/* Modal Body Container: Solid #09090b, borderless, rounded-none */}
+            {/* Modal Body Container */}
             <div 
                 className={cn(
                     "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none rounded-none bg-[#09090b] overflow-hidden overscroll-contain",
-                    "h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-72px)] max-h-[920px]",
+                    activePanel === 'media-detail' 
+                        ? "h-full max-h-full pt-0" 
+                        : "h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-72px)] max-h-[920px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
                 onTouchStart={(e) => e.stopPropagation()}

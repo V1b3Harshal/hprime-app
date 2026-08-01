@@ -822,7 +822,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                         key={activeModalBackdropUrl}
                                         src={activeModalBackdropUrl}
                                         alt={title || "Backdrop"}
-                                        className="absolute inset-0 w-full h-[600px] object-cover object-center md:object-top animate-in fade-in duration-700 select-none pointer-events-none"
+                                        className="absolute inset-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-700 select-none pointer-events-none"
                                         style={{
                                             WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 45%, rgba(0,0,0,0.3) 75%, transparent 100%)',
                                             maskImage: 'linear-gradient(to bottom, black 0%, black 45%, rgba(0,0,0,0.3) 75%, transparent 100%)',

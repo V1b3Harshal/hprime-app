@@ -680,15 +680,17 @@ export function VideoPlayer({
     return (
         <div
             ref={containerRef}
-            className="group absolute inset-0 bg-black flex items-center justify-center m-0 p-0 overflow-hidden w-full h-full w-[100vw] h-[100vh]"
+            className="group absolute inset-0 bg-black flex items-center justify-center m-0 p-0 overflow-hidden w-full h-full"
             style={{
-                contain: 'strict'
+                contain: 'strict',
+                transform: 'translateZ(0)',
+                backfaceVisibility: 'hidden'
             }}
         >
             <iframe
                 key={`${refreshKey}-${provider}`}
                 src={finalUrl}
-                className="w-full h-full w-[100vw] h-[100vh] border-0 border-none outline-none ring-0 shadow-none transform-gpu m-0 p-0 absolute inset-0 object-cover"
+                className="w-full h-full border-0 border-none outline-none ring-0 shadow-none transform-gpu m-0 p-0 absolute inset-0 object-cover"
                 allow="accelerometer; autoplay *; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; share *"
                 loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"
