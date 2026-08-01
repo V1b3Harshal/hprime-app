@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react"
 import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
-import { Smartphone as DeviceMobile, RefreshCw as ArrowsClockwise, LogOut as SignOut } from "lucide-react"
+import { RefreshCw as ArrowsClockwise, LogOut as SignOut } from "lucide-react"
 import { getDeviceId, getDeviceInfo } from "@/lib/device"
 import { api } from "@/lib/api"
 import { supabase } from "@/lib/supabase"
@@ -24,6 +24,21 @@ export function SingleDeviceModal() {
         return () => window.removeEventListener("hprime:session-displaced" as any, handleDisplaced as any)
     }, [])
 
+    // Prevent background scrolling while modal is active
+    useEffect(() => {
+        if (displacedInfo) {
+            document.body.style.overflow = "hidden"
+            document.body.style.touchAction = "none"
+        } else {
+            document.body.style.overflow = ""
+            document.body.style.touchAction = ""
+        }
+        return () => {
+            document.body.style.overflow = ""
+            document.body.style.touchAction = ""
+        }
+    }, [displacedInfo])
+
     if (!displacedInfo) return null
 
     const handleReclaimDevice = async () => {
@@ -41,7 +56,6 @@ export function SingleDeviceModal() {
 
             haptics.success()
             setDisplacedInfo(null)
-            // Reload page to refresh active queries
             window.location.reload()
         } catch (err) {
             haptics.error()
@@ -59,31 +73,41 @@ export function SingleDeviceModal() {
     }
 
     return (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl animate-in fade-in duration-300">
+        <div
+            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/85 backdrop-blur-2xl touch-none select-none overflow-hidden animate-in fade-in duration-500"
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
+        >
             <AppleSquirclePanel
-                radius={24}
-                bgColor="rgba(14,14,18,0.96)"
+                radius={28}
+                bgColor="rgba(12,12,16,0.98)"
                 strokeWidth={0}
-                className="w-full max-w-[420px] p-6 text-white shadow-2xl backdrop-blur-3xl border border-white/10 animate-in zoom-in-95 duration-200"
+                className="w-full max-w-[400px] p-7 text-white shadow-2xl backdrop-blur-3xl animate-in zoom-in-95 duration-400 ease-out"
             >
-                <div className="flex flex-col items-center justify-center text-center gap-4 w-full">
-                    <div className="w-14 h-14 rounded-2xl bg-red-600/10 border border-red-500/20 flex items-center justify-center text-red-500 shadow-inner shrink-0">
-                        <DeviceMobile className="w-7 h-7 stroke-[2.2] animate-pulse" />
-                    </div>
+                <div className="flex flex-col items-center justify-center text-center gap-5 w-full">
+                    {/* Clean standalone HPRIME Logo without icon box or borders */}
+                    <img
+                        src="/logo3.svg"
+                        alt="HPRIME Logo"
+                        className="h-10 w-auto object-contain drop-shadow-xl select-none pointer-events-none mb-1"
+                    />
 
-                    <div className="space-y-1.5">
-                        <h3 className="text-lg font-black tracking-tight text-white">Account In Use On Another Device</h3>
-                        <p className="text-xs text-white/70 font-medium leading-relaxed">
+                    <div className="space-y-2">
+                        <h3 className="text-xl font-black tracking-tight text-white leading-snug">
+                            Account In Use On Another Device
+                        </h3>
+                        <p className="text-xs text-white/70 font-medium leading-relaxed max-w-[320px] mx-auto">
                             Your HPRIME account was accessed on <span className="font-bold text-red-400">{displacedInfo.activeDeviceName}</span>. Single-device enforcement allows 1 active session at a time.
                         </p>
                     </div>
 
-                    <div className="w-full flex flex-col gap-2.5 pt-2">
+                    <div className="w-full flex flex-col gap-3 pt-2">
                         <AppleSquirclePanel
-                            radius={14}
+                            radius={16}
                             bgColor="#dc2626"
                             strokeWidth={0}
-                            className="w-full h-11 transition-all hover:bg-red-700 active:scale-95 shadow-lg shadow-red-600/30 cursor-pointer"
+                            className="w-full h-12 transition-all hover:bg-red-700 active:scale-95 shadow-lg shadow-red-600/30 cursor-pointer"
                         >
                             <button
                                 disabled={isReclaiming}
@@ -97,7 +121,7 @@ export function SingleDeviceModal() {
 
                         <button
                             onClick={handleSignOut}
-                            className="w-full py-2.5 text-xs font-bold text-white/50 hover:text-white flex items-center justify-center gap-1.5 transition-colors"
+                            className="w-full py-2.5 text-xs font-bold text-white/50 hover:text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                         >
                             <SignOut className="w-3.5 h-3.5" />
                             Sign Out
