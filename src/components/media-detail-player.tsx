@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import { createPortal } from "react-dom"
-import { ChevronDown as CaretDown, RefreshCw as ArrowsClockwise, AlertTriangle as Warning, XCircle, Play, X, RotateCcw as ArrowCounterClockwise, RotateCw as ArrowClockwise } from "lucide-react"
+import { ChevronDown as CaretDown, RefreshCw, RefreshCw as ArrowsClockwise, AlertTriangle as Warning, XCircle, Play, X, RotateCcw as ArrowCounterClockwise, RotateCw as ArrowClockwise } from "lucide-react"
 import { VideoPlayer } from "@/components/video-player"
 import { BackButton } from "@/components/ui/back-button"
 import { ScreenOrientation } from "@capacitor/screen-orientation"
