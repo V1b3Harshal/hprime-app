@@ -33,8 +33,7 @@ export function AuthModal() {
     try {
       if (provider === 'google') {
         const result = await signInWithGoogle()
-        // If native GoogleAuth or Supabase auth completed successfully, close modal
-        if (result && 'session' in result && result.session) {
+        if (result) {
           closeModal()
         }
       } else {
@@ -51,6 +50,7 @@ export function AuthModal() {
       console.error('OAuth sign-in error:', err)
       const msg = err instanceof Error ? err.message : 'Sign-in failed.'
       setErrorMsg(msg)
+    } finally {
       setLoading(false)
       clearTimeout(timer)
     }

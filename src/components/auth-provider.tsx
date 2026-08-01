@@ -122,8 +122,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 // If user logged in or token refreshed successfully
                 if (currentSession) {
                     updateLocalAuthState(currentSession)
+                    useAuthModalStore.getState().closeModal()
                     if (event === 'SIGNED_IN') {
-                        useAuthModalStore.getState().closeModal()
                         sileo.success({ title: "Welcome back!", description: `Signed in as ${currentSession.user?.email || 'User'}` })
                     }
                 } else {
