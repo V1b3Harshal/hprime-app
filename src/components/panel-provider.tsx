@@ -97,22 +97,25 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] px-0 pb-0 pointer-events-none touch-none overscroll-contain",
+                "fixed inset-0 z-[120] flex items-end justify-center px-0 pb-0 pointer-events-none touch-none overscroll-contain",
+                activePanel === 'media-detail' ? "pt-0" : "pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px]",
                 isOpen ? "visible" : "invisible"
             )}
             aria-labelledby="modal-title" 
             role="dialog" 
             aria-modal="true"
         >
-            {/* Backdrop Dismiss Target */}
-            <div 
-                className={cn(
-                    "fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
-                    isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-                )}
-                onClick={closeAllPanels}
-                onTouchMove={(e) => e.preventDefault()}
-            />
+            {/* Backdrop Dismiss Target — hidden for full-screen media-detail */}
+            {activePanel !== 'media-detail' && (
+                <div 
+                    className={cn(
+                        "fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
+                        isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+                    )}
+                    onClick={closeAllPanels}
+                    onTouchMove={(e) => e.preventDefault()}
+                />
+            )}
 
             {/* Modal Body Container */}
             <div 

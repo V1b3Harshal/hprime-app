@@ -816,20 +816,13 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                             onTouchStart={(e) => e.stopPropagation()}
                             onTouchMove={(e) => e.stopPropagation()}
                         >
-                            {/* Sticky Native Page Header */}
-                            <div className="sticky top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 md:px-12 py-3.5 pt-[calc(0.85rem+env(safe-area-inset-top,0px))] bg-zinc-950/80 backdrop-blur-xl border-b border-white/5 transition-all duration-300">
-                                <BackButton onClick={onClose} className="static h-9 px-2 bg-transparent hover:bg-transparent border-none shadow-none text-white/90 hover:text-white" />
-                                <div className="flex items-center gap-3">
-                                    <HeroShareButton
-                                        id={String(media.id)}
-                                        type={mediaType || "movie"}
-                                        title={title}
-                                    />
-                                </div>
+                            {/* Floating Back Button */}
+                            <div className="sticky top-0 left-0 right-0 z-50 flex items-center px-3 sm:px-5 py-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pointer-events-none">
+                                <BackButton onClick={onClose} className="static h-10 w-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-md border border-white/10 shadow-lg text-white/90 hover:text-white pointer-events-auto" />
                             </div>
 
                             {/* Unified Single-Screen Backdrop Background */}
-                            <div className="relative w-full min-h-[400px] md:min-h-[460px] shrink-0 pt-12 sm:pt-16 md:pt-24 pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden">
+                            <div className="relative w-full min-h-[420px] md:min-h-[480px] shrink-0 pt-4 sm:pt-8 md:pt-16 pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden -mt-14">
                                 {activeModalBackdropUrl ? (
                                     <img
                                         key={activeModalBackdropUrl}
