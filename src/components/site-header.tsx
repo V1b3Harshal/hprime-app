@@ -38,15 +38,11 @@ export function SiteHeader() {
         }
     }
 
-    const isMediaDetailOpen = activePanel === 'media-detail'
-
     return (
         <header
             className={cn(
-                "fixed top-0 left-0 right-0 z-[150] w-full select-none transition-all duration-300 ease-out",
-                isMediaDetailOpen
-                    ? "-translate-y-full opacity-0 pointer-events-none"
-                    : "translate-y-0 opacity-100 pointer-events-auto pt-[env(safe-area-inset-top,0px)] bg-gradient-to-b from-black/95 via-black/70 to-transparent backdrop-blur-[12px] border-none"
+                "fixed top-0 left-0 right-0 z-[150] w-full pointer-events-auto select-none",
+                "pt-[env(safe-area-inset-top,0px)] bg-gradient-to-b from-black/95 via-black/70 to-transparent backdrop-blur-[12px] border-none"
             )}
         >
             {/* Header Content */}

@@ -97,8 +97,7 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-[120] flex items-end justify-center px-0 pb-0 pointer-events-none touch-none overscroll-contain",
-                activePanel === 'media-detail' ? "pt-0" : "pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px]",
+                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] px-0 pb-0 pointer-events-none touch-none overscroll-contain",
                 isOpen ? "visible" : "invisible"
             )}
             aria-labelledby="modal-title" 
@@ -122,7 +121,7 @@ export function UnifiedDrawerShell() {
                 className={cn(
                     "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none rounded-none bg-[#09090b] overflow-hidden overscroll-contain",
                     activePanel === 'media-detail' 
-                        ? "h-full max-h-full pt-0" 
+                        ? "h-full max-h-full" 
                         : "h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-72px)] max-h-[920px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}

@@ -24,7 +24,6 @@ import { haptics } from "@/lib/haptics"
 import { ScreenOrientation } from "@capacitor/screen-orientation"
 
 import { BlueprintFrame } from "@/components/ui/decor-icon"
-import { BackButton } from "@/components/ui/back-button"
 
 import { createPortal } from "react-dom"
 
@@ -816,13 +815,8 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                             onTouchStart={(e) => e.stopPropagation()}
                             onTouchMove={(e) => e.stopPropagation()}
                         >
-                            {/* Floating Back Button */}
-                            <div className="sticky top-0 left-0 right-0 z-50 flex items-center px-3 sm:px-5 py-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pointer-events-none">
-                                <BackButton onClick={onClose} className="static h-10 w-10 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-md border border-white/10 shadow-lg text-white/90 hover:text-white pointer-events-auto" />
-                            </div>
-
                             {/* Unified Single-Screen Backdrop Background */}
-                            <div className="relative w-full min-h-[420px] md:min-h-[480px] shrink-0 pt-4 sm:pt-8 md:pt-16 pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden -mt-14">
+                            <div className="relative w-full min-h-[380px] sm:min-h-[420px] md:min-h-[480px] shrink-0 pt-8 sm:pt-12 md:pt-20 pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden">
                                 {activeModalBackdropUrl ? (
                                     <img
                                         key={activeModalBackdropUrl}
