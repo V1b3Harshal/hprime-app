@@ -24,6 +24,7 @@ import { haptics } from "@/lib/haptics"
 import { ScreenOrientation } from "@capacitor/screen-orientation"
 
 import { BlueprintFrame } from "@/components/ui/decor-icon"
+import { BackButton } from "@/components/ui/back-button"
 
 import { createPortal } from "react-dom"
 
@@ -815,8 +816,20 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                             onTouchStart={(e) => e.stopPropagation()}
                             onTouchMove={(e) => e.stopPropagation()}
                         >
+                            {/* Sticky Native Page Header */}
+                            <div className="sticky top-0 left-0 right-0 z-50 flex items-center justify-between px-4 sm:px-6 md:px-12 py-3.5 pt-[calc(0.85rem+env(safe-area-inset-top,0px))] bg-zinc-950/80 backdrop-blur-xl border-b border-white/5 transition-all duration-300">
+                                <BackButton onClick={onClose} className="static h-9 px-2 bg-transparent hover:bg-transparent border-none shadow-none text-white/90 hover:text-white" />
+                                <div className="flex items-center gap-3">
+                                    <HeroShareButton
+                                        id={String(media.id)}
+                                        type={mediaType || "movie"}
+                                        title={title}
+                                    />
+                                </div>
+                            </div>
+
                             {/* Unified Single-Screen Backdrop Background */}
-                            <div className="relative w-full min-h-[440px] md:min-h-[500px] shrink-0 pt-20 sm:pt-28 md:pt-36 pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden">
+                            <div className="relative w-full min-h-[400px] md:min-h-[460px] shrink-0 pt-12 sm:pt-16 md:pt-24 pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden">
                                 {activeModalBackdropUrl ? (
                                     <img
                                         key={activeModalBackdropUrl}
