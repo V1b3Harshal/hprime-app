@@ -50,7 +50,7 @@ export function HeroMyListButton({ id, type, title, posterPath, className }: Her
                 {isMutating ? (
                     <CircleNotch className="size-5 text-blue-400 animate-spin opacity-60" />
                 ) : active ? (
-                    <Bookmark className="size-5 fill-blue-500 text-blue-400" weight="fill" />
+                    <Bookmark className="size-5 fill-blue-500 text-blue-400 animate-in zoom-in-75 duration-200" />
                 ) : (
                     <Bookmark className="size-5 text-blue-300/80" />
                 )}
