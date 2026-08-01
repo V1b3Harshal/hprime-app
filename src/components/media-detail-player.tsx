@@ -67,14 +67,17 @@ export function MediaDetailPlayer({
 }: MediaDetailPlayerProps) {
     const [showOverlay, setShowOverlay] = useState(true)
     const [seekFeedback, setSeekFeedback] = useState<{ side: "left" | "right"; seconds: number } | null>(null)
+    const [isLandscapeReady, setIsLandscapeReady] = useState(false)
     const [isMounted, setIsMounted] = useState(false)
     const hideTimerRef = useRef<NodeJS.Timeout | null>(null)
     const seekTimerRef = useRef<NodeJS.Timeout | null>(null)
     const lastTapTimeRef = useRef<number>(0)
     const lastTapXRef = useRef<number>(0)
 
-    // Force Native Android 180° Sensor-Landscape orientation & full immersive mode
-    // Key: the portal mounts as a solid black wall FIRST, then we rotate in darkness
+    // Three-phase player entry:
+    // Phase 1: Portal mounts as solid black wall (portrait) — no logo, just darkness
+    // Phase 2: After rotation → show branded logo loader in landscape while iframe loads behind
+    // Phase 3: After loading delay → fade out logo, reveal player content
     useEffect(() => {
         StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {})
         StatusBar.setStyle({ style: Style.Dark }).catch(() => {})
@@ -88,8 +91,7 @@ export function MediaDetailPlayer({
         enableImmersive()
         const timerId = setTimeout(enableImmersive, 300)
 
-        // Wait 2 animation frames for the solid black wall to fully paint,
-        // THEN lock orientation so the rotation happens in total darkness
+        // Wait 2 animation frames for black wall to paint, then rotate in darkness
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
                 ScreenOrientation.lock({ orientation: "sensor-landscape" as any }).catch(() => {
@@ -102,11 +104,15 @@ export function MediaDetailPlayer({
             })
         })
 
-        // Fade in player content after rotation is fully complete (500ms gives Android plenty of time)
-        const mountTimer = setTimeout(() => setIsMounted(true), 500)
+        // Phase 2: After 450ms (rotation done) → show branded logo in landscape
+        const landscapeTimer = setTimeout(() => setIsLandscapeReady(true), 450)
+
+        // Phase 3: After 1800ms total → hide logo, reveal player content (iframe has had time to load)
+        const mountTimer = setTimeout(() => setIsMounted(true), 1800)
 
         return () => {
             clearTimeout(timerId)
+            clearTimeout(landscapeTimer)
             clearTimeout(mountTimer)
 
             StatusBar.show().catch(() => {})
@@ -344,10 +350,31 @@ export function MediaDetailPlayer({
             className="fixed inset-0 z-[99999] w-full h-full bg-black overflow-hidden select-none m-0 p-0 will-change-transform transform-gpu"
             style={{ transform: "translateZ(0)", backfaceVisibility: "hidden" }}
         >
+            {/* Branded Logo Splash — only visible in landscape, hidden during portrait rotation */}
+            <div
+                className={cn(
+                    "absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 pointer-events-none transition-opacity ease-out",
+                    isLandscapeReady && !isMounted ? "opacity-100 duration-500" : 
+                    isMounted && !isClosing ? "opacity-0 duration-500" :
+                    isClosing ? "opacity-100 duration-300" : "opacity-0 duration-0"
+                )}
+            >
+                <img
+                    src="/logo3.svg"
+                    alt="HPrime"
+                    className="w-44 h-auto opacity-80 select-none"
+                    draggable={false}
+                />
+                {/* Subtle loading bar */}
+                <div className="w-24 h-[2px] rounded-full bg-white/10 overflow-hidden">
+                    <div className="h-full w-full bg-gradient-to-r from-transparent via-red-500 to-transparent animate-[shimmer_1.5s_ease-in-out_infinite] rounded-full" />
+                </div>
+            </div>
+
             {/* Inner content layer — fades in after rotation, fades out on close */}
             <div
                 className={cn(
-                    "absolute inset-0 w-full h-full flex items-center justify-center cursor-pointer transition-opacity duration-300 ease-out",
+                    "absolute inset-0 w-full h-full z-20 flex items-center justify-center cursor-pointer transition-opacity duration-300 ease-out",
                     isMounted && !isClosing ? "opacity-100" : "opacity-0"
                 )}
                 onClick={(e) => {
