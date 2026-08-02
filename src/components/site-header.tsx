@@ -47,23 +47,28 @@ export function SiteHeader() {
             {/* Header Content */}
             <div className="relative flex justify-between items-center w-full max-w-[1920px] mx-auto px-4 sm:px-6 md:px-16 lg:px-[9.25rem] h-14 md:h-[72px] landscape:h-12 pointer-events-auto">
 
-                {/* Left Logo / Back Button - Instant mount with zero delay shift */}
-                <div className="lg:translate-x-[1.5px] pointer-events-auto shrink-0">
-                    {activePanel ? (
+                {/* Left Logo / Back Button - Preserved DOM nodes to eliminate image decode layout flickering */}
+                <div className="lg:translate-x-[1.5px] pointer-events-auto shrink-0 flex items-center">
+                    {activePanel && (
                         <BackButton
                             onClick={canGoBack ? goBack : closeAllPanels}
                             className="static top-auto left-auto z-auto h-9 px-2 bg-transparent hover:bg-transparent border-none shadow-none text-white/90 hover:text-white"
                         />
-                    ) : (
-                        <Link to="/" className="flex-shrink-0 flex items-center opacity-90 hover:opacity-100 transition-opacity duration-200">
-                            <img
-                                src="/logo3.svg"
-                                alt="HPrime"
-                                style={{ height: '22px', maxHeight: '22px', width: 'auto' }}
-                                className="w-auto object-contain"
-                            />
-                        </Link>
                     )}
+                    <Link
+                        to="/"
+                        className={cn(
+                            "flex-shrink-0 items-center opacity-90 hover:opacity-100 transition-opacity duration-200",
+                            activePanel ? "hidden" : "flex"
+                        )}
+                    >
+                        <img
+                            src="/logo3.svg"
+                            alt="HPrime"
+                            style={{ height: '22px', maxHeight: '22px', width: 'auto' }}
+                            className="w-auto object-contain"
+                        />
+                    </Link>
                 </div>
 
                 {/* Right Actions - Instant mount with exact width skeleton to eliminate layout shifts */}

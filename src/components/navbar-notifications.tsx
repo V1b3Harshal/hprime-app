@@ -183,7 +183,7 @@ function NotificationPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () =
     if (!target) return null
 
     return createPortal(
-        <div className={isOpen ? "contents" : "hidden"}>
+        <div className={cn("flex flex-col w-full h-full bg-transparent overflow-hidden font-sans", isOpen ? "flex" : "hidden")}>
             {/* Header Area */}
             <div className="flex items-center justify-center max-w-6xl mx-auto w-full px-4 sm:px-8 md:px-[5vw] pt-6 pb-2 shrink-0 border-b border-white/5">
                 <h3 className="text-zinc-400 font-extrabold text-xs sm:text-[13px] uppercase tracking-widest pb-1.5 select-none">
@@ -221,8 +221,19 @@ function NotificationPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () =
                         </div>
 
                         <div className="flex-1 overflow-y-auto scrollbar-none pb-6 pt-2">
-                            {loading ? (
-                                <div className="flex items-center justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-white/10" /></div>
+                            {loading && notifications.length === 0 ? (
+                                <div className="divide-y divide-white/5 border border-white/5 bg-white/[0.03] rounded-2xl overflow-hidden animate-pulse">
+                                    {[1, 2, 3].map((i) => (
+                                        <div key={i} className="flex items-center gap-4 p-4">
+                                            <div className="w-1 h-9 rounded-full bg-white/10 shrink-0" />
+                                            <div className="w-10 h-10 rounded-xl bg-white/10 shrink-0" />
+                                            <div className="flex-1 space-y-2">
+                                                <div className="h-4 bg-white/10 rounded w-1/3" />
+                                                <div className="h-3 bg-white/5 rounded w-2/3" />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
                             ) : filteredNotifications.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center py-20 opacity-30">
                                     <div className="w-16 h-16 rounded-3xl bg-white/5 flex items-center justify-center mb-4"><Bell className="w-8 h-8" /></div>

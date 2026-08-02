@@ -511,7 +511,12 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
     return (
         <SearchModalContext.Provider value={{ isOpen, openSearch, closeSearch, triggerRef }}>
             {children}
-            {isOpen && targetElement && createPortal(panelContent, targetElement)}
+            {targetElement && createPortal(
+                <div className={isOpen ? "contents" : "hidden"}>
+                    {panelContent}
+                </div>,
+                targetElement
+            )}
         </SearchModalContext.Provider>
     )
 }

@@ -254,7 +254,11 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
                 return updated
             } else {
                 // Top menu panels (search, settings, notifications)
-                // Filter out previous instance of this exact panel, then push onto stack
+                // If a top menu panel is already active, replace it cleanly instead of stacking
+                const isTopMenuOpen = prev.length > 0 && ['search', 'notifications', 'settings'].includes(prev[prev.length - 1].panel)
+                if (isTopMenuOpen) {
+                    return [...prev.slice(0, prev.length - 1), newItem as PanelEntry]
+                }
                 const filtered = prev.filter(item => item.panel !== panel)
                 return [...filtered, newItem as PanelEntry]
             }
