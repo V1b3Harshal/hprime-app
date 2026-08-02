@@ -169,27 +169,22 @@ api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
     return response;
 };
 
+// In-memory token cache for instant (0ms) access
+let cachedAccessToken: string | null = null;
+if (typeof window !== 'undefined') {
+    supabase.auth.onAuthStateChange((_event, session) => {
+        cachedAccessToken = session?.access_token || null;
+    });
+}
+
 // Request interceptor: Smart Routing & HMAC Request Integrity
 api.interceptors.request.use(
     async (config: InternalAxiosRequestConfig) => {
         const url = config.url || '';
-        const ts = Date.now();
-        const nonce = generateSecureNonce();
         const method = config.method || 'GET';
+        const methodLower = method.toLowerCase();
 
-        try {
-            const token = await getValidToken();
-            const sig = await generateHmacSignature(method, url, ts, nonce, config.data, token);
-            config.headers['x-hp-sig'] = sig;
-            config.headers['x-hp-t'] = ts.toString();
-            config.headers['x-hp-nonce'] = nonce;
-        } catch {
-            config.headers['x-hp-sig'] = 'fallback';
-            config.headers['x-hp-t'] = ts.toString();
-            config.headers['x-hp-nonce'] = nonce;
-        }
-
-        // --- 1. LOCAL API ROUTING (Next.js server-side routes) ---
+        // --- 1. LOCAL API ROUTING ---
         if (url.startsWith('/api/')) {
             config.baseURL = '';
             return config;
@@ -203,8 +198,7 @@ api.interceptors.request.use(
             return config;
         }
 
-        // --- 2. CONTENT WORKER ROUTING (GET Only) ---
-        const methodLower = (config.method || 'GET').toLowerCase();
+        // --- 3. CONTENT WORKER ROUTING (GET Only - Fast Path) ---
         if (methodLower === 'get' && (
             url.includes('/movies/') ||
             url.includes('/tv-series/') ||
@@ -225,19 +219,6 @@ api.interceptors.request.use(
                     workerPath = url.replace('/tv-series/', '/tv/');
                 }
 
-                try {
-                    const { data: { session } } = await supabase.auth.getSession();
-                    const user = session?.user;
-                    if (user?.user_metadata?.role === 'admin' || user?.app_metadata?.role === 'admin') {
-                        config.baseURL = '';
-                        config.url = `/api/proxy/content`;
-                        config.params = { path: workerPath };
-                        delete config.headers.Authorization;
-                        return config;
-                    }
-                    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                } catch (e) { }
-
                 config.baseURL = WORKER_URL;
                 config.url = workerPath;
                 delete config.headers.Authorization;
@@ -245,9 +226,16 @@ api.interceptors.request.use(
             }
         }
 
-        // --- 3. BACKEND ROUTING (Default) ---
+        // --- 4. BACKEND ROUTING (Requires Auth & HMAC) ---
+        const ts = Date.now();
+        const nonce = generateSecureNonce();
+
         try {
             const token = await getValidToken();
+            const sig = await generateHmacSignature(method, url, ts, nonce, config.data, token);
+            config.headers['x-hp-sig'] = sig;
+            config.headers['x-hp-t'] = ts.toString();
+            config.headers['x-hp-nonce'] = nonce;
             if (token) {
                 config.headers.Authorization = `Bearer ${token}`;
             }
@@ -259,8 +247,10 @@ api.interceptors.request.use(
             if (deviceId) {
                 config.headers['x-hp-device-id'] = deviceId;
             }
-        } catch (e) {
-            // Mask logs in production
+        } catch {
+            config.headers['x-hp-sig'] = 'fallback';
+            config.headers['x-hp-t'] = ts.toString();
+            config.headers['x-hp-nonce'] = nonce;
         }
 
         return config;
@@ -272,12 +262,17 @@ api.interceptors.request.use(
 let sessionPromise: Promise<string | null> | null = null;
 
 async function getValidToken() {
+    if (cachedAccessToken) return cachedAccessToken;
     if (sessionPromise) return sessionPromise;
 
     sessionPromise = (async () => {
         try {
-            const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
-            const sessionPromiseInner = supabase.auth.getSession().then(res => res.data?.session?.access_token || null).catch(() => null);
+            const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500));
+            const sessionPromiseInner = supabase.auth.getSession().then(res => {
+                const tok = res.data?.session?.access_token || null;
+                if (tok) cachedAccessToken = tok;
+                return tok;
+            }).catch(() => null);
             const token = await Promise.race([sessionPromiseInner, timeoutPromise]);
             return token;
         } catch (e) {

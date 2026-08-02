@@ -229,6 +229,7 @@ export function SearchContent() {
     }, [query, searchMode, saveToHistory])
 
     const handleHistoryClick = (term: string) => { setQuery(term); executeSearch(term) }
+    const handleFormSubmit = (e: React.FormEvent) => { e.preventDefault(); executeSearch() }
     const handleMediaClick = (item: MovieMetadata) => {
         haptics.light()
         if (mediaModal) mediaModal.openModal(item.id, item.type as "movie" | "tv")

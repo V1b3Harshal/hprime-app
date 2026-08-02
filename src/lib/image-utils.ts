@@ -11,8 +11,7 @@ export function getTmdbImage(path: string | null | undefined, size: string = 'w3
     if (path.startsWith('http')) return path;
 
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    const WORKER_URL = getContentWorkerUrl();
-    return `${WORKER_URL}/image/t/p/${size}${cleanPath}`;
+    return `https://image.tmdb.org/t/p/${size}${cleanPath}`;
 }
 
 /**
