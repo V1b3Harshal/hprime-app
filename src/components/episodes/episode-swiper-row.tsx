@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils"
 import { getTmdbImage } from "@/lib/image-utils"
 import { formatShortDate, isReleased as checkIsReleased, getAvailabilityDate } from "@/lib/date-utils"
 import { haptics } from "@/lib/haptics"
-import { BlueprintFrame } from "@/components/ui/decor-icon"
 
 interface EpisodeSwiperRowProps {
     title: string
@@ -32,31 +31,20 @@ export function EpisodeSwiperRow({
     const [isBeginning, setIsBeginning] = useState(true)
     const [isEnd, setIsEnd] = useState(false)
 
-    const lastCardIndexRef = useRef(-1)
-
     const checkScroll = useCallback(() => {
         const el = containerRef.current
         if (!el) return
         setIsBeginning(el.scrollLeft <= 8)
-        setIsEnd(el.scrollWidth - el.clientWidth - el.scrollLeft <= 8)
-
-        // Trigger subtle haptic tick as user scrolls past each episode card
-        const cardWidth = el.firstElementChild?.clientWidth || 200
-        const currentIndex = Math.round(el.scrollLeft / (cardWidth + 12))
-        if (currentIndex !== lastCardIndexRef.current && lastCardIndexRef.current !== -1) {
-            lastCardIndexRef.current = currentIndex
-            haptics.soft()
-        } else if (lastCardIndexRef.current === -1) {
-            lastCardIndexRef.current = currentIndex
-        }
+        setIsEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 8)
     }, [])
 
     useEffect(() => {
         const el = containerRef.current
         if (!el) return
-        el.addEventListener("scroll", checkScroll, { passive: true })
-        
+
+        checkScroll()
         setTimeout(checkScroll, 150)
+
         window.addEventListener("resize", checkScroll)
 
         return () => {
@@ -65,27 +53,18 @@ export function EpisodeSwiperRow({
         }
     }, [episodes, checkScroll])
 
-    // Scroll last watched episode into view safely inside container without scrolling main window
+    // Auto-scroll to last watched episode smoothly
     useEffect(() => {
-        const activeEpisode = historyItem && historyItem.season === selectedSeason ? historyItem.episode : null
-        if (activeEpisode && activeEpisode > 1 && lastWatchedRef.current && containerRef.current) {
+        if (historyItem && historyItem.season === selectedSeason && lastWatchedRef.current && containerRef.current) {
             const timer = setTimeout(() => {
-                const container = containerRef.current
-                const card = lastWatchedRef.current
-                if (container && card) {
-                    const cardLeft = card.offsetLeft
-                    const cardWidth = card.offsetWidth
-                    const containerWidth = container.offsetWidth
-                    const targetScroll = cardLeft - (containerWidth / 2) + (cardWidth / 2)
-                    container.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' })
-                }
-            }, 150)
+                lastWatchedRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+            }, 350)
             return () => clearTimeout(timer)
         }
-    }, [episodes, historyItem, selectedSeason])
+    }, [historyItem, selectedSeason, episodes])
 
-    const scroll = (direction: "left" | "right") => {
-        haptics.light()
+    const handleScrollClick = (direction: "left" | "right") => {
+        haptics.soft()
         const el = containerRef.current
         if (!el) return
         const firstCard = el.firstElementChild as HTMLElement
@@ -104,7 +83,7 @@ export function EpisodeSwiperRow({
             {title && (
                 <div className={cn(
                     "w-full",
-                    !noPadding ? "px-6 md:px-16 lg:px-[9.25rem]" : "px-[1.75rem] md:px-[2.25rem] lg:px-[2.5rem]"
+                    !noPadding ? "px-2 sm:px-4 md:px-6 lg:px-8" : "px-1 sm:px-2 md:px-4"
                 )}>
                     <h2 className="text-white flex items-center gap-3 group/title cursor-pointer w-fit leading-tight mb-0.5 text-base md:text-lg lg:text-xl font-semibold tracking-wide font-sans">
                         {title}
@@ -114,25 +93,12 @@ export function EpisodeSwiperRow({
 
             {/* Slider Container */}
             <div className="relative w-full font-sans mx-auto">
-                <style dangerouslySetInnerHTML={{ __html: `
-                    .episode-swiper-mask {
-                        -webkit-mask-image: linear-gradient(to right, transparent 0px, black 6px, black calc(100% - 6px), transparent 100%);
-                        mask-image: linear-gradient(to right, transparent 0px, black 6px, black calc(100% - 6px), transparent 100%);
-                    }
-                    @media (min-width: 768px) {
-                        .episode-swiper-mask {
-                            -webkit-mask-image: linear-gradient(to right, transparent 0px, black 8px, black calc(100% - 8px), transparent 100%);
-                            mask-image: linear-gradient(to right, transparent 0px, black 8px, black calc(100% - 8px), transparent 100%);
-                        }
-                    }
-                `}} />
-
                 {/* Viewport wrapper: matches standard page layout and margins exactly */}
                 <div className="mx-auto w-full relative overflow-hidden">
                     {/* Native Free Horizontal Scroll List */}
                     <div
                         ref={containerRef}
-                        className="episode-swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scrollbar-none [transform:translateZ(0)] px-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]"
+                        className="w-full flex overflow-x-auto pb-3 md:pb-6 scrollbar-none [transform:translateZ(0)] px-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]"
                         onScroll={checkScroll}
                     >
                         {isLoadingSeason ? (

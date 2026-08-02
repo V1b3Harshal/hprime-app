@@ -5,8 +5,8 @@ import { Share2, Check } from "lucide-react"
 import { sileo } from "@/lib/custom-toast"
 import { cn } from "@/lib/utils"
 import { encodeShareToken } from "@/lib/obfuscation"
-import { BlueprintFrame } from "@/components/ui/decor-icon"
 import { haptics } from "@/lib/haptics"
+import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
 
 interface HeroShareButtonProps {
     id: string | number
@@ -61,31 +61,38 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
                 })
                 setTimeout(() => setCopied(false), 2000)
             } catch (fallbackErr) {
-                console.error("Share clipboard fallback failed:", fallbackErr)
+                console.error("Clipboard copy failed:", fallbackErr)
+                sileo.error({
+                    title: "Share Failed",
+                    description: "Unable to copy link to clipboard.",
+                })
             }
         }
     }
 
     return (
-        <BlueprintFrame offsetPx={14} linesColor="bg-emerald-500/40" className={className}>
+        <AppleSquirclePanel
+            radius={14}
+            bgColor="rgba(255, 255, 255, 0.1)"
+            strokeWidth={0}
+            className={cn(
+                "h-11 w-11 flex items-center justify-center backdrop-blur-md text-white cursor-pointer select-none transition-all duration-200 hover:bg-white/20 active:scale-95 shadow-md shrink-0",
+                className
+            )}
+        >
             <button
                 type="button"
                 onClick={handleShare}
-                className={cn(
-                    "relative z-10 h-11 w-11 flex items-center justify-center bg-emerald-950/30 text-emerald-300 cursor-pointer rounded-none outline-none select-none overflow-hidden active:scale-95 transition-transform duration-150 ease-out active:opacity-90"
-                )}
+                className="w-full h-full flex items-center justify-center cursor-pointer"
                 title="Share"
             >
-                {/* Subtle static Emerald Mint glow */}
-                <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-14 rounded-full bg-emerald-500/15 blur-xl" />
-
                 {copied ? (
-                    <Check className="size-5 text-emerald-400 animate-in zoom-in" />
+                    <Check className="size-5 text-emerald-400 animate-in zoom-in-75 duration-200" />
                 ) : (
-                    <Share2 className="size-5 text-emerald-300/80" />
+                    <Share2 className="size-5 text-white/90" />
                 )}
                 <span className="sr-only">Share</span>
             </button>
-        </BlueprintFrame>
+        </AppleSquirclePanel>
     )
 }

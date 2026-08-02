@@ -1,6 +1,5 @@
 import React from "react"
 import { Skeleton } from "@/components/ui/skeleton"
-import { BlueprintFrame } from "@/components/ui/decor-icon"
 
 export function MediaDetailSkeleton() {
     return (
@@ -22,35 +21,23 @@ export function MediaDetailSkeleton() {
 
                     {/* Metadata Row Placeholder */}
                     <div className="flex flex-row items-center gap-2.5">
-                        <BlueprintFrame offsetPx={9}>
-                            <Skeleton className="w-14 h-5 sm:h-6 rounded-none" />
-                        </BlueprintFrame>
-                        <BlueprintFrame offsetPx={9} linesColor="bg-amber-500/40" decorColor="stroke-amber-500 text-amber-500">
-                            <Skeleton className="w-16 h-5 sm:h-6 rounded-none bg-amber-500/10" />
-                        </BlueprintFrame>
-                        <BlueprintFrame offsetPx={9}>
-                            <Skeleton className="w-10 h-5 sm:h-6 rounded-none" />
-                        </BlueprintFrame>
+                        <Skeleton className="w-14 h-6 rounded-full bg-white/10" />
+                        <Skeleton className="w-16 h-6 rounded-full bg-amber-500/20" />
+                        <Skeleton className="w-10 h-6 rounded-full bg-white/10" />
                     </div>
 
                     {/* Description overview lines */}
                     <div className="flex flex-col gap-1.5 w-full max-w-[520px]">
-                        <Skeleton className="w-full h-3.5 sm:h-4 rounded" />
-                        <Skeleton className="w-[90%] h-3.5 sm:h-4 rounded" />
-                        <Skeleton className="w-[75%] h-3.5 sm:h-4 rounded" />
+                        <Skeleton className="w-full h-3.5 sm:h-4 rounded-full" />
+                        <Skeleton className="w-[90%] h-3.5 sm:h-4 rounded-full" />
+                        <Skeleton className="w-[75%] h-3.5 sm:h-4 rounded-full" />
                     </div>
 
                     {/* Action buttons */}
                     <div className="flex items-center gap-3 w-full pt-1">
-                        <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
-                            <Skeleton className="h-11 px-5 sm:px-6 w-[130px] sm:w-[150px] bg-red-950/40 rounded-none" />
-                        </BlueprintFrame>
-                        <BlueprintFrame offsetPx={14} linesColor="bg-zinc-700/40">
-                            <Skeleton className="h-11 w-11 rounded-none" />
-                        </BlueprintFrame>
-                        <BlueprintFrame offsetPx={14} linesColor="bg-zinc-700/40">
-                            <Skeleton className="h-11 w-11 rounded-none" />
-                        </BlueprintFrame>
+                        <Skeleton className="h-11 px-5 sm:px-6 w-[130px] sm:w-[150px] bg-red-600/40 rounded-full" />
+                        <Skeleton className="h-11 w-11 rounded-full bg-white/10" />
+                        <Skeleton className="h-11 w-11 rounded-full bg-white/10" />
                     </div>
                 </div>
             </div>

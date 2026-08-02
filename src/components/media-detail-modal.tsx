@@ -24,6 +24,7 @@ import { haptics } from "@/lib/haptics"
 import { ScreenOrientation } from "@capacitor/screen-orientation"
 
 import { BlueprintFrame } from "@/components/ui/decor-icon"
+import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
 
 import { createPortal } from "react-dom"
 
@@ -823,7 +824,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                             onTouchMove={(e) => e.stopPropagation()}
                         >
                             {/* Unified Single-Screen Backdrop Background */}
-                            <div className="relative w-full min-h-[380px] sm:min-h-[420px] md:min-h-[480px] landscape:min-h-[260px] shrink-0 pt-8 sm:pt-12 md:pt-20 landscape:pt-6 pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden">
+                            <div className="relative w-full min-h-[480px] sm:min-h-[540px] md:min-h-[600px] landscape:min-h-[300px] shrink-0 pt-12 sm:pt-16 md:pt-24 landscape:pt-6 pb-5 sm:pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden">
                                 {activeModalBackdropUrl ? (
                                     <img
                                         key={activeModalBackdropUrl}
@@ -831,8 +832,8 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                         alt={title || "Backdrop"}
                                         className="absolute inset-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-700 select-none pointer-events-none"
                                         style={{
-                                            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 45%, rgba(0,0,0,0.3) 75%, transparent 100%)',
-                                            maskImage: 'linear-gradient(to bottom, black 0%, black 45%, rgba(0,0,0,0.3) 75%, transparent 100%)',
+                                            WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.5) 85%, transparent 100%)',
+                                            maskImage: 'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.5) 85%, transparent 100%)',
                                         }}
                                     />
                                 ) : (
@@ -840,8 +841,8 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                 )}
 
                                 {/* Single Seamless Atmosphere Overlays (Zero Seams) */}
-                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-b from-black/50 via-zinc-950/80 to-zinc-950" />
-                                <div className="absolute inset-0 w-[85%] pointer-events-none z-10 bg-gradient-to-r from-zinc-950/90 via-zinc-950/40 to-transparent" />
+                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-b from-black/40 via-zinc-950/35 to-zinc-950" />
+                                <div className="absolute inset-0 w-[85%] pointer-events-none z-10 bg-gradient-to-r from-zinc-950/75 via-zinc-950/20 to-transparent" />
 
                                 {/* Hero Info Content Layer */}
                                 <div className="relative z-20 flex flex-col justify-end w-full text-left">
@@ -859,53 +860,78 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                             ) : (
                                                 <>
                                                     {media.genres && media.genres.length > 0 && (
-                                                        <BlueprintFrame offsetPx={10}>
-                                                            <span className="bg-zinc-950/80 text-white/90 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none font-bold text-[10px] uppercase tracking-wider select-none">
+                                                        <AppleSquirclePanel
+                                                            radius={10}
+                                                            bgColor="rgba(255, 255, 255, 0.1)"
+                                                            strokeWidth={0}
+                                                            className="backdrop-blur-md select-none shrink-0"
+                                                        >
+                                                            <div className="px-3 py-1 text-white/90 font-bold text-[10px] uppercase tracking-wider">
                                                                 {media.genres[0].name}
-                                                            </span>
-                                                        </BlueprintFrame>
+                                                            </div>
+                                                        </AppleSquirclePanel>
                                                     )}
 
                                                     {media.voteAverage ? (
-                                                        <BlueprintFrame offsetPx={10} linesColor="bg-amber-500/40" decorColor="stroke-amber-500 text-amber-500">
-                                                            <span className="flex items-center gap-1 sm:gap-1.5 bg-amber-500/10 text-yellow-400 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none font-bold select-none">
-                                                                <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-yellow-400" />
+                                                        <AppleSquirclePanel
+                                                            radius={10}
+                                                            bgColor="rgba(245, 158, 11, 0.15)"
+                                                            strokeWidth={0}
+                                                            className="backdrop-blur-md select-none shrink-0"
+                                                        >
+                                                            <div className="flex flex-row items-center gap-1.5 px-3 py-1 text-amber-400 font-bold text-xs">
+                                                                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
                                                                 <span>{media.voteAverage?.toFixed(1)}</span>
-                                                            </span>
-                                                        </BlueprintFrame>
+                                                            </div>
+                                                        </AppleSquirclePanel>
                                                     ) : null}
 
                                                     {isMovie ? (
                                                         media.runtime ? (
-                                                            <BlueprintFrame offsetPx={10}>
-                                                                <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-medium">
-                                                                    <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                            <AppleSquirclePanel
+                                                                radius={10}
+                                                                bgColor="rgba(255, 255, 255, 0.1)"
+                                                                strokeWidth={0}
+                                                                className="backdrop-blur-md select-none shrink-0"
+                                                            >
+                                                                <div className="flex flex-row items-center gap-1.5 px-3 py-1 text-white/80 font-medium text-xs">
+                                                                    <Clock className="w-3.5 h-3.5 text-white/70 shrink-0" />
                                                                     <span>
                                                                         {Math.floor(media.runtime / 60)}h {media.runtime % 60}m
                                                                     </span>
-                                                                </span>
-                                                            </BlueprintFrame>
+                                                                </div>
+                                                            </AppleSquirclePanel>
                                                         ) : null
                                                     ) : (
                                                         media.numberOfSeasons ? (
-                                                            <BlueprintFrame offsetPx={10}>
-                                                                <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-medium">
-                                                                    <Tv className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                            <AppleSquirclePanel
+                                                                radius={10}
+                                                                bgColor="rgba(255, 255, 255, 0.1)"
+                                                                strokeWidth={0}
+                                                                className="backdrop-blur-md select-none shrink-0"
+                                                            >
+                                                                <div className="flex flex-row items-center gap-1.5 px-3 py-1 text-white/80 font-medium text-xs">
+                                                                    <Tv className="w-3.5 h-3.5 text-white/70 shrink-0" />
                                                                     <span>{media.numberOfSeasons} {media.numberOfSeasons === 1 ? 'Season' : 'Seasons'}</span>
-                                                                </span>
-                                                            </BlueprintFrame>
+                                                                </div>
+                                                            </AppleSquirclePanel>
                                                         ) : null
                                                     )}
 
                                                     {(isMovie ? media.releaseDate : media.firstAirDate) ? (
-                                                        <BlueprintFrame offsetPx={10}>
-                                                            <span className="flex items-center gap-1 sm:gap-1.5 bg-zinc-950/80 text-white/80 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-none border-none select-none font-mono font-medium">
-                                                                <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                                                        <AppleSquirclePanel
+                                                            radius={10}
+                                                            bgColor="rgba(255, 255, 255, 0.1)"
+                                                            strokeWidth={0}
+                                                            className="backdrop-blur-md select-none shrink-0"
+                                                        >
+                                                            <div className="flex flex-row items-center gap-1.5 px-3 py-1 text-white/80 font-medium font-mono text-xs">
+                                                                <Calendar className="w-3.5 h-3.5 text-white/70 shrink-0" />
                                                                 <span>
                                                                     {formatReleaseDate(isMovie ? media.releaseDate : media.firstAirDate)}
                                                                 </span>
-                                                            </span>
-                                                        </BlueprintFrame>
+                                                            </div>
+                                                        </AppleSquirclePanel>
                                                     ) : null}
                                                 </>
                                             )}
@@ -919,7 +945,17 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                 const availDateStr = getAvailabilityDate(releaseDateRaw)
 
                                                 return (
-                                                    <BlueprintFrame offsetPx={14} linesColor={isMediaAvailable ? "bg-red-500/40" : "bg-orange-500/40"}>
+                                                    <AppleSquirclePanel
+                                                        radius={16}
+                                                        bgColor={isMediaAvailable ? "#dc2626" : "rgba(67, 20, 7, 0.6)"}
+                                                        strokeWidth={0}
+                                                        className={cn(
+                                                            "h-11 px-6 flex items-center justify-center gap-2.5 transition-all select-none shadow-lg shrink-0",
+                                                            isMediaAvailable
+                                                                ? "hover:bg-red-500 shadow-red-600/30 cursor-pointer active:scale-95"
+                                                                : "cursor-not-allowed opacity-75"
+                                                        )}
+                                                    >
                                                         <button
                                                             type="button"
                                                             disabled={!isMediaAvailable}
@@ -941,23 +977,22 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                                     })
                                                                 }
                                                             }}
-                                                            className={cn(
-                                                                "relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2.5 rounded-none outline-none select-none overflow-hidden active:scale-[0.96] transition-transform duration-150 ease-out active:opacity-90",
-                                                                isMediaAvailable
-                                                                    ? "bg-red-950/30 text-red-100 font-semibold cursor-pointer"
-                                                                    : "bg-orange-950/30 text-orange-200/80 font-semibold cursor-not-allowed opacity-75"
-                                                            )}
+                                                            className="w-full h-full flex items-center justify-center gap-2.5 cursor-pointer"
                                                         >
-                                                            <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-20 rounded-full bg-red-500/15 blur-xl" />
-                                                            <Play className={cn("w-4 h-4", isMediaAvailable ? "fill-red-500 text-red-500" : "fill-orange-400 text-orange-400")} />
-                                                            <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm">
+                                                            <Play className={cn("w-4 h-4", isMediaAvailable ? "fill-white text-white" : "fill-orange-400 text-orange-400")} />
+                                                            <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm text-white">
                                                                 {isMediaAvailable ? (movieHistoryItem ? "Resume" : "Play Now") : `Available ${availDateStr}`}
                                                             </span>
                                                         </button>
-                                                    </BlueprintFrame>
+                                                    </AppleSquirclePanel>
                                                 )
                                             })() : (
-                                                <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
+                                                <AppleSquirclePanel
+                                                    radius={16}
+                                                    bgColor="#dc2626"
+                                                    strokeWidth={0}
+                                                    className="h-11 px-6 flex items-center justify-center gap-2.5 transition-all hover:bg-red-500 active:scale-95 shadow-lg shadow-red-600/30 cursor-pointer select-none shrink-0"
+                                                >
                                                     <button
                                                         type="button"
                                                         onClick={() => {
@@ -986,39 +1021,32 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                                         episode: targetEpisode,
                                                                     })
                                                                 }
-                                                            } else if (seasonDetails?.episodes?.length) {
-                                                                const ep = seasonDetails.episodes[0]
-                                                                setPlayingEpisode(ep)
-                                                                if (media) {
-                                                                    addToContinueWatching({
-                                                                        id: media.id,
-                                                                        type: "tv",
-                                                                        title: title,
-                                                                        posterPath: media.posterPath || undefined,
-                                                                        backdropPath: media.backdropPath || undefined,
-                                                                        season: selectedSeason,
-                                                                        episode: ep.episodeNumber,
-                                                                    })
-                                                                }
                                                             } else {
-                                                                setSelectedSeason(1)
+                                                                const epSection = document.getElementById('episodes-section')
+                                                                if (epSection) {
+                                                                    epSection.scrollIntoView({ behavior: 'smooth' })
+                                                                }
                                                             }
                                                         }}
-                                                        className="relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2.5 bg-red-950/30 text-red-100 font-semibold rounded-none outline-none select-none cursor-pointer overflow-hidden"
+                                                        className="w-full h-full flex items-center justify-center gap-2.5 cursor-pointer"
                                                     >
-                                                        <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-20 rounded-full bg-red-500/15 blur-xl" />
-                                                        <Play className="w-4 h-4 fill-red-500 text-red-500" />
-                                                        <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm text-red-100">
+                                                        <Play className="w-4 h-4 fill-white text-white" />
+                                                        <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm text-white">
                                                             {historyItem && historyItem.season && historyItem.episode
                                                                 ? `Resume S${historyItem.season}:E${historyItem.episode}`
-                                                                : `Play S${selectedSeason}`}
+                                                                : "Select Episode"}
                                                         </span>
                                                     </button>
-                                                </BlueprintFrame>
+                                                </AppleSquirclePanel>
                                             )}
 
                                             <div className="flex items-center gap-3">
-                                                <BlueprintFrame offsetPx={14} linesColor="bg-amber-500/40">
+                                                <AppleSquirclePanel
+                                                    radius={14}
+                                                    bgColor="rgba(255, 255, 255, 0.1)"
+                                                    strokeWidth={0}
+                                                    className="h-11 w-11 flex items-center justify-center backdrop-blur-md text-white cursor-pointer select-none transition-all duration-200 hover:bg-white/20 active:scale-95 shadow-md shrink-0"
+                                                >
                                                     <button
                                                         type="button"
                                                         onClick={() => {
@@ -1030,17 +1058,16 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                         disabled={!trailer}
                                                         title="Watch Trailer"
                                                         className={cn(
-                                                            "relative z-10 h-11 w-11 flex items-center justify-center bg-amber-950/30 text-amber-100 rounded-none outline-none select-none overflow-hidden border-none",
+                                                            "w-full h-full flex items-center justify-center",
                                                             trailer ? "cursor-pointer" : "cursor-not-allowed opacity-50"
                                                         )}
                                                     >
-                                                        <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-14 rounded-full bg-amber-500/15 blur-xl" />
                                                         <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0">
                                                             <path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z" />
                                                             <path fill="#FFFFFF" d="M9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
                                                         </svg>
                                                     </button>
-                                                </BlueprintFrame>
+                                                </AppleSquirclePanel>
                                                 <HeroMyListButton
                                                     id={String(media.id)}
                                                     type={mediaType || "movie"}

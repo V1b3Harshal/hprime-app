@@ -53,7 +53,7 @@ export function AppleSquirclePanel({
             }}
             {...props}
         >
-            <div className="relative z-10 w-full h-full overflow-hidden bg-transparent">
+            <div className="relative z-10 w-full h-full overflow-hidden bg-transparent flex items-center justify-center">
                 {children}
             </div>
         </SmoothCorners>

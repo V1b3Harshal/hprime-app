@@ -42,7 +42,7 @@ export function ContentPageLayout({
                 <div className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain">
                     {/* Hero Section */}
                     {hero && (
-                        <div className="w-full shrink-0 pt-3 sm:pt-4 md:pt-6">
+                        <div className="w-full shrink-0">
                             {hero}
                         </div>
                     )}

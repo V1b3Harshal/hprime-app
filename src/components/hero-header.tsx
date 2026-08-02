@@ -94,13 +94,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
 
     return (
         <div className="relative w-full z-0" data-uia="hero">
-            <div className="px-2 sm:px-4 md:px-8">
-                <AppleSquirclePanel
-                    radius={22}
-                    topOnly={true}
-                    bgColor="transparent"
-                    className="relative w-full min-h-[360px] sm:min-h-[440px] md:min-h-[500px] max-h-[620px] aspect-[16/10] sm:aspect-[21/9] overflow-hidden rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none border-none"
-                >
+            <div className="relative w-full min-h-[480px] sm:min-h-[540px] md:min-h-[620px] lg:min-h-[680px] max-h-[720px] aspect-[16/11] sm:aspect-[21/9] overflow-hidden border-none">
 
                     {/* ── LAYER 1 · BACKDROP IMAGE ───────────────── */}
                     {activeBackdropUrl && !isBackdropError && (
@@ -119,8 +113,8 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                                     isBackdropLoaded ? "opacity-100" : "opacity-0"
                                 )}
                                 style={{
-                                    WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
-                                    maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                    WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 65%, rgba(0,0,0,0.6) 88%, transparent 100%)',
+                                    maskImage:       'linear-gradient(to bottom, black 0%, black 65%, rgba(0,0,0,0.6) 88%, transparent 100%)',
                                 }}
                             />
                         </>
@@ -130,11 +124,11 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                     <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-red-600/10 blur-[120px] rounded-full pointer-events-none" />
 
                     {/* ── LAYER 2 · GRADIENT OVERLAYS ───────────────────────────────── */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/60 to-transparent z-10 pointer-events-none" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0c]/90 via-[#0a0a0c]/40 to-transparent z-10 pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/35 to-transparent z-10 pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0c]/80 via-[#0a0a0c]/25 to-transparent z-10 pointer-events-none" />
 
                     {/* ── LAYER 3 · CONTENT OVERLAY ─────────────────────────────────── */}
-                    <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-4 sm:p-6 md:p-8 lg:p-12 lg:pl-[7.25rem] landscape:p-3 landscape:pb-4 landscape:pl-8">
+                    <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-4 sm:p-6 md:p-8 lg:p-10 lg:pl-[8rem] pb-4 sm:pb-5 md:pb-6 landscape:p-3 landscape:pb-4 landscape:pl-8">
                         <div className="w-full max-w-[620px] pointer-events-auto flex flex-col items-start gap-2.5 sm:gap-3 landscape:gap-2">
                             {/* Media logo / title */}
                             <div 
@@ -162,27 +156,42 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                             {/* Metadata row */}
                             <div className="flex flex-row items-center gap-2.5 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-200 fill-mode-both">
                                 {year && (
-                                    <BlueprintFrame offsetPx={9}>
-                                        <div className="flex items-center bg-zinc-950/80 px-2.5 py-0.5 select-none">
-                                            <span className="text-[11px] sm:text-[12px] text-white/90 font-bold font-mono">{year}</span>
+                                    <AppleSquirclePanel
+                                        radius={10}
+                                        bgColor="rgba(255, 255, 255, 0.1)"
+                                        strokeWidth={0}
+                                        className="backdrop-blur-md select-none shrink-0"
+                                    >
+                                        <div className="px-3 py-1 text-[11px] sm:text-[12px] text-white/90 font-bold font-mono">
+                                            {year}
                                         </div>
-                                    </BlueprintFrame>
+                                    </AppleSquirclePanel>
                                 )}
                                 {rating && (
-                                    <BlueprintFrame offsetPx={9} linesColor="bg-amber-500/40" decorColor="stroke-amber-500 text-amber-500">
-                                        <div className="flex items-center bg-amber-500/10 px-2.5 py-0.5 select-none">
-                                            <svg className="w-3 h-3 text-[#FFB800] mr-1" fill="currentColor" viewBox="0 0 24 24">
+                                    <AppleSquirclePanel
+                                        radius={10}
+                                        bgColor="rgba(245, 158, 11, 0.15)"
+                                        strokeWidth={0}
+                                        className="backdrop-blur-md select-none shrink-0"
+                                    >
+                                        <div className="flex flex-row items-center gap-1 px-3 py-1 text-[11px] sm:text-[12px] text-amber-400 font-bold">
+                                            <svg className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" viewBox="0 0 24 24">
                                                 <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
                                             </svg>
-                                            <span className="text-[11px] sm:text-[12px] text-[#FFB800] font-bold">{rating}</span>
+                                            <span>{rating}</span>
                                         </div>
-                                    </BlueprintFrame>
+                                    </AppleSquirclePanel>
                                 )}
-                                <BlueprintFrame offsetPx={9}>
-                                    <div className="flex items-center bg-zinc-950/80 px-2.5 py-0.5 select-none">
-                                        <span className="text-[11px] sm:text-[12px] text-white/70 font-bold">HD</span>
+                                <AppleSquirclePanel
+                                    radius={10}
+                                    bgColor="rgba(255, 255, 255, 0.1)"
+                                    strokeWidth={0}
+                                    className="backdrop-blur-md select-none shrink-0"
+                                >
+                                    <div className="px-3 py-1 text-[11px] sm:text-[12px] text-white/80 font-bold">
+                                        HD
                                     </div>
-                                </BlueprintFrame>
+                                </AppleSquirclePanel>
                             </div>
 
                             {/* Blurb */}
@@ -193,7 +202,12 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                             {/* Actions */}
                             <div className="flex items-center gap-3 w-full animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-400 fill-mode-both pt-1">
                                 {showPlayButton && (
-                                    <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
+                                    <AppleSquirclePanel
+                                        radius={16}
+                                        bgColor="#dc2626"
+                                        strokeWidth={0}
+                                        className="h-11 px-6 flex items-center justify-center gap-2.5 transition-all hover:bg-red-500 active:scale-95 shadow-lg shadow-red-600/30 cursor-pointer shrink-0"
+                                    >
                                         <button
                                             type="button"
                                             onClick={(e) => {
@@ -205,15 +219,14 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                                                     modal.openModal(media.id, type === 'tv' ? 'tv' : 'movie')
                                                 }
                                             }}
-                                            className="relative z-10 h-11 px-5 sm:px-6 flex items-center justify-center gap-2 bg-red-950/30 text-red-100 font-semibold rounded-none outline-none select-none cursor-pointer overflow-hidden active:scale-[0.96] transition-transform duration-150 ease-out active:opacity-90"
+                                            className="w-full h-full flex items-center justify-center gap-2.5 cursor-pointer"
                                         >
-                                            <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-20 rounded-full bg-red-500/15 blur-xl" />
-                                            <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-red-500 text-red-500" />
-                                            <span className="font-extrabold tracking-wide uppercase text-[11px] sm:text-xs text-red-100">
+                                            <Play className="w-4 h-4 fill-white text-white" />
+                                            <span className="font-extrabold tracking-wide uppercase text-xs text-white">
                                                 {onPlay ? "Play Now" : "Watch Now"}
                                             </span>
                                         </button>
-                                    </BlueprintFrame>
+                                    </AppleSquirclePanel>
                                 )}
 
                                 <HeroMyListButton
@@ -232,7 +245,6 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                         </div>
                     </div>
 
-                </AppleSquirclePanel>
             </div>
         </div>
     )

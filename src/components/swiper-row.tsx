@@ -10,7 +10,6 @@ import { MovieMetadata } from "@/types/movie"
 import { useMediaModal } from "@/components/media-modal-provider"
 import { haptics } from "@/lib/haptics"
 import { trackEvent } from "@/lib/analytics"
-import { BlueprintFrame } from "@/components/ui/decor-icon"
 
 interface SwiperRowProps {
     title: string
@@ -146,7 +145,7 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
     return (
         <div className={cn(
             "w-full max-w-[1920px] mx-auto my-0 overflow-hidden",
-            !noPadding ? "px-2 sm:px-4 md:px-8 lg:px-[9.25rem]" : "px-1 sm:px-2 md:px-4"
+            !noPadding ? "px-2 sm:px-4 md:px-6 lg:px-8" : "px-1 sm:px-2 md:px-4"
         )}>
             <div className={cn("relative w-full flex flex-col gap-0.5 md:gap-1 py-0 group/slider overflow-hidden", className)}>
                 {/* Title - Bold Prominent Typography */}
@@ -158,25 +157,12 @@ export function SwiperRow({ title, items, type = "movie", className, isLoading, 
 
                 {/* Slider Container */}
                 <div className="relative w-full font-sans z-10">
-                    <style dangerouslySetInnerHTML={{ __html: `
-                        .swiper-mask {
-                            -webkit-mask-image: linear-gradient(to right, transparent 0px, black 6px, black calc(100% - 6px), transparent 100%);
-                            mask-image: linear-gradient(to right, transparent 0px, black 6px, black calc(100% - 6px), transparent 100%);
-                        }
-                        @media (min-width: 768px) {
-                            .swiper-mask {
-                                -webkit-mask-image: linear-gradient(to right, transparent 0px, black 8px, black calc(100% - 8px), transparent 100%);
-                                mask-image: linear-gradient(to right, transparent 0px, black 8px, black calc(100% - 8px), transparent 100%);
-                            }
-                        }
-                    `}} />
-                    
                     {/* Viewport container */}
                     <div className="mx-auto w-full relative overflow-hidden">
                         {/* Native Smooth Free Horizontal Scroll List */}
                         <div
                             ref={containerRef}
-                            className="swiper-mask w-full flex overflow-x-auto pb-3 md:pb-6 scrollbar-none [transform:translateZ(0)] px-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]"
+                            className="w-full flex overflow-x-auto pb-3 md:pb-6 scrollbar-none [transform:translateZ(0)] px-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]"
                             onScroll={checkScroll}
                         >
                             {displayItems.map((item, index) => {

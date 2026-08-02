@@ -5,7 +5,7 @@ import { Bookmark, Loader2 as CircleNotch } from "lucide-react"
 import { useUserContent } from "@/hooks/use-user-content"
 import { cn } from "@/lib/utils"
 import { haptics } from "@/lib/haptics"
-import { BlueprintFrame } from "@/components/ui/decor-icon"
+import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
 
 interface HeroMyListButtonProps {
     id: string | number
@@ -34,28 +34,32 @@ export function HeroMyListButton({ id, type, title, posterPath, className }: Her
     }
 
     return (
-        <BlueprintFrame offsetPx={14} linesColor="bg-blue-500/40" className={className}>
+        <AppleSquirclePanel
+            radius={14}
+            bgColor={active ? "rgba(59, 130, 246, 0.25)" : "rgba(255, 255, 255, 0.1)"}
+            strokeWidth={0}
+            className={cn(
+                "h-11 w-11 flex items-center justify-center backdrop-blur-md text-white cursor-pointer select-none transition-all duration-200 hover:bg-white/20 active:scale-95 shadow-md shrink-0",
+                active && "text-blue-400",
+                className
+            )}
+        >
             <button
                 type="button"
                 onClick={handleToggle}
                 disabled={isMutating}
-                className={cn(
-                    "relative z-10 h-11 w-11 flex items-center justify-center bg-blue-950/30 text-blue-300 cursor-pointer rounded-none outline-none select-none overflow-hidden active:scale-95 transition-transform duration-150 ease-out active:opacity-90"
-                )}
+                className="w-full h-full flex items-center justify-center cursor-pointer"
                 title={active ? "Remove from My List" : "Add to My List"}
             >
-                {/* Subtle static Electric Cyan glow */}
-                <div aria-hidden="true" className="pointer-events-none absolute -top-4 -left-4 size-14 rounded-full bg-cyan-500/15 blur-xl" />
-
                 {isMutating ? (
-                    <CircleNotch className="size-5 text-blue-400 animate-spin opacity-60" />
+                    <CircleNotch className="size-5 text-blue-400 animate-spin" />
                 ) : active ? (
-                    <Bookmark className="size-5 fill-blue-500 text-blue-400 animate-in zoom-in-75 duration-200" />
+                    <Bookmark className="size-5 fill-blue-400 text-blue-400 animate-in zoom-in-75 duration-200" />
                 ) : (
-                    <Bookmark className="size-5 text-blue-300/80" />
+                    <Bookmark className="size-5 text-white/90" />
                 )}
                 <span className="sr-only">Bookmark</span>
             </button>
-        </BlueprintFrame>
+        </AppleSquirclePanel>
     )
 }
