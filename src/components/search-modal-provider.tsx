@@ -163,13 +163,13 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
         closeActivePanel()
     }, [closeActivePanel])
 
-    // Focus input on open smoothly
+    // Focus input on open smoothly after drawer slide completes
     useEffect(() => {
         if (isOpen) {
-            const id = requestAnimationFrame(() => {
+            const timer = setTimeout(() => {
                 inputRef.current?.focus({ preventScroll: true })
-            })
-            return () => cancelAnimationFrame(id)
+            }, 320)
+            return () => clearTimeout(timer)
         }
     }, [isOpen])
 
@@ -274,14 +274,9 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
             
             {/* Top Search Controls Bar */}
             <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-3 flex flex-col gap-3 shrink-0">
-                {/* Apple Squircle Search Bar Container */}
+                {/* Search Bar Container */}
                 <form onSubmit={handleFormSubmit} className="relative w-full">
-                    <AppleSquirclePanel
-                        radius={16}
-                        bgColor="rgba(18, 18, 22, 0.95)"
-                        strokeWidth={0}
-                        className="w-full border border-white/10 transition-colors p-1.5 shadow-2xl"
-                    >
+                    <div className="w-full rounded-2xl bg-[#121216]/95 border border-white/10 transition-colors p-1.5 shadow-2xl">
                         <div className="flex items-center w-full">
                             <div className="pl-3 pr-1 text-white/40 flex items-center justify-center pointer-events-none">
                                 {isLoading ? (
@@ -300,7 +295,7 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
                                 className="w-full bg-transparent border-none text-white text-sm placeholder:text-white/30 focus:outline-none px-2 py-2 font-sans tracking-wide"
                             />
 
-                            {/* AI Mode Toggle Squircle Pill */}
+                            {/* AI Mode Toggle Pill */}
                             <button
                                 type="button"
                                 onClick={() => {
@@ -345,24 +340,17 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
                                 </button>
                             )}
 
-                            {/* Squircle Search Submit Button */}
-                            <AppleSquirclePanel
-                                radius={12}
-                                bgColor="#FFFFFF"
-                                strokeWidth={0}
-                                className="shrink-0 hover:bg-zinc-200 active:scale-95 transition-all cursor-pointer"
+                            {/* Search Submit Button */}
+                            <button
+                                type="submit"
+                                disabled={!query.trim() || isLoading}
+                                className="shrink-0 rounded-xl bg-white text-black hover:bg-zinc-200 active:scale-95 transition-all cursor-pointer px-4 py-2 text-xs font-black uppercase tracking-wider border-none flex items-center gap-1.5 disabled:opacity-40"
                             >
-                                <button
-                                    type="submit"
-                                    disabled={!query.trim() || isLoading}
-                                    className="px-4 py-2 text-black text-xs font-black uppercase tracking-wider border-none bg-transparent flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
-                                >
-                                    <span>Search</span>
-                                    <ArrowRight className="w-3.5 h-3.5" />
-                                </button>
-                            </AppleSquirclePanel>
+                                <span>Search</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
                         </div>
-                    </AppleSquirclePanel>
+                    </div>
                 </form>
             </div>
 
