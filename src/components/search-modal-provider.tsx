@@ -106,7 +106,6 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
     const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
     const [history, setHistory] = useState<string[]>([])
-    const [targetElement, setTargetElement] = useState<HTMLElement | null>(null)
     
     const triggerRef = useRef<HTMLButtonElement | null>(null)
     const inputRef = useRef<HTMLInputElement | null>(null)
@@ -114,12 +113,7 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
     const { user } = useAuth()
     const mediaModal = useMediaModal()
 
-    // Find Portal Target inside Panel Drawer
-    useEffect(() => {
-        if (typeof document !== 'undefined') {
-            setTargetElement(document.getElementById('hprime-drawer-content'))
-        }
-    }, [isOpen])
+    const targetElement = typeof document !== 'undefined' ? document.getElementById('hprime-drawer-content') : null
 
     // Load initial search history from localStorage & backend
     useEffect(() => {
@@ -169,13 +163,13 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
         closeActivePanel()
     }, [closeActivePanel])
 
-    // Focus input on open
+    // Focus input on open smoothly
     useEffect(() => {
         if (isOpen) {
-            const timer = setTimeout(() => {
-                inputRef.current?.focus()
-            }, 150)
-            return () => clearTimeout(timer)
+            const id = requestAnimationFrame(() => {
+                inputRef.current?.focus({ preventScroll: true })
+            })
+            return () => cancelAnimationFrame(id)
         }
     }, [isOpen])
 
