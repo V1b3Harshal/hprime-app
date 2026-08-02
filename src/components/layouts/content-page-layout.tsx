@@ -30,24 +30,26 @@ export function ContentPageLayout({
     className = ''
 }: ContentPageLayoutProps) {
     return (
-        <div className={`min-h-screen relative z-0 ${className}`}>
+        <div className={`min-h-screen relative z-0 pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] ${className}`}>
             {/* Blurred Background */}
             {backgroundImage && (
                 <BlurredBackground imageSrc={backgroundImage} />
             )}
 
-            {/* Hero: sits cleanly below the fixed site header in both portrait and landscape */}
-            {hero && (
-                <div className="pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[76px] landscape:pt-[calc(54px+env(safe-area-inset-top,0px))]">
-                    {hero}
-                </div>
-            )}
+            {/* Homepage Shell Container matching Media Info Panel */}
+            <div className="relative w-full mx-auto min-h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:min-h-[calc(100dvh-72px)] bg-[#09090b] rounded-t-[22px] md:rounded-t-[28px] overflow-hidden flex flex-col border-none">
+                {/* Hero Section */}
+                {hero && (
+                    <div className="w-full">
+                        {hero}
+                    </div>
+                )}
 
-            {/* Main content: generous breathing room after hero header */}
-            <main className={hero ? 'mt-4 md:mt-6 landscape:mt-4' : 'pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[76px] landscape:pt-[calc(54px+env(safe-area-inset-top,0px))]'}>
-                {children}
-            </main>
-
+                {/* Main content */}
+                <main className={hero ? 'flex-1 w-full mt-2 sm:mt-4' : 'flex-1 w-full pt-4'}>
+                    {children}
+                </main>
+            </div>
         </div>
     )
 }
