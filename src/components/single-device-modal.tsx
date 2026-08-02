@@ -72,7 +72,6 @@ export function SingleDeviceModal() {
                 delete (window as any).__hprime_displaced_info
             }
             setDisplacedInfo(null)
-            window.location.reload()
         } catch (err: any) {
             haptics.error()
             console.error("Failed to reclaim active device session:", err)

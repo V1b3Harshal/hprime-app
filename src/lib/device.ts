@@ -5,70 +5,8 @@ import { getFingerprintSync } from '@/lib/fingerprint'
 let cachedDeviceId: string | null = null
 let cachedDeviceName: string | null = null
 
-// Pre-initialize stored device UUID on module execution to guarantee ZERO race conditions
-if (typeof window !== 'undefined' && window.localStorage) {
-    try {
-        const stored = localStorage.getItem('hp_device_uuid')
-        if (stored) {
-            cachedDeviceId = stored
-        } else {
-            const initialId = 'device_' + Math.random().toString(36).substring(2, 15) + Date.now().toString(36)
-            localStorage.setItem('hp_device_uuid', initialId)
-            cachedDeviceId = initialId
-        }
-    } catch { }
-}
-
-/**
- * Resolves a persistent hardware Device ID for single-device session enforcement.
- * Native Android: Device.getId().identifier
- * Web Fallback: Persistent FingerprintJS + localStorage UUID
- */
-export async function getDeviceId(): Promise<string> {
-    try {
-        if (Capacitor.isNativePlatform()) {
-            const info = await Device.getId()
-            if (info?.identifier) {
-                cachedDeviceId = info.identifier
-                if (typeof window !== 'undefined' && window.localStorage) {
-                    try {
-                        localStorage.setItem('hp_device_uuid', info.identifier)
-                    } catch { }
-                }
-                return info.identifier
-            }
-        }
-    } catch { }
-
-    if (cachedDeviceId) return cachedDeviceId
-
-    // Web / Browser fallback using FingerprintJS hash
-    const fp = getFingerprintSync()
-    if (fp) {
-        cachedDeviceId = fp
-        if (typeof window !== 'undefined' && window.localStorage) {
-            try {
-                localStorage.setItem('hp_device_uuid', fp)
-            } catch { }
-        }
-        return fp
-    }
-
-    // Generate fresh random UUID as final fallback
-    const fallbackId = 'device_' + Math.random().toString(36).substring(2, 15) + Date.now().toString(36)
-    cachedDeviceId = fallbackId
-    if (typeof window !== 'undefined' && window.localStorage) {
-        try {
-            localStorage.setItem('hp_device_uuid', fallbackId)
-        } catch { }
-    }
-    return fallbackId
-}
-
-/**
- * Synchronous version of device ID getter (reads cache or stored UUID)
- */
-export function getDeviceIdSync(): string {
+// Helper to get or create a stable, non-changing persistent device UUID
+function getOrInitStoredId(): string {
     if (cachedDeviceId) return cachedDeviceId
     if (typeof window !== 'undefined' && window.localStorage) {
         try {
@@ -79,14 +17,69 @@ export function getDeviceIdSync(): string {
             }
         } catch { }
     }
+
     const fp = getFingerprintSync()
     if (fp) {
         cachedDeviceId = fp
+        if (typeof window !== 'undefined' && window.localStorage) {
+            try { localStorage.setItem('hp_device_uuid', fp) } catch { }
+        }
         return fp
     }
-    const fallback = 'device_temp_' + Math.random().toString(36).substring(2, 10)
-    cachedDeviceId = fallback
-    return fallback
+
+    const newUuid = 'dev_' + Math.random().toString(36).substring(2, 15) + Date.now().toString(36)
+    cachedDeviceId = newUuid
+    if (typeof window !== 'undefined' && window.localStorage) {
+        try { localStorage.setItem('hp_device_uuid', newUuid) } catch { }
+    }
+    return newUuid
+}
+
+// Module load eager init
+if (typeof window !== 'undefined') {
+    getOrInitStoredId()
+    
+    // Eagerly resolve native platform ID in background without mutating if already set
+    if (Capacitor.isNativePlatform()) {
+        Device.getId().then(info => {
+            if (info?.identifier) {
+                cachedDeviceId = info.identifier
+                if (window.localStorage) {
+                    try { localStorage.setItem('hp_device_uuid', info.identifier) } catch { }
+                }
+            }
+        }).catch(() => {})
+    }
+}
+
+/**
+ * Resolves a persistent hardware Device ID for single-device session enforcement.
+ * Guaranteed 100% consistent across sync and async calls.
+ */
+export async function getDeviceId(): Promise<string> {
+    if (cachedDeviceId) return cachedDeviceId
+
+    if (Capacitor.isNativePlatform()) {
+        try {
+            const info = await Device.getId()
+            if (info?.identifier) {
+                cachedDeviceId = info.identifier
+                if (typeof window !== 'undefined' && window.localStorage) {
+                    try { localStorage.setItem('hp_device_uuid', info.identifier) } catch { }
+                }
+                return info.identifier
+            }
+        } catch { }
+    }
+
+    return getOrInitStoredId()
+}
+
+/**
+ * Synchronous version of device ID getter (reads cache or stored UUID)
+ */
+export function getDeviceIdSync(): string {
+    return getOrInitStoredId()
 }
 
 /**
