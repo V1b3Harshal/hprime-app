@@ -53,6 +53,11 @@ export function SingleDeviceModal() {
         haptics.medium()
         setIsReclaiming(true)
         try {
+            // Refresh token first in case session token is stale
+            try {
+                await supabase.auth.refreshSession()
+            } catch { /* ignore refresh error and try register */ }
+
             const deviceId = await getDeviceId()
             const { name: deviceName, platform } = await getDeviceInfo()
 
@@ -68,9 +73,19 @@ export function SingleDeviceModal() {
             }
             setDisplacedInfo(null)
             window.location.reload()
-        } catch (err) {
+        } catch (err: any) {
             haptics.error()
             console.error("Failed to reclaim active device session:", err)
+
+            // If session token is completely invalid/expired, redirect user to login
+            if (err?.response?.status === 401) {
+                if (typeof window !== "undefined") {
+                    delete (window as any).__hprime_displaced_info
+                }
+                setDisplacedInfo(null)
+                await supabase.auth.signOut().catch(() => {})
+                window.location.href = "/login"
+            }
         } finally {
             setIsReclaiming(false)
         }
