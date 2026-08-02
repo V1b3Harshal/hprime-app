@@ -1,85 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
-    <!-- Ultra-soft, highly diffused cinematic shadow filter to avoid any hard edges -->
-    <filter id="soft-shadow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="16" result="blur" />
-      <feColorMatrix type="matrix" values="0 0 0 0 0   0 0 0 0 0   0 0 0 0 0  0 0 0 0.45 0"/>
-    </filter>
-
-    <!-- Faint atmospheric ambient glow behind the emblem for premium tab depth -->
-    <filter id="glow-blur" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="40" />
-    </filter>
-
-    <!-- Clip Paths for clean shadow overlays without bleeding outside shapes -->
-    <clipPath id="left-pillar-clip">
-      <path d="M 96,32 L 184,32 L 184,480 L 96,480 Z" />
-    </clipPath>
-
-    <clipPath id="crossbar-clip">
-      <path d="M 96,290 L 184,190 L 340,235 L 340,335 Z" />
-    </clipPath>
-
-    <!-- H-Emblem clip boundary for the elegant diagonal light sheen -->
-    <clipPath id="h-logo-clip">
-      <path d="M 96,32 L 184,32 L 184,480 L 96,480 Z" />
-      <path d="M 96,290 L 184,190 L 340,235 L 340,335 Z" />
-      <path d="M 328,32 L 416,32 L 416,480 L 328,480 Z" />
-    </clipPath>
-
-    <!-- Elegant Rose Sheen for high-end cinematic highlight -->
-    <linearGradient id="rose-sheen" x1="100%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FFF5F6" stop-opacity="0.18" />
-      <stop offset="25%" stop-color="#FFDCE0" stop-opacity="0.08" />
-      <stop offset="50%" stop-color="#FFF5F6" stop-opacity="0" />
+    <!-- Brand Crimson Gradient -->
+    <linearGradient id="h-red-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF2E3A" />
+      <stop offset="45%" stop-color="#E50914" />
+      <stop offset="100%" stop-color="#800005" />
     </linearGradient>
+
+    <!-- Soft Ambient Drop Shadow -->
+    <filter id="h-drop-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.6" />
+    </filter>
   </defs>
 
-  <!-- Atmospheric Background Glow (extremely soft and faint) -->
-  <circle cx="256" cy="256" r="150" fill="#E50914" opacity="0.05" filter="url(#glow-blur)" />
-
-  <!-- ========================================================= -->
-  <!-- 3D RIBBON FOLDED 'H' EMBLEM (SLEEK & TALL PROPORTIONS)     -->
-  <!-- ========================================================= -->
-  <g id="h-emblem">
-
-    <!-- 1. LEFT PILLAR: Solid Brand Ruby-Red with Flat Bottom -->
-    <g id="left-pillar">
-      <path d="M 96,32 L 184,32 L 184,480 L 96,480 Z" fill="#E50914" />
-      <!-- Ultra-fine, subtle edge highlight -->
-      <path d="M 97,32 L 97,480" stroke="#FFA3A8" stroke-width="1" opacity="0.2" />
+  <g transform="translate(256, 256)">
+    <g transform="scale(26) translate(-83.518045, -106.462513)" filter="url(#h-drop-shadow)">
+      <path d="m 83.104634,108.11616 v -0.82683 h -0.826821 v 0.82683 z m 5.787749,0 v -0.82683 h -4.960927 v 0.82683 z m -7.441391,0 v -0.82683 h -2.480464 v 0.82683 z m 0.826821,-2.06706 v -6.614568 h 0.826821 v 6.614568 h 3.307286 v -4.1341 h 3.307285 v 11.57549 H 86.41192 v -4.1341 h -3.307286 v 6.61457 h -0.826821 v -6.61457 h -0.826821 v 4.1341 H 78.143707 V 101.915 h 3.307285 v 4.1341 z" fill="url(#h-red-grad)" />
     </g>
-
-    <!-- 2. CROSSBAR: Richer Dark Red Diagonal Ribbon Folds over Left Pillar -->
-    <g id="crossbar">
-      <!-- Soft diffused shadow cast onto Left Pillar -->
-      <path d="M 96,290 L 184,190 L 340,235 L 340,335 Z" fill="#000000" filter="url(#soft-shadow)" clip-path="url(#left-pillar-clip)" transform="translate(-3, 5)" />
-      
-      <!-- Solid Richer Red Crossbar representing folding depth -->
-      <path d="M 96,290 L 184,190 L 340,235 L 340,335 Z" fill="#AE060D" />
-      
-      <!-- Soft fold crease highlight -->
-      <line x1="96" y1="290" x2="184" y2="190" stroke="#FFAAB0" stroke-width="1.2" opacity="0.45" />
-    </g>
-
-    <!-- 3. RIGHT PILLAR: Solid Brand Ruby-Red Folds over Crossbar with Flat Bottom -->
-    <g id="right-pillar">
-      <!-- Soft diffused shadow cast onto Crossbar -->
-      <path d="M 328,32 L 328,480" stroke="#000000" stroke-width="28" filter="url(#soft-shadow)" clip-path="url(#crossbar-clip)" />
-      
-      <!-- Solid Brand Ruby-Red Pillar -->
-      <path d="M 328,32 L 416,32 L 416,480 L 328,480 Z" fill="#E50914" />
-      
-      <!-- Ultra-fine, subtle edge highlight -->
-      <path d="M 329,32 L 329,480" stroke="#FFF0F2" stroke-width="1.2" opacity="0.25" />
-    </g>
-
   </g>
-
-  <!-- ========================================================= -->
-  <!-- DIAGONAL PREMIUM SHEEN OVERLAY                            -->
-  <!-- ========================================================= -->
-  <!-- Faint, cinematic light reflection slice clipped inside the H -->
-  <path d="M 0,0 L 340,0 L 170,512 L 0,512 Z" fill="url(#rose-sheen)" clip-path="url(#h-logo-clip)" />
-
 </svg>

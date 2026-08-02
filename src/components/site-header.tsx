@@ -59,7 +59,7 @@ export function SiteHeader() {
                             <img
                                 src="/logo3.svg"
                                 alt="HPrime"
-                                style={{ height: "20px" }}
+                                style={{ height: '22px', maxHeight: '22px', width: 'auto' }}
                                 className="w-auto object-contain"
                             />
                         </Link>

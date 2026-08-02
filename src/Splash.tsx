@@ -9,19 +9,17 @@ export default function Splash({ finish }: SplashProps) {
     useEffect(() => {
         const timer = setTimeout(() => {
             finish()
-        }, 3100)
+        }, 2000)
         return () => clearTimeout(timer)
     }, [finish])
 
     return (
         <div className="splash-screen">
-            <div className="hprime-logo-wrap">
-                <img
-                    src="/icon.svg"
-                    className="hprime-logo"
-                    alt="HPRIME"
-                />
-            </div>
+            <img
+                src="/logo3.svg"
+                className="splash-logo"
+                alt="HPrime"
+            />
         </div>
     )
 }
