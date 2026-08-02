@@ -2,7 +2,7 @@
 "use client"
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
-import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Youtube, Users, Clapperboard, PenTool, ArrowLeft, RefreshCw, AlertTriangle, XCircle, Info, Download, Zap, Server, Crown, Link, Sparkles, Rocket, Flame, Activity, Globe, HelpCircle, Heart } from "lucide-react"
+import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Users, Clapperboard, PenTool, ArrowLeft, RefreshCw, AlertTriangle, XCircle, Info, Download, Zap, Server, Crown, Link, Sparkles, Rocket, Flame, Activity, Globe, HelpCircle, Heart } from "lucide-react"
 import { trackEvent } from "@/lib/analytics"
 
 import { api, API_BASE_URL } from "@/lib/api"
@@ -636,27 +636,34 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
     const [isClosingPlayer, setIsClosingPlayer] = useState(false)
 
     const handleClosePlayer = useCallback(async () => {
-        haptics.rigid()
+        haptics.heavy()
         setIsClosingPlayer(true)
 
-        // Step 1: Wait 300ms for inner content to fade to opacity-0 (black wall stays solid)
+        // Step 1: Wait 150ms for inner content to fade to opacity-0 (black wall stays solid)
         setTimeout(async () => {
-            try {
-                await ScreenOrientation.lock({ orientation: "portrait" })
-            } catch {
+            const isMobile = window.innerWidth <= 768
+            if (isMobile) {
+                try {
+                    await ScreenOrientation.lock({ orientation: "portrait" })
+                } catch {
+                    try {
+                        ScreenOrientation.unlock()
+                    } catch { }
+                }
+            } else {
                 try {
                     ScreenOrientation.unlock()
                 } catch { }
             }
 
-            // Step 2: Wait 400ms for native screen rotation to complete behind the solid black wall
+            // Step 2: Wait 250ms for native screen rotation to complete behind the solid black wall
             setTimeout(() => {
                 setIsPlaying(false)
                 setPlayingEpisode(null)
                 setIsClosingPlayer(false)
                 refetch()
-            }, 400)
-        }, 300)
+            }, 250)
+        }, 150)
     }, [refetch])
 
     // Intercept native back gesture / browser back button when video is playing
@@ -918,7 +925,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                             disabled={!isMediaAvailable}
                                                             onClick={() => {
                                                                 if (!isMediaAvailable) return
-                                                                haptics.soft()
+                                                                haptics.heavy()
                                                                 if (!user) {
                                                                     openAuthModal()
                                                                     return
@@ -1169,7 +1176,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                             isLoadingSeason={isLoadingSeason}
                                             noPadding={true}
                                             onEpisodeClick={(episode) => {
-                                                haptics.soft()
+                                                haptics.heavy()
                                                 if (!user) {
                                                     openAuthModal({ title: title ? `Sign in to watch ${title}` : "Sign in to continue" })
                                                     return

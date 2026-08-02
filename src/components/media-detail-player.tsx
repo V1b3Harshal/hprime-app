@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useRef, useCallback } from "react"
 import { createPortal } from "react-dom"
-import { ChevronDown as CaretDown, RefreshCw, RefreshCw as ArrowsClockwise, AlertTriangle as Warning, XCircle, Play, X, RotateCcw as ArrowCounterClockwise, RotateCw as ArrowClockwise } from "lucide-react"
+import { ChevronDown as CaretDown, RefreshCw, RefreshCw as ArrowsClockwise, AlertTriangle, AlertTriangle as Warning, XCircle, Play, X, RotateCcw as ArrowCounterClockwise, RotateCw as ArrowClockwise } from "lucide-react"
 import { VideoPlayer } from "@/components/video-player"
 import { BackButton } from "@/components/ui/back-button"
 import { ScreenOrientation } from "@capacitor/screen-orientation"
@@ -91,16 +91,19 @@ export function MediaDetailPlayer({
         enableImmersive()
         const timerId = setTimeout(enableImmersive, 300)
 
-        // Wait 2 animation frames for black wall to paint, then rotate in darkness
+        // Wait 2 animation frames for black wall to paint, then rotate in darkness (only on mobile)
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-                ScreenOrientation.lock({ orientation: "sensor-landscape" as any }).catch(() => {
-                    ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
-                        if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
-                            (window.screen.orientation as any).lock("landscape").catch(() => {})
-                        }
+                const isMobile = window.innerWidth <= 768
+                if (isMobile) {
+                    ScreenOrientation.lock({ orientation: "sensor-landscape" as any }).catch(() => {
+                        ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
+                            if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
+                                (window.screen.orientation as any).lock("landscape").catch(() => {})
+                            }
+                        })
                     })
-                })
+                }
             })
         })
 
@@ -353,14 +356,14 @@ export function MediaDetailPlayer({
             {/* Unified Branded Loader — logo + spinner, covers rotation + stream check + iframe load */}
             <div
                 className={cn(
-                    "absolute inset-0 z-10 flex flex-col items-center justify-center gap-8 pointer-events-none transition-opacity duration-500 ease-out",
-                    (isLandscapeReady && (!isMounted || checking)) && !isClosing ? "opacity-100" : "opacity-0"
+                    "absolute inset-0 z-10 flex flex-col items-center justify-center gap-8 pointer-events-none transition-opacity duration-300 ease-out",
+                    isClosing || (isLandscapeReady && (!isMounted || checking)) ? "opacity-100" : "opacity-0"
                 )}
             >
                 <img
                     src="/logo3.svg"
                     alt="HPrime"
-                    className="w-44 h-auto opacity-80 select-none"
+                    className="w-44 h-auto opacity-80 select-none shrink-0"
                     draggable={false}
                 />
                 <RefreshCw className="w-5 h-5 text-white/30 animate-spin" />
@@ -369,7 +372,7 @@ export function MediaDetailPlayer({
             {/* Inner content layer — fades in after rotation, fades out on close */}
             <div
                 className={cn(
-                    "absolute inset-0 w-full h-full z-20 flex items-center justify-center cursor-pointer transition-opacity duration-300 ease-out",
+                    "absolute inset-0 w-full h-full z-20 flex items-center justify-center cursor-pointer transition-opacity duration-200 ease-out",
                     isMounted && !isClosing ? "opacity-100" : "opacity-0"
                 )}
                 onClick={(e) => {
