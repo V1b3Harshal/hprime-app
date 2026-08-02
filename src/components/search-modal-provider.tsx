@@ -4,7 +4,6 @@ import React, {
     createContext, useContext, useState, useEffect,
     useRef, useCallback
 } from "react"
-import { createPortal } from "react-dom"
 import { Search, Loader2, Sparkles, X, History, Film, User, AlertCircle, ArrowRight } from "lucide-react"
 import { useAuth } from "@/components/auth-provider"
 import { useMediaModal } from "@/components/media-modal-provider"
@@ -95,46 +94,85 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
     const { activePanel, openPanel, closePanel: closeActivePanel } = usePanel()
     const isOpen = activePanel === 'search'
 
+    const triggerRef = useRef<HTMLButtonElement | null>(null)
+
+    const openSearch = useCallback(() => {
+        haptics.medium()
+        openPanel('search')
+        trackEvent('Open Search Panel')
+    }, [openPanel])
+
+    const closeSearch = useCallback(() => {
+        haptics.light()
+        closeActivePanel()
+    }, [closeActivePanel])
+
+    // Keyboard shortcuts (Cmd+K / Escape)
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault()
+                if (isOpen) closeSearch()
+                else openSearch()
+            } else if (e.key === 'Escape' && isOpen) {
+                closeSearch()
+            }
+        }
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
+    }, [isOpen, openSearch, closeSearch])
+
+    return (
+        <SearchModalContext.Provider value={{ isOpen, openSearch, closeSearch, triggerRef }}>
+            {children}
+        </SearchModalContext.Provider>
+    )
+}
+
+// ─── SearchContent: rendered directly inside UnifiedDrawerShell ─────────────────
+export function SearchContent() {
+    const { openSearch, closeSearch } = useSearchModal()
+    const { openPanel, closePanel } = usePanel()
+    const { user } = useAuth()
+    const mediaModal = useMediaModal()
+
     const [query, setQuery] = useState("")
     const [searchMode, setSearchMode] = useState<"library" | "agent">("library")
-    
     const [isLoading, setIsLoading] = useState(false)
     const [hasSearched, setHasSearched] = useState(false)
     const [results, setResults] = useState<MovieMetadata[]>([])
     const [aiMessage, setAiMessage] = useState<string | null>(null)
     const [entity, setEntity] = useState<EntityData | null>(null)
     const [errorMsg, setErrorMsg] = useState<string | null>(null)
-
     const [history, setHistory] = useState<string[]>([])
-    
-    const triggerRef = useRef<HTMLButtonElement | null>(null)
     const inputRef = useRef<HTMLInputElement | null>(null)
 
-    const { user } = useAuth()
-    const mediaModal = useMediaModal()
-
-    const targetElement = typeof document !== 'undefined' ? document.getElementById('hprime-drawer-content') : null
-
-    // Load initial search history from localStorage & backend
+    // Load history on mount
     useEffect(() => {
         try {
             const saved = localStorage.getItem(HISTORY_STORAGE_KEY)
-            if (saved) {
-                setHistory(JSON.parse(saved))
-            }
-        } catch { /* ignore */ }
-
+            if (saved) setHistory(JSON.parse(saved))
+        } catch {}
         if (user) {
             api.get('/search/trending').then(res => {
                 if (Array.isArray(res.data) && res.data.length > 0) {
-                    const fetchedQueries = res.data.map((h: any) => typeof h === 'string' ? h : h.text).filter(Boolean)
-                    if (fetchedQueries.length > 0) {
-                        setHistory(prev => Array.from(new Set([...fetchedQueries, ...prev])).slice(0, 10))
+                    const fetched = res.data.map((h: any) => typeof h === 'string' ? h : h.text).filter(Boolean)
+                    if (fetched.length > 0) {
+                        setHistory(prev => Array.from(new Set([...fetched, ...prev])).slice(0, 10))
                     }
                 }
             }).catch(() => {})
         }
-    }, [user])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    // Focus input shortly after mount (drawer is already open)
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            inputRef.current?.focus({ preventScroll: true })
+        }, 120)
+        return () => clearTimeout(timer)
+    }, [])
 
     const saveToHistory = useCallback((term: string) => {
         const clean = term.trim()
@@ -152,49 +190,10 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
         try { localStorage.removeItem(HISTORY_STORAGE_KEY) } catch {}
     }, [])
 
-    const openSearch = useCallback(() => {
-        haptics.medium()
-        openPanel('search')
-        trackEvent('Open Search Panel')
-    }, [openPanel])
-
-    const closeSearch = useCallback(() => {
-        haptics.light()
-        closeActivePanel()
-    }, [closeActivePanel])
-
-    // Focus input on open smoothly after drawer slide completes
-    useEffect(() => {
-        if (isOpen) {
-            const timer = setTimeout(() => {
-                inputRef.current?.focus({ preventScroll: true })
-            }, 320)
-            return () => clearTimeout(timer)
-        }
-    }, [isOpen])
-
-    // Keyboard shortcuts
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-                e.preventDefault()
-                if (isOpen) closeSearch()
-                else openSearch()
-            } else if (e.key === 'Escape' && isOpen) {
-                closeSearch()
-            }
-        }
-        window.addEventListener('keydown', handleKeyDown)
-        return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [isOpen, openSearch, closeSearch])
-
-    // Perform Search
     const executeSearch = useCallback(async (searchQuery?: string, overrideMode?: "library" | "agent") => {
         const term = (searchQuery !== undefined ? searchQuery : query).trim()
         if (!term) return
-
         const modeToUse = overrideMode || searchMode
-
         haptics.light()
         setIsLoading(true)
         setHasSearched(true)
@@ -202,48 +201,25 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
         setAiMessage(null)
         setEntity(null)
         saveToHistory(term)
-
         trackEvent('Execute Search', { query: term, mode: modeToUse })
-
         try {
-            const response = await api.post('/search/agent', {
-                query: term,
-                mode: modeToUse
-            })
-
+            const response = await api.post('/search/agent', { query: term, mode: modeToUse })
             const data = response.data
-
             if (data?.error_type === 'safety_block' || data?.error === 'Safety Violation') {
                 setErrorMsg(data.message || 'Search query contains prohibited terms.')
                 setResults([])
                 return
             }
-
-            if (data?.message) {
-                setAiMessage(data.message)
-            }
-
+            if (data?.message) setAiMessage(data.message)
             if (data?.type === 'entity' && data?.entity) {
-                setEntity({
-                    id: data.entity.id,
-                    name: data.entity.name,
-                    profilePath: data.entity.profilePath || data.entity.profile_path,
-                    knownFor: data.entity.knownFor || data.entity.known_for,
-                    biography: data.entity.biography
-                })
+                setEntity({ id: data.entity.id, name: data.entity.name, profilePath: data.entity.profilePath || data.entity.profile_path, knownFor: data.entity.knownFor || data.entity.known_for, biography: data.entity.biography })
             }
-
-            const rawItems = data?.matches || data?.items || []
-            const mapped = rawItems.map(mapToMedia)
-            setResults(mapped)
-        } catch (err: any) {
-            console.warn("Agent search failed, trying direct multi-search fallback:", err)
+            setResults((data?.matches || data?.items || []).map(mapToMedia))
+        } catch {
             try {
                 const fallback = await api.get('/search/multi', { params: { query: term } })
-                const rawItems = fallback.data?.results || fallback.data || []
-                setResults(rawItems.map(mapToMedia))
-            } catch (fallbackErr) {
-                console.error("Fallback search failed:", fallbackErr)
+                setResults((fallback.data?.results || fallback.data || []).map(mapToMedia))
+            } catch {
                 setErrorMsg("Failed to fetch search results. Please check your network connection.")
                 setResults([])
             }
@@ -252,24 +228,13 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
         }
     }, [query, searchMode, saveToHistory])
 
-    const handleFormSubmit = (e: React.FormEvent) => {
-        e.preventDefault()
-        executeSearch()
-    }
-
-    const handleHistoryClick = (term: string) => {
-        setQuery(term)
-        executeSearch(term)
-    }
-
+    const handleHistoryClick = (term: string) => { setQuery(term); executeSearch(term) }
     const handleMediaClick = (item: MovieMetadata) => {
         haptics.light()
-        if (mediaModal) {
-            mediaModal.openModal(item.id, item.type as "movie" | "tv")
-        }
+        if (mediaModal) mediaModal.openModal(item.id, item.type as "movie" | "tv")
     }
 
-    const panelContent = (
+    return (
         <div className="flex flex-col w-full h-full bg-zinc-950 text-white overflow-hidden font-sans">
             
             {/* Top Search Controls Bar */}
@@ -506,17 +471,5 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
                 )}
             </div>
         </div>
-    )
-
-    return (
-        <SearchModalContext.Provider value={{ isOpen, openSearch, closeSearch, triggerRef }}>
-            {children}
-            {targetElement && createPortal(
-                <div className={isOpen ? "contents" : "hidden"}>
-                    {panelContent}
-                </div>,
-                targetElement
-            )}
-        </SearchModalContext.Provider>
     )
 }

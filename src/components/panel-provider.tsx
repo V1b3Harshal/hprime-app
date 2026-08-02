@@ -1,11 +1,16 @@
 "use client"
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from "react"
+import React, { createContext, useContext, useState, useCallback, useEffect, lazy, Suspense } from "react"
 import { createPortal } from "react-dom"
 import { cn } from "@/lib/utils"
 
 import { useAuthModalStore } from "@/stores/useAuthModalStore"
 import { haptics } from "@/lib/haptics"
+
+// Lazy-load panel content components to avoid circular deps & enable code splitting
+const SearchContent = lazy(() => import('@/components/search-modal-provider').then(m => ({ default: m.SearchContent })))
+const NotificationsContent = lazy(() => import('@/components/navbar-notifications').then(m => ({ default: m.NotificationsContent })))
+const SettingsContent = lazy(() => import('@/components/navbar-settings').then(m => ({ default: m.SettingsContent })))
 
 export type PanelType = 'search' | 'notifications' | 'settings' | 'media-detail'
 
@@ -127,8 +132,22 @@ export function UnifiedDrawerShell() {
                 onTouchStart={(e) => e.stopPropagation()}
                 onTouchMove={(e) => e.stopPropagation()}
             >
-                {/* Active Scrollable Content Mount Target */}
-                <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[22px] md:rounded-t-[28px] border-none overscroll-contain" />
+                {/* Active Panel Content — rendered directly, no portal anti-pattern */}
+                <div className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[22px] md:rounded-t-[28px] border-none overscroll-contain">
+                    <Suspense fallback={null}>
+                        {activePanel === 'search' && <SearchContent />}
+                        {activePanel === 'notifications' && <NotificationsContent />}
+                        {activePanel === 'settings' && <SettingsContent />}
+                    </Suspense>
+                    {/* Portal target for MediaDetailModal — only active for media-detail panel */}
+                    <div
+                        id="hprime-drawer-content"
+                        className={cn(
+                            "absolute inset-0 flex flex-col overflow-hidden",
+                            activePanel === 'media-detail' ? "pointer-events-auto" : "pointer-events-none invisible"
+                        )}
+                    />
+                </div>
             </div>
         </div>,
         document.body

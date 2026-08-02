@@ -1,11 +1,10 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useCallback } from "react"
-import { createPortal } from "react-dom"
 import {
-    Bell, Loader2, Info, AlertTriangle, Megaphone,
+    Bell, Info, AlertTriangle, Megaphone,
     ArrowUpCircle, MessageSquare, PartyPopper, XCircle,
-    Clock, ChevronsDown, ChevronLeft
+    Clock, ChevronsDown
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { usePanel } from "@/components/panel-provider"
@@ -145,8 +144,9 @@ function NotificationDetailView({ n, isLandscape }: { n: Notification, isLandsca
     )
 }
 
-// ─── Inner panel (Rendered directly under UnifiedDrawerShell) ─────────────────
-function NotificationPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
+// ─── NotificationsContent: rendered directly inside UnifiedDrawerShell ────────
+export function NotificationsContent() {
+    const { closePanel } = usePanel()
     const {
         notifications, readIds, loading, activeId, clickedNotification, setActiveId, markAsRead
     } = useNotifications()
@@ -177,13 +177,8 @@ function NotificationPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () =
     const activeNotif = clickedNotification && String(clickedNotification.id) === String(activeId)
         ? clickedNotification : notifications.find((n: Notification) => String(n.id) === String(activeId))
 
-    if (typeof document === 'undefined') return null
-
-    const target = document.getElementById('hprime-drawer-content')
-    if (!target) return null
-
-    return createPortal(
-        <div className={cn("flex flex-col w-full h-full bg-transparent overflow-hidden font-sans", isOpen ? "flex" : "hidden")}>
+    return (
+        <div className="flex flex-col w-full h-full bg-transparent overflow-hidden font-sans">
             {/* Header Area */}
             <div className="flex items-center justify-center max-w-6xl mx-auto w-full px-4 sm:px-8 md:px-[5vw] pt-6 pb-2 shrink-0 border-b border-white/5">
                 <h3 className="text-zinc-400 font-extrabold text-xs sm:text-[13px] uppercase tracking-widest pb-1.5 select-none">
@@ -250,8 +245,7 @@ function NotificationPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () =
                     </div>
                 )}
             </div>
-        </div>,
-        target
+        </div>
     )
 }
 
@@ -259,7 +253,6 @@ export function NavbarNotifications() {
     const { activePanel, openPanel, closePanel } = usePanel()
     const isOpen = activePanel === 'notifications'
     const { unreadCount, setActiveId } = useNotifications()
-    const triggerRef = useRef<HTMLButtonElement>(null)
 
     const handleToggle = () => {
         if (isOpen) {
@@ -271,21 +264,16 @@ export function NavbarNotifications() {
     }
 
     return (
-        <>
-            <button
-                ref={triggerRef}
-                onClick={handleToggle}
-                className={cn("hp-trigger group", isOpen && "is-open")}
-            >
-                <Bell className={cn("w-[18px] h-[18px] md:w-5 md:h-5 transition-colors", isOpen ? "text-white" : "text-white/50 group-hover:text-white")} />
-                {unreadCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 md:top-0 md:right-0 bg-blue-500 text-white text-[9px] font-extrabold h-4 min-w-[16px] px-1 rounded-full flex items-center justify-center border border-zinc-950 shadow-[0_0_8px_rgba(59,130,246,0.8)]">
-                        {unreadCount > 9 ? "9+" : unreadCount}
-                    </span>
-                )}
-            </button>
-
-            <NotificationPanel isOpen={isOpen} onClose={closePanel} />
-        </>
+        <button
+            onClick={handleToggle}
+            className={cn("hp-trigger group", isOpen && "is-open")}
+        >
+            <Bell className={cn("w-[18px] h-[18px] md:w-5 md:h-5 transition-colors", isOpen ? "text-white" : "text-white/50 group-hover:text-white")} />
+            {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 md:top-0 md:right-0 bg-blue-500 text-white text-[9px] font-extrabold h-4 min-w-[16px] px-1 rounded-full flex items-center justify-center border border-zinc-950 shadow-[0_0_8px_rgba(59,130,246,0.8)]">
+                    {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+            )}
+        </button>
     )
 }

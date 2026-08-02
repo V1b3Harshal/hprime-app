@@ -1,7 +1,6 @@
 "use client"
 
 import React, { useState, useEffect, useRef, useMemo } from "react"
-import { createPortal } from "react-dom"
 import {
     Loader2, Camera, Check, X,
     User as UserIcon, Key, Bell, Globe, FileText, Shield,
@@ -483,7 +482,9 @@ function SecurityRow({
     )
 }
 
-function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
+export function SettingsContent() {
+    const { closePanel } = usePanel()
+    const onClose = closePanel
     const { user, signOut } = useAuth()
     const {
         preferences, setPreferences,
@@ -535,19 +536,18 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
         quality: 0.85
     })
 
-    // Reset local fields when opening Settings
+    // Reset local fields on every mount (component only mounts when panel is opened)
     useEffect(() => {
-        if (isOpen) {
-            setTempDisplayName(displayName || "")
-            setTempUsername(username || "")
-            setTempPronouns(preferences?.pronouns || "")
-            setTempBio(preferences?.bio || "")
-            setNewPassword("")
-            setConfirmPassword("")
-            setEditingField(null)
-            imageUpload.reset()
-        }
-    }, [isOpen, displayName, username, preferences])
+        setTempDisplayName(displayName || "")
+        setTempUsername(username || "")
+        setTempPronouns(preferences?.pronouns || "")
+        setTempBio(preferences?.bio || "")
+        setNewPassword("")
+        setConfirmPassword("")
+        setEditingField(null)
+        imageUpload.reset()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     // Validation rules
     const validateDisplayName = (val: string) => {
@@ -852,11 +852,8 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
 
     if (typeof document === 'undefined') return null
 
-    const target = document.getElementById('hprime-drawer-content')
-    if (!target) return null
-
-    return createPortal(
-        <div className={isOpen ? "contents" : "hidden"}>
+    return (
+        <>
             {/* Scrollable Dashboard View */}
             <div className="flex-1 overflow-y-auto scrollbar-none bg-transparent text-white">
                 <div className="mx-auto max-w-3xl px-6 sm:px-8 py-12 pb-32">
@@ -1032,8 +1029,7 @@ function SettingsPanel({ isOpen, onClose }: { isOpen: boolean, onClose: () => vo
                     )}
                 </div>
             </div>
-        </div>,
-        target
+        </>
     )
 }
 
@@ -1041,7 +1037,6 @@ export function NavbarSettings() {
     const { activePanel, openPanel, closePanel } = usePanel()
     const isOpen = activePanel === 'settings'
     const { avatar, displayName } = useSettings()
-    const triggerRef = useRef<HTMLButtonElement>(null)
 
     const handleToggle = () => {
         if (isOpen) {
@@ -1053,30 +1048,25 @@ export function NavbarSettings() {
     }
 
     return (
-        <>
-            <button
-                ref={triggerRef}
-                onClick={handleToggle}
-                className={cn(
-                    "hp-trigger shrink-0 group relative cursor-pointer select-none outline-none",
-                    "!bg-transparent !p-0 !h-auto !w-auto !border-none !rounded-full !transform-none"
-                )}
-                title="Account Settings"
-            >
-                <Avatar className={cn(
-                    "w-7 h-7 md:w-9 md:h-9 transition-all duration-300 relative bg-zinc-900",
-                    isOpen 
-                    ? "scale-110" 
-                    : "group-hover:scale-105 active:scale-95"
-                )}>
-                    <AvatarImage src={getAvatarUrl(avatar)} alt={displayName || "User"} />
-                    <AvatarFallback className="text-[10px] md:text-xs">
-                        {getInitials(displayName || "User")}
-                    </AvatarFallback>
-                </Avatar>
-            </button>
-
-            <SettingsPanel isOpen={isOpen} onClose={closePanel} />
-        </>
+        <button
+            onClick={handleToggle}
+            className={cn(
+                "hp-trigger shrink-0 group relative cursor-pointer select-none outline-none",
+                "!bg-transparent !p-0 !h-auto !w-auto !border-none !rounded-full !transform-none"
+            )}
+            title="Account Settings"
+        >
+            <Avatar className={cn(
+                "w-7 h-7 md:w-9 md:h-9 transition-all duration-300 relative bg-zinc-900",
+                isOpen 
+                ? "scale-110" 
+                : "group-hover:scale-105 active:scale-95"
+            )}>
+                <AvatarImage src={getAvatarUrl(avatar)} alt={displayName || "User"} />
+                <AvatarFallback className="text-[10px] md:text-xs">
+                    {getInitials(displayName || "User")}
+                </AvatarFallback>
+            </Avatar>
+        </button>
     )
 }
