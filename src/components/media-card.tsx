@@ -95,7 +95,7 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
                             }
                         }}
                         className={cn(
-                            "absolute inset-0 w-full h-full object-cover z-0 transition-all duration-300 group-hover/card:scale-[1.03] select-none pointer-events-none",
+                            "absolute inset-0 w-full h-full object-cover z-0 transition-opacity duration-150 ease-out group-hover/card:scale-[1.02] select-none pointer-events-none",
                             isImageLoaded ? "opacity-100" : "opacity-0"
                         )}
                     />

@@ -819,7 +819,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
                     {media && (
                         <div
-                            className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain font-sans animate-in fade-in duration-500 bg-zinc-950"
+                            className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain font-sans animate-in fade-in duration-200 bg-zinc-950"
                             onTouchStart={(e) => e.stopPropagation()}
                             onTouchMove={(e) => e.stopPropagation()}
                         >
@@ -836,7 +836,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                 e.currentTarget.src = `https://image.tmdb.org/t/p/w1280${clean}`
                                             }
                                         }}
-                                        className="absolute inset-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-700 select-none pointer-events-none"
+                                        className="absolute inset-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-200 ease-out select-none pointer-events-none"
                                         style={{
                                             WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.5) 85%, transparent 100%)',
                                             maskImage: 'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.5) 85%, transparent 100%)',

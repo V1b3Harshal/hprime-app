@@ -55,11 +55,12 @@ export function SiteHeader() {
                             className="static top-auto left-auto z-auto h-9 px-2 bg-transparent hover:bg-transparent border-none shadow-none text-white/90 hover:text-white"
                         />
                     ) : (
-                        <Link to="/" className="flex-shrink-0 flex items-center opacity-70 hover:opacity-100 transition-opacity duration-200">
+                        <Link to="/" className="flex-shrink-0 flex items-center opacity-90 hover:opacity-100 transition-opacity duration-200">
                             <img
                                 src="/logo3.svg"
-                                alt="Logo"
-                                className="w-24 h-7 md:w-52 md:h-14 landscape:w-28 landscape:h-8 object-contain"
+                                alt="HPrime"
+                                style={{ height: "20px" }}
+                                className="w-auto object-contain"
                             />
                         </Link>
                     )}

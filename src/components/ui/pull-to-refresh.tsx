@@ -127,6 +127,13 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         const target = e.target as HTMLElement | null
         const touch = e.touches[0]
 
+        // Do NOT trigger pull-to-refresh inside modals, side panels, drawers, or overlay dialogs!
+        if (target && target.closest('[role="dialog"], [data-uia="modal"], .modal-overlay, [data-panel]')) {
+            isPulling.current = false
+            pullDirection.current = null
+            return
+        }
+
         // Inspect parent scroll containers to check if any container is scrolled down
         let scrollableParent: HTMLElement | null = target
         let isScrolledDown = false
@@ -170,15 +177,15 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
         const diffY = currentTouchY - touchStartY.current
         const diffX = Math.abs(currentTouchX - touchStartX.current)
 
-        // Ignore horizontal or diagonal swipes cleanly
-        if (diffX > Math.abs(diffY) * 0.8) {
+        // Strict horizontal or diagonal swipe rejection (e.g. Swiper card rows)
+        if (diffX > Math.abs(diffY) * 0.7 || diffY < 0) {
             isPulling.current = false
             updateDomTransforms(0, true, 200)
             return
         }
 
-        if (pullDirection.current === "down" && diffY > 15) {
-            const pullDistance = calculateRubberBandDistance(diffY - 15)
+        if (pullDirection.current === "down" && diffY > 20 && Math.abs(diffY) > diffX * 1.5) {
+            const pullDistance = calculateRubberBandDistance(diffY - 20)
             updateDomTransforms(pullDistance, false)
 
             if (pullDistance >= PULL_TOP_THRESHOLD && !passedTopRef.current) {

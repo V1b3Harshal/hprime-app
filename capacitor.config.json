@@ -16,6 +16,10 @@
       "autoUpdate": false,
       "statsUrl": ""
     },
+    "Keyboard": {
+      "resize": "none",
+      "style": "DARK"
+    },
     "SplashScreen": {
       "launchShowDuration": 1000,
       "launchAutoHide": true,

@@ -131,14 +131,19 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                                 <div className="absolute inset-0 bg-zinc-900 animate-pulse z-0" />
                             )}
                             <img
-                                ref={imgRef}
+                                ref={(node) => {
+                                    imgRef.current = node
+                                    if (node && node.complete && node.naturalWidth > 0) {
+                                        setIsBackdropLoaded(true)
+                                    }
+                                }}
                                 key={currentImageSrc}
                                 src={currentImageSrc}
                                 alt={title || "Hero Backdrop"}
                                 onLoad={() => setIsBackdropLoaded(true)}
                                 onError={handleImageError}
                                 className={cn(
-                                    "absolute inset-0 z-0 w-full h-full object-cover object-center md:object-top transition-opacity duration-700 ease-in-out select-none pointer-events-none",
+                                    "absolute inset-0 z-0 w-full h-full object-cover object-center md:object-top transition-opacity duration-200 ease-out select-none pointer-events-none",
                                     isBackdropLoaded ? "opacity-100" : "opacity-0"
                                 )}
                                 style={{
