@@ -12,7 +12,7 @@ export function HeroSkeleton({ className }: { className?: string }) {
                     radius={22}
                     topOnly={true}
                     bgColor="transparent"
-                    className="relative h-[62dvh] sm:h-[64dvh] md:h-[65dvh] min-h-[380px] sm:min-h-[440px] max-h-[640px] overflow-hidden rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none w-full border-none bg-zinc-950"
+                    className="relative w-full min-h-[360px] sm:min-h-[440px] md:min-h-[500px] max-h-[620px] aspect-[16/10] sm:aspect-[21/9] overflow-hidden rounded-t-[16px] sm:rounded-t-[22px] rounded-b-none border-none bg-zinc-950"
                 >
                     {/* Shimmer Base Background */}
                     <div className="absolute inset-0 bg-zinc-950 z-0" />
@@ -27,11 +27,11 @@ export function HeroSkeleton({ className }: { className?: string }) {
                     />
 
                     {/* Content Overlay (Exact 1:1 match with HeroHeader layout) */}
-                    <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-4 sm:p-6 md:p-8 lg:p-12 lg:pl-[7.25rem]">
-                        <div className="w-full max-w-[620px] pointer-events-auto flex flex-col items-start gap-2.5 sm:gap-3">
+                    <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-4 sm:p-6 md:p-8 lg:p-12 lg:pl-[7.25rem] landscape:p-3 landscape:pb-4 landscape:pl-8">
+                        <div className="w-full max-w-[620px] pointer-events-auto flex flex-col items-start gap-2.5 sm:gap-3 landscape:gap-2">
                             
                             {/* Logo / Title Placeholder */}
-                            <Skeleton className="w-[170px] sm:w-[220px] md:w-[300px] lg:w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px] rounded-xl" />
+                            <Skeleton className="w-[170px] sm:w-[220px] md:w-[300px] lg:w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px] landscape:h-[44px] landscape:max-w-[220px] rounded-xl" />
 
                             {/* Metadata Row Placeholder */}
                             <div className="flex flex-row items-center gap-2.5">
@@ -47,21 +47,21 @@ export function HeroSkeleton({ className }: { className?: string }) {
                             </div>
 
                             {/* Blurb Overview Placeholder */}
-                            <div className="flex flex-col gap-1.5 w-full max-w-[520px]">
+                            <div className="flex flex-col gap-1.5 w-full max-w-[520px] landscape:max-w-lg">
                                 <Skeleton className="w-full h-3.5 sm:h-4 rounded" />
                                 <Skeleton className="w-[85%] h-3.5 sm:h-4 rounded" />
                             </div>
 
                             {/* Action Buttons Placeholder */}
-                            <div className="flex items-center gap-3 w-full pt-1">
+                            <div className="flex items-center gap-3 w-full pt-1 landscape:pt-0">
                                 <BlueprintFrame offsetPx={14} linesColor="bg-red-500/40">
-                                    <Skeleton className="h-11 px-5 sm:px-6 w-[120px] sm:w-[140px] bg-red-950/40 rounded-none" />
+                                    <Skeleton className="h-11 landscape:h-10 px-5 sm:px-6 w-[120px] sm:w-[140px] bg-red-950/40 rounded-none" />
                                 </BlueprintFrame>
                                 <BlueprintFrame offsetPx={14} linesColor="bg-zinc-700/40">
-                                    <Skeleton className="h-11 w-11 rounded-none" />
+                                    <Skeleton className="h-11 w-11 landscape:h-10 landscape:w-10 rounded-none" />
                                 </BlueprintFrame>
                                 <BlueprintFrame offsetPx={14} linesColor="bg-zinc-700/40">
-                                    <Skeleton className="h-11 w-11 rounded-none" />
+                                    <Skeleton className="h-11 w-11 landscape:h-10 landscape:w-10 rounded-none" />
                                 </BlueprintFrame>
                             </div>
                         </div>
