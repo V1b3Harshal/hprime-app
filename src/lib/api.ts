@@ -307,12 +307,12 @@ api.interceptors.response.use(
         if (isDisplaced && !isLogoutRequest) {
             console.warn('[API] Session displaced by another device:', resData?.activeDeviceName);
             if (typeof window !== 'undefined') {
-                window.dispatchEvent(new CustomEvent('hprime:session-displaced', {
-                    detail: {
-                        activeDeviceName: resData?.activeDeviceName || 'Another Device',
-                        message: resData?.message || 'Your account was accessed on another device.'
-                    }
-                }));
+                const detail = {
+                    activeDeviceName: (resData?.activeDeviceName as string) || 'Another Device',
+                    message: (resData?.message as string) || 'Your account was accessed on another device.'
+                };
+                (window as any).__hprime_displaced_info = detail;
+                window.dispatchEvent(new CustomEvent('hprime:session-displaced', { detail }));
             }
         }
 

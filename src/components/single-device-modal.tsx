@@ -13,11 +13,19 @@ export function SingleDeviceModal() {
     const [isReclaiming, setIsReclaiming] = useState(false)
 
     useEffect(() => {
+        if (typeof window !== "undefined" && (window as any).__hprime_displaced_info) {
+            setDisplacedInfo((window as any).__hprime_displaced_info)
+        }
+
         const handleDisplaced = (e: CustomEvent) => {
-            setDisplacedInfo({
+            const detail = {
                 activeDeviceName: e.detail?.activeDeviceName || "Another Device",
                 message: e.detail?.message
-            })
+            }
+            if (typeof window !== "undefined") {
+                (window as any).__hprime_displaced_info = detail
+            }
+            setDisplacedInfo(detail)
         }
 
         window.addEventListener("hprime:session-displaced" as any, handleDisplaced as any)
@@ -55,6 +63,9 @@ export function SingleDeviceModal() {
             })
 
             haptics.success()
+            if (typeof window !== "undefined") {
+                delete (window as any).__hprime_displaced_info
+            }
             setDisplacedInfo(null)
             window.location.reload()
         } catch (err) {
@@ -67,6 +78,9 @@ export function SingleDeviceModal() {
 
     const handleSignOut = async () => {
         haptics.light()
+        if (typeof window !== "undefined") {
+            delete (window as any).__hprime_displaced_info
+        }
         setDisplacedInfo(null)
         await supabase.auth.signOut()
         window.location.href = "/login"

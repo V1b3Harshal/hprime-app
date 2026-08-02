@@ -153,12 +153,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
         }
 
-        // 4. Handle 401 SESSION_SUPERSEDED custom event from api.ts
+        // 4. Handle 401 SESSION_DISPLACED custom event from api.ts
         const handleSupersededEvent = (e: Event) => {
             const customEvt = e as CustomEvent<{ reason?: string }>
             handleSessionSuperseded(customEvt.detail?.reason)
         }
-        window.addEventListener('hprime:session_superseded', handleSupersededEvent)
+        window.addEventListener('hprime:session-displaced', handleSupersededEvent)
 
         // Fallback for multi-tab storage listener
         const handleStorageChange = (e: StorageEvent) => {
@@ -187,8 +187,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 // Lightweight ping to backend auth-protected endpoint
                 await api.get('/v1/user/watchlist', { _skipCache: true } as any)
             } catch (err: any) {
-                if (err?.response?.status === 401) {
-                    handleSessionSuperseded("Your account was logged in from another device.")
+                const resData = err?.response?.data
+                const isDisplaced = err?.response?.status === 401 && (resData?.code === 'SESSION_DISPLACED' || resData?.code === 'SESSION_SUPERSEDED')
+                if (isDisplaced) {
+                    handleSessionSuperseded(resData?.message || "Your account was logged in from another device.")
                 }
             }
         }
