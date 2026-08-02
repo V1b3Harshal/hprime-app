@@ -26,6 +26,12 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
     const modal = useMediaModal()
     const [dynamicLogo, setDynamicLogo] = useState<string | null>(null)
     const [currentImageIndex, setCurrentImageIndex] = useState(0)
+    
+    // Add load state for images
+    const [isBackdropLoaded, setIsBackdropLoaded] = useState(false)
+    const [isBackdropError, setIsBackdropError] = useState(false)
+    const [isLogoLoaded, setIsLogoLoaded] = useState(false)
+    const [isLogoError, setIsLogoError] = useState(false)
 
     // 1. Direct, instant backdrop image resolution
     const backdropPath = (media?.backdropPath || (media as unknown as Record<string, unknown>)?.backdrop_path as string) ||
@@ -97,17 +103,27 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                 >
 
                     {/* ── LAYER 1 · BACKDROP IMAGE ───────────────── */}
-                    {activeBackdropUrl && (
-                        <img
-                            key={activeBackdropUrl}
-                            src={activeBackdropUrl}
-                            alt={title || "Hero Backdrop"}
-                            className="absolute inset-0 z-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-500 select-none pointer-events-none"
-                            style={{
-                                WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
-                                maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
-                            }}
-                        />
+                    {activeBackdropUrl && !isBackdropError && (
+                        <>
+                            {!isBackdropLoaded && (
+                                <div className="absolute inset-0 bg-zinc-900 animate-pulse z-0" />
+                            )}
+                            <img
+                                key={activeBackdropUrl}
+                                src={activeBackdropUrl}
+                                alt={title || "Hero Backdrop"}
+                                onLoad={() => setIsBackdropLoaded(true)}
+                                onError={() => setIsBackdropError(true)}
+                                className={cn(
+                                    "absolute inset-0 z-0 w-full h-full object-cover object-center md:object-top transition-opacity duration-700 ease-in-out select-none pointer-events-none",
+                                    isBackdropLoaded ? "opacity-100" : "opacity-0"
+                                )}
+                                style={{
+                                    WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                    maskImage:       'linear-gradient(to bottom, black 0%, black 50%, rgba(0,0,0,0.4) 75%, transparent 98%)',
+                                }}
+                            />
+                        </>
                     )}
 
                     {/* Ambient Glow */}
@@ -128,12 +144,17 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                                 }}
                                 className="relative min-h-[38px] sm:min-h-[50px] md:min-h-[68px] lg:min-h-[84px] landscape:min-h-[44px] flex items-end w-full animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100 fill-mode-both cursor-pointer active:scale-[0.97] transition-transform duration-150 ease-out active:opacity-90 select-none"
                             >
-                                {activeLogoUrl ? (
+                                {activeLogoUrl && !isLogoError ? (
                                     <img
                                         key={activeLogoUrl}
                                         src={activeLogoUrl}
                                         alt={title || ""}
-                                        className="object-contain object-left drop-shadow-2xl w-auto max-w-[170px] sm:max-w-[220px] md:max-w-[300px] lg:max-w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px] landscape:h-[44px] landscape:max-w-[220px] animate-in fade-in duration-300 pointer-events-none"
+                                        onLoad={() => setIsLogoLoaded(true)}
+                                        onError={() => setIsLogoError(true)}
+                                        className={cn(
+                                            "object-contain object-left drop-shadow-2xl w-auto max-w-[170px] sm:max-w-[220px] md:max-w-[300px] lg:max-w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px] landscape:h-[44px] landscape:max-w-[220px] transition-opacity duration-500 ease-out pointer-events-none",
+                                            isLogoLoaded ? "opacity-100" : "opacity-0"
+                                        )}
                                     />
                                 ) : null}
                             </div>
