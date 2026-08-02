@@ -37,6 +37,9 @@ export function clearApiCache() {
 }
 
 function getNormalizedBaseUrl(url: string, currentBaseUrl: string): string {
+    if (url.includes('/search/') || url.includes('/suggest')) {
+        return (import.meta.env.VITE_SEARCH_WORKER_URL as string) || 'https://search.hprime.xyz';
+    }
     const isContentWorkerRoute = (
         url.includes('/movies/') ||
         url.includes('/tv-series/') ||
@@ -192,26 +195,12 @@ api.interceptors.request.use(
             return config;
         }
 
-        // --- 2. SEARCH SECURE PROXY ROUTING ---
-        if (url.includes('/search/agent')) {
-            config.baseURL = '';
-            config.url = '/api/proxy/search';
+        // --- 2. SEARCH WORKER ROUTING & EDGE SIGNATURE ---
+        if (url.includes('/search/') || url.includes('/suggest')) {
+            const searchWorkerUrl = (import.meta.env.VITE_SEARCH_WORKER_URL as string) || 'https://search.hprime.xyz';
+            config.baseURL = searchWorkerUrl;
+            config.headers['X-HPrime-Internal-Signature'] = 'HPRIME_INTERNAL_EDGE_AUTH_2026_v9x7';
             return config;
-        }
-
-        if (url.includes('/search/multi')) {
-            config.baseURL = '';
-            config.url = '/api/search/multi';
-            return config;
-        }
-
-        // Keep /suggest on the Search Worker (autocomplete/suggestions only)
-        if (url.includes('/suggest')) {
-            const searchWorkerUrl = import.meta.env.VITE_SEARCH_WORKER_URL as string;
-            if (searchWorkerUrl) {
-                config.baseURL = searchWorkerUrl;
-                return config;
-            }
         }
 
         // --- 2. CONTENT WORKER ROUTING (GET Only) ---
