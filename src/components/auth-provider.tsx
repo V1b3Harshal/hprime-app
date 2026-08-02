@@ -125,6 +125,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                     useAuthModalStore.getState().closeModal()
                     if (event === 'SIGNED_IN') {
                         sileo.success({ title: "Welcome back!", description: `Signed in as ${currentSession.user?.email || 'User'}` })
+                        getDeviceId().then(async (deviceId) => {
+                            const { name: deviceName, platform } = await getDeviceInfo()
+                            api.post('/v1/auth/register-device', { deviceId, deviceName, platform }).catch(() => {})
+                        }).catch(() => {})
                     }
                 } else {
                     updateLocalAuthState(null)
