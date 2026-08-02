@@ -6,7 +6,7 @@ export function getContentWorkerUrl(): string {
  * Generates an instant CDN image URL.
  * Uses Worker proxy first with direct TMDB CDN fallback.
  */
-export function getTmdbImage(path: string | null | undefined, size: string = 'w500'): string | null {
+export function getTmdbImage(path: string | null | undefined, size: string = 'w342'): string | null {
     if (!path) return null;
     if (path.startsWith('http')) return path;
 

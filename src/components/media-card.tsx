@@ -58,12 +58,12 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
     const imageUrl = useMemo(() => {
         if (!cleanPosterPath) return null
         if (cleanPosterPath.startsWith('http')) return cleanPosterPath
-        return getTmdbImage(cleanPosterPath, 'w500')
+        return getTmdbImage(cleanPosterPath, 'w342')
     }, [cleanPosterPath])
 
     const fallbackImageUrl = useMemo(() => {
         if (!cleanPosterPath) return undefined
-        return `${getContentWorkerUrl()}/image/t/p/w500${cleanPosterPath}`
+        return `${getContentWorkerUrl()}/image/t/p/w342${cleanPosterPath}`
     }, [cleanPosterPath])
 
     const type = data.type || (rawData?.media_type as string) || 'movie'
