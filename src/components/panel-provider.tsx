@@ -117,9 +117,12 @@ export function UnifiedDrawerShell() {
             )}
 
             {/* Modal Body Container */}
-            <div 
+            <AppleSquirclePanel
+                radius={22}
+                topOnly={true}
+                bgColor="#09090b"
                 className={cn(
-                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none rounded-none bg-[#09090b] overflow-hidden overscroll-contain",
+                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none overflow-hidden overscroll-contain rounded-t-[22px]",
                     activePanel === 'media-detail' 
                         ? "h-full max-h-full" 
                         : "h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-72px)] max-h-[920px]",
@@ -129,8 +132,8 @@ export function UnifiedDrawerShell() {
                 onTouchMove={(e) => e.stopPropagation()}
             >
                 {/* Active Scrollable Content Mount Target */}
-                <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-none border-none overscroll-contain" />
-            </div>
+                <div id="hprime-drawer-content" className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[22px] border-none overscroll-contain" />
+            </AppleSquirclePanel>
         </div>,
         document.body
     )
