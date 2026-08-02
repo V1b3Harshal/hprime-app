@@ -32,6 +32,10 @@ export async function checkAndApplyUpdates(): Promise<UpdateManifest | null> {
     // 1. Safety Checkpoint for Auto-Rollback
     await CapacitorUpdater.notifyAppReady().catch(() => {})
 
+    // Check currently active bundle from CapacitorUpdater
+    const currentBundle = await CapacitorUpdater.current().catch(() => null)
+    const activeBundleId = currentBundle?.bundle?.id || currentBundle?.bundle?.version || ''
+
     // Add progress listener
     CapacitorUpdater.addListener('download' as any, (info: any) => {
       if (info?.percent !== undefined) {
@@ -39,11 +43,13 @@ export async function checkAndApplyUpdates(): Promise<UpdateManifest | null> {
       }
     })
 
-    // 2. Fetch Version Manifest
-    let currentVersion = '1.0.1'
+    // 2. Resolve native/bundle version
+    let currentVersion = activeBundleId && activeBundleId !== 'builtin' ? activeBundleId : '1.0.1'
     try {
       const info = await CapApp.getInfo()
-      if (info?.version) currentVersion = info.version
+      if (info?.version && info.version !== '0.1.0') {
+        currentVersion = info.version
+      }
     } catch {}
 
     const res = await fetch(`${API_BASE_URL}/v1/app/check-update?platform=android&version=${currentVersion}`)
@@ -56,6 +62,16 @@ export async function checkAndApplyUpdates(): Promise<UpdateManifest | null> {
     if (!manifest || !manifest.success) {
       store.setStatus('IDLE')
       return null
+    }
+
+    // Check if the current active bundle or version ALREADY equals the latest_version
+    const isAlreadyOnLatest = (
+      currentVersion === manifest.latest_version ||
+      activeBundleId === manifest.latest_version
+    )
+
+    if (isAlreadyOnLatest) {
+      manifest.has_ota_update = false
     }
 
     store.setManifest(manifest)
