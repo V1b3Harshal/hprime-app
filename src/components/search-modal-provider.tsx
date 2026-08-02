@@ -11,6 +11,7 @@ import { useMediaModal } from "@/components/media-modal-provider"
 import { usePanel } from "@/components/panel-provider"
 import { MediaCard } from "@/components/media-card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
 import { haptics } from "@/lib/haptics"
@@ -279,92 +280,95 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
             
             {/* Top Search Controls Bar */}
             <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-3 flex flex-col gap-3 shrink-0">
-                
-                {/* Header Title & Close Button */}
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <Search className="w-4 h-4 text-white/50" />
-                        <h2 className="text-sm font-bold text-white tracking-wide uppercase">Search</h2>
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={closeSearch}
-                        className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white/70 hover:text-white transition-all text-xs font-medium border border-white/5 cursor-pointer active:scale-95"
-                    >
-                        <X className="w-3.5 h-3.5" />
-                        <span>Close</span>
-                    </button>
-                </div>
-
-                {/* Clean Borderless Search Bar (NO Red Outlines / NO Squircles) */}
+                {/* Apple Squircle Search Bar Container */}
                 <form onSubmit={handleFormSubmit} className="relative w-full">
-                    <div className="relative flex items-center w-full bg-zinc-900 hover:bg-zinc-900/90 border border-white/10 focus-within:border-white/30 rounded-xl shadow-xl transition-colors p-1.5">
-                        <div className="pl-3 pr-1 text-white/40 flex items-center justify-center pointer-events-none">
-                            {isLoading ? (
-                                <Loader2 className="w-4 h-4 animate-spin text-white/70" />
-                            ) : (
-                                <Search className="w-4 h-4 text-white/40" />
-                            )}
-                        </div>
+                    <AppleSquirclePanel
+                        radius={16}
+                        bgColor="rgba(18, 18, 22, 0.95)"
+                        strokeWidth={0}
+                        className="w-full border border-white/10 transition-colors p-1.5 shadow-2xl"
+                    >
+                        <div className="flex items-center w-full">
+                            <div className="pl-3 pr-1 text-white/40 flex items-center justify-center pointer-events-none">
+                                {isLoading ? (
+                                    <Loader2 className="w-4 h-4 animate-spin text-white/70" />
+                                ) : (
+                                    <Search className="w-4 h-4 text-white/40" />
+                                )}
+                            </div>
 
-                        <input
-                            ref={inputRef}
-                            type="text"
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            placeholder={searchMode === "agent" ? "Describe a movie vibe, plot, or actor..." : "Search movies, TV series, actors..."}
-                            className="w-full bg-transparent border-none text-white text-sm placeholder:text-white/30 focus:outline-none px-2 py-2 font-sans tracking-wide"
-                        />
+                            <input
+                                ref={inputRef}
+                                type="text"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder={searchMode === "agent" ? "Describe a movie vibe, plot, or actor..." : "Search movies, TV series, actors..."}
+                                className="w-full bg-transparent border-none text-white text-sm placeholder:text-white/30 focus:outline-none px-2 py-2 font-sans tracking-wide"
+                            />
 
-                        {/* AI Mode Toggle Icon */}
-                        <button
-                            type="button"
-                            onClick={() => {
-                                haptics.light()
-                                const nextMode = searchMode === "library" ? "agent" : "library"
-                                setSearchMode(nextMode)
-                                if (query.trim()) executeSearch(query, nextMode)
-                            }}
-                            title={searchMode === "agent" ? "AI Vibe Mode Active" : "Switch to AI Vibe Mode"}
-                            className={cn(
-                                "p-2 rounded-lg transition-all cursor-pointer border border-transparent flex items-center gap-1 text-xs font-semibold shrink-0 mr-1 active:scale-95",
-                                searchMode === "agent"
-                                    ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                                    : "text-white/30 hover:text-white/70 bg-transparent"
-                            )}
-                        >
-                            <Sparkles className={cn("w-4 h-4", searchMode === "agent" ? "text-amber-400" : "")} />
-                            {searchMode === "agent" && <span className="hidden sm:inline text-xs">AI Vibe</span>}
-                        </button>
-
-                        {query && (
+                            {/* AI Mode Toggle Squircle Pill */}
                             <button
                                 type="button"
                                 onClick={() => {
                                     haptics.light()
-                                    setQuery("")
-                                    setHasSearched(false)
-                                    setResults([])
-                                    setAiMessage(null)
-                                    setEntity(null)
-                                    inputRef.current?.focus()
+                                    setSearchMode(prev => {
+                                        const next = prev === "library" ? "agent" : "library"
+                                        if (next === "library") {
+                                            setAiMessage(null)
+                                        }
+                                        return next
+                                    })
                                 }}
-                                className="p-1.5 text-white/40 hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent mr-1"
+                                title={searchMode === "agent" ? "AI Vibe Mode Active (Click to disable)" : "Enable AI Vibe Mode"}
+                                className={cn(
+                                    "p-1.5 rounded-lg transition-all cursor-pointer border flex items-center gap-1 text-xs font-semibold shrink-0 mr-1.5 active:scale-95",
+                                    searchMode === "agent"
+                                        ? "bg-amber-500/20 text-amber-400 border-amber-500/30 shadow-[0_0_12px_rgba(245,158,11,0.2)]"
+                                        : "text-white/30 hover:text-white/70 bg-transparent border-transparent"
+                                )}
                             >
-                                <X className="w-3.5 h-3.5" />
+                                <Sparkles className={cn("w-4 h-4", searchMode === "agent" ? "text-amber-400" : "")} />
+                                <span className={cn("text-xs", searchMode === "agent" ? "text-amber-400" : "hidden sm:inline")}>
+                                    {searchMode === "agent" ? "AI Vibe ON" : "AI"}
+                                </span>
                             </button>
-                        )}
 
-                        <button
-                            type="submit"
-                            disabled={!query.trim() || isLoading}
-                            className="px-4 py-2 bg-white hover:bg-zinc-200 disabled:opacity-30 text-black text-xs font-bold rounded-lg transition-all cursor-pointer border-none flex items-center gap-1.5 shrink-0 active:scale-95"
-                        >
-                            <span>Search</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                    </div>
+                            {query && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        haptics.light()
+                                        setQuery("")
+                                        setHasSearched(false)
+                                        setResults([])
+                                        setAiMessage(null)
+                                        setEntity(null)
+                                        inputRef.current?.focus()
+                                    }}
+                                    className="p-1.5 text-white/40 hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent mr-1.5"
+                                >
+                                    <X className="w-3.5 h-3.5" />
+                                </button>
+                            )}
+
+                            {/* Squircle Search Submit Button */}
+                            <AppleSquirclePanel
+                                radius={12}
+                                bgColor="#FFFFFF"
+                                strokeWidth={0}
+                                className="shrink-0 hover:bg-zinc-200 active:scale-95 transition-all cursor-pointer"
+                            >
+                                <button
+                                    type="submit"
+                                    disabled={!query.trim() || isLoading}
+                                    className="px-4 py-2 text-black text-xs font-black uppercase tracking-wider border-none bg-transparent flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                                >
+                                    <span>Search</span>
+                                    <ArrowRight className="w-3.5 h-3.5" />
+                                </button>
+                            </AppleSquirclePanel>
+                        </div>
+                    </AppleSquirclePanel>
                 </form>
             </div>
 
@@ -373,10 +377,15 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
                 
                 {/* Error Alert */}
                 {errorMsg && (
-                    <div className="w-full my-3 p-4 rounded-xl bg-red-950/40 border border-red-500/20 text-red-400 text-sm flex items-center gap-3">
+                    <AppleSquirclePanel
+                        radius={14}
+                        bgColor="rgba(69, 10, 10, 0.4)"
+                        strokeWidth={0}
+                        className="w-full my-3 p-4 border border-red-500/20 text-red-400 text-sm flex items-center gap-3"
+                    >
                         <AlertCircle className="w-5 h-5 shrink-0" />
                         <span>{errorMsg}</span>
-                    </div>
+                    </AppleSquirclePanel>
                 )}
 
                 {/* Recent Searches */}
@@ -397,14 +406,21 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
                         </div>
                         <div className="flex flex-wrap gap-2">
                             {history.map((term, idx) => (
-                                <button
+                                <AppleSquirclePanel
                                     key={idx}
-                                    type="button"
-                                    onClick={() => handleHistoryClick(term)}
-                                    className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/5 text-white/80 hover:text-white text-xs font-medium transition-all cursor-pointer flex items-center gap-2 active:scale-95"
+                                    radius={12}
+                                    bgColor="rgba(255, 255, 255, 0.06)"
+                                    strokeWidth={0}
+                                    className="hover:bg-white/10 border border-white/5 active:scale-95 transition-all cursor-pointer"
                                 >
-                                    <span>{term}</span>
-                                </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleHistoryClick(term)}
+                                        className="px-3.5 py-1.5 text-white/80 hover:text-white text-xs font-medium border-none bg-transparent cursor-pointer flex items-center gap-2"
+                                    >
+                                        <span>{term}</span>
+                                    </button>
+                                </AppleSquirclePanel>
                             ))}
                         </div>
                     </div>
@@ -412,19 +428,29 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
 
                 {/* AI Vibe Message Box */}
                 {aiMessage && (
-                    <div className="my-3 p-4 rounded-xl bg-zinc-900 border border-white/5 flex items-start gap-3">
+                    <AppleSquirclePanel
+                        radius={16}
+                        bgColor="rgba(18, 18, 22, 0.95)"
+                        strokeWidth={0}
+                        className="my-3 p-4 border border-white/5 flex items-start gap-3 shadow-xl"
+                    >
                         <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 shrink-0 mt-0.5">
                             <Sparkles className="w-4 h-4" />
                         </div>
                         <div className="text-white/80 text-xs sm:text-sm leading-relaxed font-sans">
                             {aiMessage}
                         </div>
-                    </div>
+                    </AppleSquirclePanel>
                 )}
 
                 {/* Entity / Actor Spotlight */}
                 {entity && (
-                    <div className="my-3 p-4 rounded-xl bg-zinc-900 border border-white/5 flex items-center gap-4">
+                    <AppleSquirclePanel
+                        radius={16}
+                        bgColor="rgba(18, 18, 22, 0.95)"
+                        strokeWidth={0}
+                        className="my-3 p-4 border border-white/5 flex items-center gap-4 shadow-xl"
+                    >
                         {entity.profilePath ? (
                             <img
                                 src={`https://image.tmdb.org/t/p/w185${entity.profilePath}`}
@@ -445,15 +471,15 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
                                 <p className="text-white/50 text-xs">{entity.knownFor}</p>
                             )}
                         </div>
-                    </div>
+                    </AppleSquirclePanel>
                 )}
 
-                {/* Loading Skeletons */}
+                {/* Loading Skeletons using standard MediaCard */}
                 {isLoading && (
                     <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                         {[...Array(12)].map((_, i) => (
-                            <div key={i} className="aspect-[2/3] w-full rounded-xl overflow-hidden bg-zinc-900 border border-white/5 animate-pulse">
-                                <Skeleton className="w-full h-full bg-zinc-900" />
+                            <div key={i} className="aspect-[2/3] w-full">
+                                <MediaCard isLoading={true} className="w-full h-full" />
                             </div>
                         ))}
                     </div>
@@ -482,9 +508,14 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
                 {/* Empty Search Results */}
                 {!isLoading && hasSearched && results.length === 0 && !errorMsg && (
                     <div className="mt-16 flex flex-col items-center justify-center text-center p-8">
-                        <div className="w-14 h-14 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center text-white/30 mb-3">
+                        <AppleSquirclePanel
+                            radius={20}
+                            bgColor="rgba(255, 255, 255, 0.04)"
+                            strokeWidth={0}
+                            className="w-14 h-14 flex items-center justify-center text-white/30 mb-3 border border-white/5"
+                        >
                             <Film className="w-7 h-7" />
-                        </div>
+                        </AppleSquirclePanel>
                         <h3 className="text-white font-bold text-base mb-1">No Results Found</h3>
                         <p className="text-white/40 text-xs max-w-xs">
                             We couldn't find anything matching "{query}". Try checking for typos or tap the AI Sparkles icon.

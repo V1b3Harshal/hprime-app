@@ -108,7 +108,7 @@ export function UnifiedDrawerShell() {
             {activePanel !== 'media-detail' && (
                 <div 
                     className={cn(
-                        "fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
+                        "fixed inset-0 bg-black/60 transition-opacity duration-300 pointer-events-auto touch-none select-none z-0 border-none",
                         isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
                     )}
                     onClick={closeAllPanels}

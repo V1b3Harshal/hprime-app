@@ -8,7 +8,6 @@ import { NavbarNotifications } from "@/components/navbar-notifications"
 import { NavbarSettings } from "@/components/navbar-settings"
 import { useSearchModal } from "@/components/search-modal-provider"
 import { useAuthModalStore } from "@/stores/useAuthModalStore"
-import { supabase } from "@/lib/supabase"
 import { signInWithGoogle } from "@/lib/auth-helper"
 import { usePanel } from "@/components/panel-provider"
 import { BackButton } from "@/components/ui/back-button"
@@ -48,14 +47,15 @@ export function SiteHeader() {
             {/* Header Content */}
             <div className="relative flex justify-between items-center w-full max-w-[1920px] mx-auto px-4 sm:px-6 md:px-16 lg:px-[9.25rem] h-14 md:h-[72px] pointer-events-auto">
 
-                <div className="animate-in fade-in slide-in-from-top-2 duration-700 lg:translate-x-[1.5px] pointer-events-auto">
+                {/* Left Logo / Back Button - Instant mount with zero delay shift */}
+                <div className="lg:translate-x-[1.5px] pointer-events-auto shrink-0">
                     {activePanel ? (
                         <BackButton
                             onClick={canGoBack ? goBack : closeAllPanels}
                             className="static top-auto left-auto z-auto h-9 px-2 bg-transparent hover:bg-transparent border-none shadow-none text-white/90 hover:text-white"
                         />
                     ) : (
-                        <Link to="/" className="flex-shrink-0 flex items-center opacity-60 hover:opacity-100 transition-opacity duration-300">
+                        <Link to="/" className="flex-shrink-0 flex items-center opacity-70 hover:opacity-100 transition-opacity duration-200">
                             <img
                                 src="/logo3.svg"
                                 alt="Logo"
@@ -65,12 +65,13 @@ export function SiteHeader() {
                     )}
                 </div>
 
-                {/* Auth Actions */}
-                <div className="animate-in fade-in slide-in-from-top-2 duration-700 delay-150 fill-mode-both lg:-translate-x-[1px] pointer-events-auto">
+                {/* Right Actions - Instant mount with exact width skeleton to eliminate layout shifts */}
+                <div className="lg:-translate-x-[1px] pointer-events-auto shrink-0">
                     {isLoading ? (
-                        <div className="flex items-center gap-4 animate-in fade-in duration-300">
-                            {/* Loading skeleton */}
-                            <div className="w-28 h-9 rounded-full bg-white/10 animate-pulse" />
+                        <div className="flex items-center gap-3 sm:gap-4 md:gap-5">
+                            <div className="w-7 h-7 md:w-9 md:h-9 rounded-full bg-white/10 animate-pulse" />
+                            <div className="w-7 h-7 md:w-9 md:h-9 rounded-full bg-white/10 animate-pulse" />
+                            <div className="w-7 h-7 md:w-9 md:h-9 rounded-full bg-white/10 animate-pulse" />
                         </div>
                     ) : (
                         user ? (

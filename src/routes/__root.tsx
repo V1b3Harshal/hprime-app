@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { createRootRoute, Outlet } from '@tanstack/react-router'
 import { SplashScreen } from '@capacitor/splash-screen'
+import { StatusBar, Style } from '@capacitor/status-bar'
 import { CapacitorUpdater } from '@capgo/capacitor-updater'
 import { AuthModal } from '../components/auth/AuthModal'
 import { UpdateBanner } from '../components/UpdateBanner'
@@ -21,6 +22,11 @@ export const rootRoute = createRootRoute({
 
 function RootLayout() {
   useEffect(() => {
+    // Make status bar transparent overlay webview on Android / iOS
+    StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {})
+    StatusBar.setStyle({ style: Style.Dark }).catch(() => {})
+    StatusBar.setBackgroundColor({ color: '#00000000' }).catch(() => {})
+
     // Hide native Android splash as soon as fully-styled App Shell is mounted
     SplashScreen.hide().catch(() => {})
     CapacitorUpdater.notifyAppReady().catch(() => {})

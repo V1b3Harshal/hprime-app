@@ -176,7 +176,7 @@ body::-webkit-scrollbar,
 
   --border: rgba(255, 255, 255, 0.15);
   --input: #333333;
-  --ring: #E50914;
+  --ring: rgba(255, 255, 255, 0.2);
 
   --chart-1: #E50914;
   --chart-2: #B20710;
@@ -261,7 +261,7 @@ body::-webkit-scrollbar,
   --destructive-foreground: #FFFFFF;
   --border: rgba(255, 255, 255, 0.15);
   --input: #333333;
-  --ring: #E50914;
+  --ring: rgba(255, 255, 255, 0.2);
 }
 
 * {
@@ -1107,15 +1107,15 @@ img {
 }
 
 *:focus-visible:not(input):not(textarea) {
-  outline: 2px solid #E50914 !important;
+  outline: 2px solid rgba(255, 255, 255, 0.3) !important;
   outline-offset: 2px !important;
   border-radius: 8px;
 }
 
 input:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #E50914 !important;
-  outline-offset: 1px !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 /* Scale interactive nodes only on keyboard focus-visible */
