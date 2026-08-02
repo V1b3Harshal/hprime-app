@@ -1,3 +1,4 @@
+import { App as CapApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { CapacitorUpdater } from '@capgo/capacitor-updater'
 import { API_BASE_URL } from './api'
@@ -39,7 +40,12 @@ export async function checkAndApplyUpdates(): Promise<UpdateManifest | null> {
     })
 
     // 2. Fetch Version Manifest
-    const currentVersion = '1.0.0'
+    let currentVersion = '1.0.1'
+    try {
+      const info = await CapApp.getInfo()
+      if (info?.version) currentVersion = info.version
+    } catch {}
+
     const res = await fetch(`${API_BASE_URL}/v1/app/check-update?platform=android&version=${currentVersion}`)
     if (!res.ok) {
       store.setStatus('IDLE')
