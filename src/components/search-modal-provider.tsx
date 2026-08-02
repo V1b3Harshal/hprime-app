@@ -190,7 +190,7 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
 
         const modeToUse = overrideMode || searchMode
 
-        haptics.selection()
+        haptics.light()
         setIsLoading(true)
         setHasSearched(true)
         setErrorMsg(null)
@@ -261,7 +261,7 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
     }
 
     const handleMediaClick = (item: MovieMetadata) => {
-        haptics.selection()
+        haptics.light()
         if (mediaModal) {
             mediaModal.openModal(item.id, item.type as "movie" | "tv")
         }
@@ -294,7 +294,7 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
                                 <button
                                     type="button"
                                     onClick={() => {
-                                        haptics.selection()
+                                        haptics.light()
                                         setSearchMode("library")
                                         if (query.trim()) executeSearch(query, "library")
                                     }}
@@ -310,7 +310,7 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
                                 <button
                                     type="button"
                                     onClick={() => {
-                                        haptics.selection()
+                                        haptics.light()
                                         setSearchMode("agent")
                                         if (query.trim()) executeSearch(query, "agent")
                                     }}
