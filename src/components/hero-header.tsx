@@ -1,7 +1,7 @@
-"use client"
-
-import React, { useMemo, useState, useEffect, useCallback } from "react"
+import React, { useMemo, useState, useEffect, useRef } from "react"
 import { MediaItem, MediaType, getMediaTitle, isMovie } from "@/types/media"
+import { Movie } from "@/types/movie"
+import { TVShow } from "@/types/tv"
 import { getTmdbImage, getContentWorkerUrl } from "@/lib/image-utils"
 import { HeroSkeleton } from "@/components/skeletons/hero-skeleton"
 import { HeroMyListButton } from "@/components/hero-my-list-button"
@@ -33,6 +33,8 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
     const [isLogoLoaded, setIsLogoLoaded] = useState(false)
     const [isLogoError, setIsLogoError] = useState(false)
 
+    const imgRef = useRef<HTMLImageElement | null>(null)
+
     // 1. Direct, instant backdrop image resolution
     const backdropPath = (media?.backdropPath || (media as unknown as Record<string, unknown>)?.backdrop_path as string) ||
                          (media?.posterPath || (media as unknown as Record<string, unknown>)?.poster_path as string)
@@ -44,6 +46,22 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
         const WORKER_URL = getContentWorkerUrl()
         return `${WORKER_URL}/image/t/p/w1280${clean}`
     }, [backdropPath])
+
+    const [currentImageSrc, setCurrentImageSrc] = useState<string>(activeBackdropUrl)
+
+    // Reset backdrop state & src when backdrop URL changes
+    useEffect(() => {
+        setIsBackdropLoaded(false)
+        setIsBackdropError(false)
+        setCurrentImageSrc(activeBackdropUrl)
+    }, [activeBackdropUrl])
+
+    // Check if browser memory-cached image is already complete on mount/update
+    useEffect(() => {
+        if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) {
+            setIsBackdropLoaded(true)
+        }
+    }, [currentImageSrc])
 
     // 2. Direct, instant logo resolution
     useEffect(() => {
@@ -87,27 +105,38 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
     if (isLoading || !media) return <HeroSkeleton />
 
     const title = getMediaTitle(media, type)
-    const releaseDate = isMovie(media, type) ? media.releaseDate : media.firstAirDate
+    const releaseDate = isMovie(media, type) ? (media as Movie).releaseDate : (media as TVShow).firstAirDate
     const year = releaseDate ? releaseDate.substring(0, 4) : ""
     const rating = media.voteAverage > 0 ? media.voteAverage.toFixed(1) : null
     const overview = media.overview || ""
+
+    const handleImageError = () => {
+        // Fallback to direct TMDB CDN if proxy worker fails
+        if (backdropPath && !currentImageSrc.includes("image.tmdb.org")) {
+            const clean = backdropPath.startsWith('/') ? backdropPath : `/${backdropPath}`
+            setCurrentImageSrc(`https://image.tmdb.org/t/p/w1280${clean}`)
+        } else {
+            setIsBackdropError(true)
+        }
+    }
 
     return (
         <div className="relative w-full z-0" data-uia="hero">
             <div className="relative w-full min-h-[480px] sm:min-h-[540px] md:min-h-[620px] lg:min-h-[680px] max-h-[720px] aspect-[16/11] sm:aspect-[21/9] overflow-hidden border-none">
 
                     {/* ── LAYER 1 · BACKDROP IMAGE ───────────────── */}
-                    {activeBackdropUrl && !isBackdropError && (
+                    {currentImageSrc && !isBackdropError && (
                         <>
                             {!isBackdropLoaded && (
                                 <div className="absolute inset-0 bg-zinc-900 animate-pulse z-0" />
                             )}
                             <img
-                                key={activeBackdropUrl}
-                                src={activeBackdropUrl}
+                                ref={imgRef}
+                                key={currentImageSrc}
+                                src={currentImageSrc}
                                 alt={title || "Hero Backdrop"}
                                 onLoad={() => setIsBackdropLoaded(true)}
-                                onError={() => setIsBackdropError(true)}
+                                onError={handleImageError}
                                 className={cn(
                                     "absolute inset-0 z-0 w-full h-full object-cover object-center md:object-top transition-opacity duration-700 ease-in-out select-none pointer-events-none",
                                     isBackdropLoaded ? "opacity-100" : "opacity-0"

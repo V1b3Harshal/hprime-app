@@ -830,6 +830,12 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                         key={activeModalBackdropUrl}
                                         src={activeModalBackdropUrl}
                                         alt={title || "Backdrop"}
+                                        onError={(e) => {
+                                            if (backdropPath && !e.currentTarget.src.includes("image.tmdb.org")) {
+                                                const clean = backdropPath.startsWith('/') ? backdropPath : `/${backdropPath}`
+                                                e.currentTarget.src = `https://image.tmdb.org/t/p/w1280${clean}`
+                                            }
+                                        }}
                                         className="absolute inset-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-700 select-none pointer-events-none"
                                         style={{
                                             WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.5) 85%, transparent 100%)',
