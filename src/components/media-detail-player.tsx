@@ -357,7 +357,7 @@ export function MediaDetailPlayer({
             <div
                 className={cn(
                     "absolute inset-0 z-10 flex flex-col items-center justify-center gap-8 pointer-events-none transition-opacity duration-300 ease-out",
-                    isClosing || (isLandscapeReady && (!isMounted || checking)) ? "opacity-100" : "opacity-0"
+                    (!isClosing && isLandscapeReady && (!isMounted || checking)) ? "opacity-100" : "opacity-0"
                 )}
             >
                 <img
