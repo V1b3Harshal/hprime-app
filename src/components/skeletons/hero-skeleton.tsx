@@ -1,7 +1,6 @@
 import React from "react"
 import { cn } from "@/lib/utils"
 import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
-import { BlueprintFrame } from "@/components/ui/decor-icon"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export function HeroSkeleton({ className }: { className?: string }) {
@@ -21,7 +20,7 @@ export function HeroSkeleton({ className }: { className?: string }) {
                 />
 
                 {/* Content Overlay (Exact 1:1 match with HeroHeader layout) */}
-                <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-4 sm:p-6 md:p-8 lg:p-12 lg:pl-[7.25rem] landscape:p-3 landscape:pb-4 landscape:pl-8">
+                <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-4 sm:p-6 md:p-8 lg:p-10 lg:pl-[8rem] pb-4 sm:pb-5 md:pb-6 landscape:p-3 landscape:pb-4 landscape:pl-8">
                     <div className="w-full max-w-[620px] pointer-events-auto flex flex-col items-start gap-2.5 sm:gap-3 landscape:gap-2">
                         
                         {/* Logo / Title Placeholder */}
@@ -29,9 +28,15 @@ export function HeroSkeleton({ className }: { className?: string }) {
 
                         {/* Metadata Row Placeholder */}
                         <div className="flex flex-row items-center gap-2.5">
-                            <Skeleton className="w-14 h-6 rounded-full bg-white/10" />
-                            <Skeleton className="w-16 h-6 rounded-full bg-amber-500/20" />
-                            <Skeleton className="w-10 h-6 rounded-full bg-white/10" />
+                            <AppleSquirclePanel radius={10} bgColor="rgba(255,255,255,0.08)" strokeWidth={0} className="px-3 py-1">
+                                <Skeleton className="w-10 h-4 bg-white/10" />
+                            </AppleSquirclePanel>
+                            <AppleSquirclePanel radius={10} bgColor="rgba(245,158,11,0.12)" strokeWidth={0} className="px-3 py-1">
+                                <Skeleton className="w-12 h-4 bg-amber-500/20" />
+                            </AppleSquirclePanel>
+                            <AppleSquirclePanel radius={10} bgColor="rgba(255,255,255,0.08)" strokeWidth={0} className="px-3 py-1">
+                                <Skeleton className="w-6 h-4 bg-white/10" />
+                            </AppleSquirclePanel>
                         </div>
 
                         {/* Blurb Overview Placeholder */}
@@ -42,9 +47,15 @@ export function HeroSkeleton({ className }: { className?: string }) {
 
                         {/* Action Buttons Placeholder */}
                         <div className="flex items-center gap-3 w-full pt-1 landscape:pt-0">
-                            <Skeleton className="h-11 landscape:h-10 px-5 sm:px-6 w-[120px] sm:w-[140px] bg-red-600/40 rounded-full" />
-                            <Skeleton className="h-11 w-11 landscape:h-10 landscape:w-10 rounded-full bg-white/10" />
-                            <Skeleton className="h-11 w-11 landscape:h-10 landscape:w-10 rounded-full bg-white/10" />
+                            <AppleSquirclePanel radius={16} bgColor="rgba(220,38,38,0.4)" strokeWidth={0} className="h-11 px-6 flex items-center justify-center">
+                                <Skeleton className="w-20 h-4 bg-red-400/30" />
+                            </AppleSquirclePanel>
+                            <AppleSquirclePanel radius={14} bgColor="rgba(255,255,255,0.08)" strokeWidth={0} className="h-11 w-11 flex items-center justify-center shrink-0">
+                                <Skeleton className="w-5 h-5 bg-white/15 rounded-md" />
+                            </AppleSquirclePanel>
+                            <AppleSquirclePanel radius={14} bgColor="rgba(255,255,255,0.08)" strokeWidth={0} className="h-11 w-11 flex items-center justify-center shrink-0">
+                                <Skeleton className="w-5 h-5 bg-white/15 rounded-md" />
+                            </AppleSquirclePanel>
                         </div>
                     </div>
                 </div>
