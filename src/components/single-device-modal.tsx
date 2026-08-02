@@ -104,7 +104,8 @@ export function SingleDeviceModal() {
                     <img
                         src="/logo3.svg"
                         alt="HPRIME Logo"
-                        className="h-10 w-auto object-contain drop-shadow-xl select-none pointer-events-none mb-1"
+                        style={{ height: '22px', maxHeight: '22px', width: 'auto' }}
+                        className="h-5.5 w-auto object-contain drop-shadow-xl select-none pointer-events-none mb-1"
                     />
 
                     <div className="space-y-2">

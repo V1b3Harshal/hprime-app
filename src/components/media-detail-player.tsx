@@ -325,14 +325,17 @@ export function MediaDetailPlayer({
                 const deviceId = getDeviceIdSync()
                 await api.post('/v1/user/playback-heartbeat', { deviceId })
             } catch (err: any) {
-                if (err.response?.status === 409 || err.response?.data?.code === 'SESSION_DISPLACED') {
+                const resData = err.response?.data
+                const isDisplaced = (err.response?.status === 409 || err.response?.status === 401) &&
+                    (resData?.code === 'SESSION_DISPLACED' || resData?.code === 'SESSION_SUPERSEDED')
+                if (isDisplaced) {
                     haptics.error()
                     handleClosePlayer()
                     if (typeof window !== "undefined") {
                         window.dispatchEvent(new CustomEvent("hprime:session-displaced", {
                             detail: {
-                                activeDeviceName: err.response?.data?.activeDeviceName || "Another Device",
-                                message: err.response?.data?.message
+                                activeDeviceName: resData?.activeDeviceName || "Another Device",
+                                message: resData?.message
                             }
                         }))
                     }
