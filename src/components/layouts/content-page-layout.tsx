@@ -30,7 +30,7 @@ export function ContentPageLayout({
     className = ''
 }: ContentPageLayoutProps) {
     return (
-        <div className={`min-h-screen relative z-0 pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] ${className}`}>
+        <div className={`min-h-screen relative z-0 bg-[#09090b] pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] ${className}`}>
             {/* Blurred Background */}
             {backgroundImage && (
                 <BlurredBackground imageSrc={backgroundImage} />
