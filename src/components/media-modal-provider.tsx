@@ -1,10 +1,9 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode, Suspense } from "react"
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react"
 import { MediaDetailModal, MediaItemDetail } from "@/components/media-detail-modal"
 import { usePanel } from "@/components/panel-provider"
 import { useAuthModalStore } from "@/stores/useAuthModalStore"
-import { decodeShareToken } from "@/lib/obfuscation"
 
 interface MediaModalContextType {
     isOpen: boolean
@@ -21,40 +20,6 @@ interface MediaModalContextType {
 }
 
 const MediaModalContext = createContext<MediaModalContextType | undefined>(undefined)
-
-function DeepLinkSync({ openModal }: { openModal: (id: number, type: "movie" | "tv") => void }) {
-    useEffect(() => {
-        if (typeof window === "undefined") return
-
-        // ── Share token (?s=...) ──────────────────────────────────────────────
-        const searchParams = new URLSearchParams(window.location.search)
-        const sParam = searchParams.get("s")
-        if (sParam) {
-            const decoded = decodeShareToken(sParam)
-            if (decoded) {
-                const timer = setTimeout(() => openModal(decoded.id, decoded.type), 100)
-                return () => clearTimeout(timer)
-            }
-        }
-
-        // ── sessionStorage handoff from landing page ──────────────────────────
-        // URL stays clean — no query params exposed to the user
-        try {
-            const raw = sessionStorage.getItem("hprime_open_media")
-            if (raw) {
-                sessionStorage.removeItem("hprime_open_media") // clear immediately
-                const { id, type } = JSON.parse(raw)
-                const parsedId = parseInt(id, 10)
-                if (!isNaN(parsedId) && (type === "movie" || type === "tv")) {
-                    const timer = setTimeout(() => openModal(parsedId, type), 100)
-                    return () => clearTimeout(timer)
-                }
-            }
-        } catch {}
-    }, [openModal])
-
-    return null
-}
 
 export function MediaModalProvider({ children }: { children: ReactNode }) {
     const { activePanel, activePayload, openPanel, goBack, closeAllPanels } = usePanel()
@@ -109,9 +74,6 @@ export function MediaModalProvider({ children }: { children: ReactNode }) {
             openExpansion,
             closeExpansion
         }}>
-            <Suspense fallback={null}>
-                <DeepLinkSync openModal={openModal} />
-            </Suspense>
             {children}
             <MediaDetailModal
                 key={mediaId ? `media-${mediaId}-${mediaType}` : 'media-modal-empty'}

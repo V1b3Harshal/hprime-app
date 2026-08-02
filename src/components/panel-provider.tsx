@@ -294,6 +294,11 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
         }
     }, [])
 
+    const historyStackRef = React.useRef(historyStack)
+    useEffect(() => {
+        historyStackRef.current = historyStack
+    }, [historyStack])
+
     // Global Native Android Hardware / Gesture Back Button Listener
     useEffect(() => {
         let isMounted = true
@@ -308,7 +313,7 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
                     return
                 }
 
-                if (historyStack.length > 0) {
+                if (historyStackRef.current.length > 0) {
                     // Skip JS haptic because Android OS already produces native back haptic tick
                     goBack({ skipHaptics: true })
                     return
@@ -339,7 +344,7 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
                 cleanupFn()
             }
         }
-    }, [historyStack, goBack])
+    }, [goBack])
 
     return (
         <PanelContext.Provider value={{ 
