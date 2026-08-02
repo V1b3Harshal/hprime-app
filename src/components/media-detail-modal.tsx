@@ -823,7 +823,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                             onTouchMove={(e) => e.stopPropagation()}
                         >
                             {/* Unified Single-Screen Backdrop Background */}
-                            <div className="relative w-full min-h-[380px] sm:min-h-[420px] md:min-h-[480px] shrink-0 pt-8 sm:pt-12 md:pt-20 pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden">
+                            <div className="relative w-full min-h-[380px] sm:min-h-[420px] md:min-h-[480px] landscape:min-h-[260px] shrink-0 pt-8 sm:pt-12 md:pt-20 landscape:pt-6 pb-6 px-4 md:px-8 lg:px-12 flex flex-col justify-end text-left overflow-hidden">
                                 {activeModalBackdropUrl ? (
                                     <img
                                         key={activeModalBackdropUrl}

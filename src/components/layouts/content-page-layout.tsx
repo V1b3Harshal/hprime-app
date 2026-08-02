@@ -30,25 +30,28 @@ export function ContentPageLayout({
     className = ''
 }: ContentPageLayoutProps) {
     return (
-        <div className={`min-h-screen relative z-0 bg-[#09090b] pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] ${className}`}>
+        <div className={`min-h-screen relative z-0 bg-[#09090b] ${className}`}>
             {/* Blurred Background */}
             {backgroundImage && (
                 <BlurredBackground imageSrc={backgroundImage} />
             )}
 
-            {/* Homepage Shell Container matching Media Info Panel */}
-            <div className="relative w-full mx-auto min-h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:min-h-[calc(100dvh-72px)] bg-[#09090b] rounded-t-[22px] md:rounded-t-[28px] overflow-hidden flex flex-col border-none">
-                {/* Hero Section */}
-                {hero && (
-                    <div className="w-full">
-                        {hero}
-                    </div>
-                )}
+            {/* Fixed Stationary Homepage Shell Container */}
+            <div className="fixed inset-x-0 bottom-0 top-[calc(56px+max(24px,env(safe-area-inset-top,0px)))] md:top-[72px] landscape:top-[calc(48px+max(24px,env(safe-area-inset-top,0px)))] z-10 w-full mx-auto bg-gradient-to-b from-black/95 via-black/85 to-[#09090b] backdrop-blur-[12px] border-none rounded-t-[22px] md:rounded-t-[28px] overflow-hidden flex flex-col shadow-2xl">
+                {/* Scrollable Content Inside Shell */}
+                <div className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain">
+                    {/* Hero Section */}
+                    {hero && (
+                        <div className="w-full shrink-0 pt-3 sm:pt-4 md:pt-6">
+                            {hero}
+                        </div>
+                    )}
 
-                {/* Main content */}
-                <main className={hero ? 'flex-1 w-full mt-2 sm:mt-4' : 'flex-1 w-full pt-4'}>
-                    {children}
-                </main>
+                    {/* Main content */}
+                    <main className={hero ? 'flex-1 w-full mt-2 sm:mt-4 pb-16' : 'flex-1 w-full pt-4 pb-16'}>
+                        {children}
+                    </main>
+                </div>
             </div>
         </div>
     )

@@ -41,11 +41,11 @@ export function SiteHeader() {
         <header
             className={cn(
                 "fixed top-0 left-0 right-0 z-[150] w-full pointer-events-auto select-none",
-                "pt-[env(safe-area-inset-top,0px)] bg-gradient-to-b from-black/95 via-black/70 to-transparent backdrop-blur-[12px] border-none"
+                "pt-[max(24px,env(safe-area-inset-top,0px))] bg-gradient-to-b from-black/95 via-black/70 to-transparent backdrop-blur-[12px] border-none"
             )}
         >
             {/* Header Content */}
-            <div className="relative flex justify-between items-center w-full max-w-[1920px] mx-auto px-4 sm:px-6 md:px-16 lg:px-[9.25rem] h-14 md:h-[72px] pointer-events-auto">
+            <div className="relative flex justify-between items-center w-full max-w-[1920px] mx-auto px-4 sm:px-6 md:px-16 lg:px-[9.25rem] h-14 md:h-[72px] landscape:h-12 pointer-events-auto">
 
                 {/* Left Logo / Back Button - Instant mount with zero delay shift */}
                 <div className="lg:translate-x-[1.5px] pointer-events-auto shrink-0">
@@ -59,7 +59,7 @@ export function SiteHeader() {
                             <img
                                 src="/logo3.svg"
                                 alt="Logo"
-                                className="w-24 h-7 md:w-52 md:h-14 object-contain"
+                                className="w-24 h-7 md:w-52 md:h-14 landscape:w-28 landscape:h-8 object-contain"
                             />
                         </Link>
                     )}

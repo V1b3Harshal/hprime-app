@@ -96,7 +96,7 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(56px+env(safe-area-inset-top,0px))] md:pt-[72px] px-0 pb-0 pointer-events-none touch-none overscroll-contain",
+                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(56px+max(24px,env(safe-area-inset-top,0px)))] md:pt-[72px] landscape:pt-[calc(48px+max(24px,env(safe-area-inset-top,0px)))] px-0 pb-0 pointer-events-none touch-none overscroll-contain",
                 isOpen ? "visible" : "invisible"
             )}
             aria-labelledby="modal-title" 
@@ -118,10 +118,10 @@ export function UnifiedDrawerShell() {
             {/* Modal Body Container */}
             <div 
                 className={cn(
-                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none bg-[#09090b] overflow-hidden overscroll-contain rounded-t-[22px] md:rounded-t-[28px]",
+                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none bg-gradient-to-b from-black/95 via-black/85 to-[#09090b] backdrop-blur-[12px] overflow-hidden overscroll-contain rounded-t-[22px] md:rounded-t-[28px] shadow-2xl",
                     activePanel === 'media-detail' 
                         ? "h-full max-h-full" 
-                        : "h-[calc(100dvh-56px-env(safe-area-inset-top,0px))] md:h-[calc(100dvh-72px)] max-h-[920px]",
+                        : "h-[calc(100dvh-56px-max(24px,env(safe-area-inset-top,0px)))] md:h-[calc(100dvh-72px)] landscape:h-[calc(100dvh-48px-max(24px,env(safe-area-inset-top,0px)))] max-h-[920px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
                 onTouchStart={(e) => e.stopPropagation()}
