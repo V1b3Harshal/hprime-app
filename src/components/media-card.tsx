@@ -58,40 +58,48 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
     const imageUrl = useMemo(() => {
         if (!cleanPosterPath) return null
         if (cleanPosterPath.startsWith('http')) return cleanPosterPath
-
-        const WORKER_URL = getContentWorkerUrl()
-        return `${WORKER_URL}/image/t/p/w342${cleanPosterPath}`
+        return getTmdbImage(cleanPosterPath, 'w500')
     }, [cleanPosterPath])
 
-    const type = data.type || "movie"
+    const fallbackImageUrl = useMemo(() => {
+        if (!cleanPosterPath) return undefined
+        return `${getContentWorkerUrl()}/image/t/p/w500${cleanPosterPath}`
+    }, [cleanPosterPath])
+
+    const type = data.type || (rawData?.media_type as string) || 'movie'
 
     const content = (
         <SmoothCorners
             corners={{ radius: 18, smoothing: 0.8 }}
             className={cn(
-                "relative w-full aspect-[2/3] overflow-hidden bg-zinc-900 transition-all duration-300 font-sans group/poster",
-                isActive ? "opacity-100 ring-2 ring-red-600" : "hover:opacity-95"
+                "w-full h-full relative overflow-hidden bg-zinc-900 shadow-md group-hover/card:shadow-xl transition-all duration-300 border border-white/5 group-hover/card:border-white/20 select-none",
+                isActive && "ring-2 ring-red-600 ring-offset-2 ring-offset-black"
             )}
+            style={{ aspectRatio: aspectRatio || '2/3' }}
         >
-            {/* Shimmer skeleton background until image is loaded */}
-            {!isImageLoaded && imageUrl && (
-                <div className="absolute inset-0 bg-zinc-900/90 animate-pulse z-0" />
-            )}
-
-            {/* Smooth Fade-In Poster Image */}
+            {/* Base Image */}
             {imageUrl && (
-                <img
-                    key={imageUrl}
-                    src={imageUrl}
-                    alt={data.title || "Poster"}
-                    loading={priority ? "eager" : "lazy"}
-                    decoding="async"
-                    onLoad={() => setIsImageLoaded(true)}
-                    className={cn(
-                        "w-full h-full object-cover transition-opacity duration-500 ease-out select-none pointer-events-none",
-                        isImageLoaded ? "opacity-100" : "opacity-0"
+                <>
+                    {!isImageLoaded && (
+                        <div className="absolute inset-0 bg-zinc-900 animate-pulse z-0" />
                     )}
-                />
+                    <img
+                        key={imageUrl}
+                        src={imageUrl}
+                        alt={data.title || "Media Poster"}
+                        loading={priority ? "eager" : "lazy"}
+                        onLoad={() => setIsImageLoaded(true)}
+                        onError={(e) => {
+                            if (fallbackImageUrl && e.currentTarget.src !== fallbackImageUrl) {
+                                e.currentTarget.src = fallbackImageUrl
+                            }
+                        }}
+                        className={cn(
+                            "absolute inset-0 w-full h-full object-cover z-0 transition-all duration-300 group-hover/card:scale-[1.03] select-none pointer-events-none",
+                            isImageLoaded ? "opacity-100" : "opacity-0"
+                        )}
+                    />
+                </>
             )}
 
             {/* Fallback Text if No Image */}
@@ -133,7 +141,7 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
                     haptics.light()
                     onClick?.();
                 }}
-                className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer active:scale-[0.97] transition-transform duration-150 ease-out active:opacity-90 select-none", className)}
+                className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer select-none active:scale-[0.96] sm:hover:scale-[1.02] transition-transform duration-200 ease-out", className)}
             >
                 {content}
             </button>
@@ -156,7 +164,7 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
                 if (isBanned(data.id)) return;
                 prefetchMedia(data.type === 'tv' ? 'tv' : 'movie', data.id)
             }}
-            className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer active:scale-[0.97] transition-transform duration-150 ease-out active:opacity-90 select-none", className)}
+            className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer select-none active:scale-[0.96] sm:hover:scale-[1.02] transition-transform duration-200 ease-out", className)}
         >
             {content}
         </a>
