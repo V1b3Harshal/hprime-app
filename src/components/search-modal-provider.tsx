@@ -83,7 +83,12 @@ const SearchModalContext = createContext<SearchModalContextType | undefined>(und
 export function useSearchModal() {
     const context = useContext(SearchModalContext)
     if (!context) {
-        throw new Error("useSearchModal must be used within a SearchModalProvider")
+        return {
+            isOpen: false,
+            openSearch: () => {},
+            closeSearch: () => {},
+            triggerRef: { current: null }
+        }
     }
     return context
 }

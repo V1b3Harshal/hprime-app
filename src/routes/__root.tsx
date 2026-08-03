@@ -60,11 +60,11 @@ function RootLayout() {
       <DevLockGuard>
         <AuthProvider>
           <UserContentProvider>
-            <PanelProvider>
-              <NotificationsProvider>
-                <SettingsProvider>
-                  <MediaModalProvider>
-                    <SearchModalProvider>
+            <SearchModalProvider>
+              <PanelProvider>
+                <NotificationsProvider>
+                  <SettingsProvider>
+                    <MediaModalProvider>
                       <div className="relative flex min-h-screen flex-col pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
                         <SiteHeader />
                         <main className="flex-1">
@@ -76,11 +76,11 @@ function RootLayout() {
                       <AuthModal />
                       <SingleDeviceModal />
                       <UpdateBanner />
-                    </SearchModalProvider>
-                  </MediaModalProvider>
-                </SettingsProvider>
-              </NotificationsProvider>
-            </PanelProvider>
+                    </MediaModalProvider>
+                  </SettingsProvider>
+                </NotificationsProvider>
+              </PanelProvider>
+            </SearchModalProvider>
           </UserContentProvider>
         </AuthProvider>
       </DevLockGuard>
