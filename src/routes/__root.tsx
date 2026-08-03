@@ -18,6 +18,8 @@ import { PullToRefresh } from '@/components/ui/pull-to-refresh'
 
 import { DevLockGuard } from '@/components/dev-lock-guard'
 
+import { PlayerErrorBoundary as AppErrorBoundary } from '@/components/ui/error-boundary'
+
 export const rootRoute = createRootRoute({
   component: RootLayout,
 })
@@ -69,7 +71,9 @@ function RootLayout() {
                         <SiteHeader />
                         <main className="flex-1">
                           <PullToRefresh>
-                            <Outlet />
+                            <AppErrorBoundary fallbackTitle="View Unavailable" fallbackMessage="An error occurred while loading this section. Tap retry to recover.">
+                              <Outlet />
+                            </AppErrorBoundary>
                           </PullToRefresh>
                         </main>
                       </div>
