@@ -388,7 +388,16 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
 export function usePanel() {
     const context = useContext(PanelContext)
     if (context === undefined) {
-        throw new Error("usePanel must be used within a PanelProvider")
+        return {
+            activePanel: null,
+            openPanel: () => {},
+            closePanel: () => {},
+            togglePanel: () => {},
+            closeAllPanels: () => {},
+            canGoBack: false,
+            goBack: () => {},
+            historyStack: []
+        }
     }
     return context
 }
