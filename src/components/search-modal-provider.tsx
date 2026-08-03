@@ -82,11 +82,19 @@ const SearchModalContext = createContext<SearchModalContextType | undefined>(und
 
 export function useSearchModal() {
     const context = useContext(SearchModalContext)
+    const { activePanel, openPanel, closePanel } = usePanel()
+
     if (!context) {
         return {
-            isOpen: false,
-            openSearch: () => {},
-            closeSearch: () => {},
+            isOpen: activePanel === 'search',
+            openSearch: () => {
+                haptics.medium()
+                openPanel('search')
+            },
+            closeSearch: () => {
+                haptics.light()
+                closePanel()
+            },
             triggerRef: { current: null }
         }
     }

@@ -16,9 +16,13 @@ import { Search, Loader2 } from "lucide-react"
 export function SiteHeader() {
     const { user, isLoading } = useAuth()
     const { openSearch, triggerRef } = useSearchModal()
-    const { activePanel, canGoBack, goBack, closeAllPanels } = usePanel()
+    const { activePanel, openPanel, canGoBack, goBack, closeAllPanels } = usePanel()
     const openAuthModal = useAuthModalStore((s) => s.openModal)
     const [signingIn, setSigningIn] = useState(false)
+
+    const handleSearchClick = () => {
+        openPanel('search')
+    }
 
     const handleGoogleSignIn = async () => {
         setSigningIn(true)
@@ -86,7 +90,7 @@ export function SiteHeader() {
                                 <button
                                     ref={triggerRef}
                                     type="button"
-                                    onClick={openSearch}
+                                    onClick={handleSearchClick}
                                     aria-label="Search"
                                     className="p-1.5 md:p-2 text-white/70 hover:text-white transition-colors duration-200 cursor-pointer focus:outline-none"
                                 >
