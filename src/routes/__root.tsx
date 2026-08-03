@@ -16,6 +16,8 @@ import { SearchModalProvider } from '@/components/search-modal-provider'
 import { SiteHeader } from '@/components/site-header'
 import { PullToRefresh } from '@/components/ui/pull-to-refresh'
 
+import { DevLockGuard } from '@/components/dev-lock-guard'
+
 export const rootRoute = createRootRoute({
   component: RootLayout,
 })
@@ -55,31 +57,33 @@ function RootLayout() {
 
   return (
     <div className="min-h-screen bg-background text-foreground select-none animate-in fade-in duration-500 ease-out">
-      <AuthProvider>
-        <UserContentProvider>
-          <PanelProvider>
-            <NotificationsProvider>
-              <SettingsProvider>
-                <MediaModalProvider>
-                  <SearchModalProvider>
-                    <div className="relative flex min-h-screen flex-col pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
-                      <SiteHeader />
-                      <main className="flex-1">
-                        <PullToRefresh>
-                          <Outlet />
-                        </PullToRefresh>
-                      </main>
-                    </div>
-                    <AuthModal />
-                    <SingleDeviceModal />
-                    <UpdateBanner />
-                  </SearchModalProvider>
-                </MediaModalProvider>
-              </SettingsProvider>
-            </NotificationsProvider>
-          </PanelProvider>
-        </UserContentProvider>
-      </AuthProvider>
+      <DevLockGuard>
+        <AuthProvider>
+          <UserContentProvider>
+            <PanelProvider>
+              <NotificationsProvider>
+                <SettingsProvider>
+                  <MediaModalProvider>
+                    <SearchModalProvider>
+                      <div className="relative flex min-h-screen flex-col pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+                        <SiteHeader />
+                        <main className="flex-1">
+                          <PullToRefresh>
+                            <Outlet />
+                          </PullToRefresh>
+                        </main>
+                      </div>
+                      <AuthModal />
+                      <SingleDeviceModal />
+                      <UpdateBanner />
+                    </SearchModalProvider>
+                  </MediaModalProvider>
+                </SettingsProvider>
+              </NotificationsProvider>
+            </PanelProvider>
+          </UserContentProvider>
+        </AuthProvider>
+      </DevLockGuard>
     </div>
   )
 }
