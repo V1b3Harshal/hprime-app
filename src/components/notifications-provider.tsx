@@ -179,7 +179,15 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
 export function useNotifications() {
     const context = useContext(NotificationsContext)
     if (context === undefined) {
-        throw new Error("useNotifications must be used within a NotificationsProvider")
+        return {
+            notifications: [],
+            unreadCount: 0,
+            isLoading: false,
+            markAsRead: () => {},
+            markAllAsRead: () => {},
+            clearNotifications: () => {},
+            refreshNotifications: () => {}
+        }
     }
     return context
 }

@@ -402,7 +402,28 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
 export function useUserContent() {
     const context = useContext(UserContentContext)
     if (context === undefined) {
-        throw new Error("useUserContent must be used within a UserContentProvider")
+        return {
+            watchlist: [],
+            favorites: [],
+            history: [],
+            ratings: {},
+            isLoading: false,
+            isInWatchlist: () => false,
+            isInFavorites: () => false,
+            getRating: () => 0,
+            addToWatchlist: async () => {},
+            removeFromWatchlist: async () => {},
+            toggleWatchlist: async () => {},
+            addToFavorites: async () => {},
+            removeFromFavorites: async () => {},
+            toggleFavorites: async () => {},
+            addToHistory: async () => {},
+            removeFromHistory: async () => {},
+            clearHistory: async () => {},
+            setRating: async () => {},
+            removeRating: async () => {},
+            refreshAll: async () => {}
+        }
     }
     return context
 }
