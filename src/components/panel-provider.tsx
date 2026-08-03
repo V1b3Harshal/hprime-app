@@ -124,7 +124,7 @@ export function UnifiedDrawerShell() {
             {/* Modal Body Container — responsive flex height pinned below site header */}
             <div 
                 className={cn(
-                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none bg-gradient-to-b from-black/95 via-black/85 to-[#09090b] backdrop-blur-[12px] overflow-hidden overscroll-contain rounded-t-[22px] md:rounded-t-[28px] shadow-2xl",
+                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none bg-[#0c0c0e] overflow-hidden overscroll-contain rounded-t-[22px] md:rounded-t-[28px] shadow-2xl",
                     activePanel === 'media-detail' 
                         ? "h-full max-h-full" 
                         : "h-full max-h-full md:max-h-[920px]",

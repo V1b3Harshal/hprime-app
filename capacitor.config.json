@@ -17,7 +17,7 @@
       "statsUrl": ""
     },
     "Keyboard": {
-      "resize": "none",
+      "resize": "body",
       "style": "DARK"
     },
     "SplashScreen": {
