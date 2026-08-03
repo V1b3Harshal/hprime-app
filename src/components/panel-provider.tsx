@@ -1,16 +1,17 @@
 "use client"
 
-import React, { createContext, useContext, useState, useCallback, useEffect, lazy, Suspense } from "react"
+import React, { createContext, useContext, useState, useCallback, useEffect } from "react"
 import { createPortal } from "react-dom"
 import { cn } from "@/lib/utils"
 
 import { useAuthModalStore } from "@/stores/useAuthModalStore"
 import { haptics } from "@/lib/haptics"
 
-// Lazy-load panel content components to avoid circular deps & enable code splitting
-const SearchContent = lazy(() => import('@/components/search-modal-provider').then(m => ({ default: m.SearchContent })))
-const NotificationsContent = lazy(() => import('@/components/navbar-notifications').then(m => ({ default: m.NotificationsContent })))
-const SettingsContent = lazy(() => import('@/components/navbar-settings').then(m => ({ default: m.SettingsContent })))
+// Eager imports — all panel contents are always bundled and mounted, never lazy-loaded
+// This eliminates chunk-load stutter and remount flicker on every panel open
+import { SearchContent } from '@/components/search-modal-provider'
+import { NotificationsContent } from '@/components/navbar-notifications'
+import { SettingsContent } from '@/components/navbar-settings'
 
 export type PanelType = 'search' | 'notifications' | 'settings' | 'media-detail'
 
@@ -132,13 +133,29 @@ export function UnifiedDrawerShell() {
                 onTouchStart={(e) => e.stopPropagation()}
                 onTouchMove={(e) => e.stopPropagation()}
             >
-                {/* Active Panel Content — rendered directly, no portal anti-pattern */}
+                {/* Active Panel Content — always mounted, hidden via CSS for instant transitions with no remount flicker */}
                 <div className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[22px] md:rounded-t-[28px] border-none overscroll-contain">
-                    <Suspense fallback={null}>
-                        {activePanel === 'search' && <SearchContent />}
-                        {activePanel === 'notifications' && <NotificationsContent />}
-                        {activePanel === 'settings' && <SettingsContent />}
-                    </Suspense>
+                    {/* Search — always in DOM, visible only when active */}
+                    <div className={cn(
+                        "absolute inset-0 flex flex-col overflow-hidden transition-opacity duration-200",
+                        activePanel === 'search' ? "opacity-100 pointer-events-auto z-10" : "opacity-0 pointer-events-none z-0"
+                    )}>
+                        <SearchContent />
+                    </div>
+                    {/* Notifications — always in DOM, visible only when active */}
+                    <div className={cn(
+                        "absolute inset-0 flex flex-col overflow-hidden transition-opacity duration-200",
+                        activePanel === 'notifications' ? "opacity-100 pointer-events-auto z-10" : "opacity-0 pointer-events-none z-0"
+                    )}>
+                        <NotificationsContent />
+                    </div>
+                    {/* Settings — always in DOM, visible only when active */}
+                    <div className={cn(
+                        "absolute inset-0 flex flex-col overflow-hidden transition-opacity duration-200",
+                        activePanel === 'settings' ? "opacity-100 pointer-events-auto z-10" : "opacity-0 pointer-events-none z-0"
+                    )}>
+                        <SettingsContent />
+                    </div>
                     {/* Portal target for MediaDetailModal — only active for media-detail panel */}
                     <div
                         id="hprime-drawer-content"
