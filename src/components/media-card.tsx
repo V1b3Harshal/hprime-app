@@ -4,7 +4,7 @@ import { MovieMetadata } from "@/types/movie"
 import { usePrefetch } from "@/hooks/use-prefetch"
 import { useMediaModal } from "@/components/media-modal-provider"
 import { useKillSwitch } from "@/hooks/use-kill-switch"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, memo } from "react"
 import { encodeShareToken } from "@/lib/obfuscation"
 import { haptics } from "@/lib/haptics"
 import { SmoothCorners } from "@lisse/react"
@@ -20,7 +20,7 @@ interface MediaCardProps {
     isActive?: boolean
 }
 
-export function MediaCard({ data, className, onClick, showTypeBadge = false, priority = false, isLoading = false, aspectRatio = '2/3', isActive = false }: MediaCardProps) {
+export const MediaCard = memo(function MediaCard({ data, className, onClick, showTypeBadge = false, priority = false, isLoading = false, aspectRatio = '2/3', isActive = false }: MediaCardProps) {
     const { prefetchMedia } = usePrefetch()
     const { isBanned } = useKillSwitch()
     
@@ -88,6 +88,7 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
                         src={imageUrl}
                         alt={data.title || "Media Poster"}
                         loading={priority ? "eager" : "lazy"}
+                        decoding="async"
                         onLoad={() => setIsImageLoaded(true)}
                         onError={(e) => {
                             if (fallbackImageUrl && e.currentTarget.src !== fallbackImageUrl) {
@@ -169,4 +170,4 @@ export function MediaCard({ data, className, onClick, showTypeBadge = false, pri
             {content}
         </a>
     )
-}
+})

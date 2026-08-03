@@ -133,7 +133,7 @@ function NotificationDetailView({ n, isLandscape }: { n: Notification, isLandsca
                         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal whitespace-pre-wrap">{n.body}</p>
                     </div>
                     {showScrollBtn && (
-                        <button onClick={handleScrollDown} className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-4 py-2 sm:px-3 sm:py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm transition-all cursor-pointer shadow-lg shadow-black/40 animate-bounce">
+                        <button onClick={handleScrollDown} className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-4 py-2 sm:px-3 sm:py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm transition-all cursor-pointer shadow-lg shadow-black/40 animate-pulse">
                             <ChevronsDown className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-white/80" />
                             <span className="text-[10px] sm:text-[9px] font-black uppercase tracking-widest text-white/80">More</span>
                         </button>

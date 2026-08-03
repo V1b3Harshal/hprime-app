@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react"
 import { createPortal } from "react-dom"
 import { ChevronDown as CaretDown, RefreshCw, RefreshCw as ArrowsClockwise, AlertTriangle, AlertTriangle as Warning, XCircle, Play, X, RotateCcw as ArrowCounterClockwise, RotateCw as ArrowClockwise } from "lucide-react"
 import { VideoPlayer } from "@/components/video-player"
+import { PlayerErrorBoundary } from "@/components/ui/error-boundary"
 import { BackButton } from "@/components/ui/back-button"
 import { ScreenOrientation } from "@capacitor/screen-orientation"
 import { StatusBar, Style } from "@capacitor/status-bar"
@@ -420,14 +421,16 @@ export function MediaDetailPlayer({
                         </div>
                     </div>
                 ) : (
-                    <VideoPlayer
-                        tmdbId={media.id}
-                        type={mediaType as "movie" | "tv"}
-                        season={isMovie ? undefined : selectedSeason}
-                        episode={isMovie ? undefined : (playingEpisode?.episodeNumber || 1)}
-                        provider={provider}
-                        refreshKey={refreshKey}
-                    />
+                    <PlayerErrorBoundary>
+                        <VideoPlayer
+                            tmdbId={media.id}
+                            type={mediaType as "movie" | "tv"}
+                            season={isMovie ? undefined : selectedSeason}
+                            episode={isMovie ? undefined : (playingEpisode?.episodeNumber || 1)}
+                            provider={provider}
+                            refreshKey={refreshKey}
+                        />
+                    </PlayerErrorBoundary>
                 )}
             </div>
 

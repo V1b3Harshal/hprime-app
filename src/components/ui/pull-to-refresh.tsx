@@ -11,8 +11,8 @@ const PULL_TOP_THRESHOLD = 75
 const PULL_BOTTOM_THRESHOLD = 40
 const MAX_PULL = 120
 
-// Authentic iOS/Android Overshoot Spring Elastic Rebound
-const AUTHENTIC_SPRING_REBOUND = "cubic-bezier(0.18, 1.2, 0.32, 1)"
+// Authentic Android Smooth Rebound Easing
+const AUTHENTIC_SPRING_REBOUND = "cubic-bezier(0.16, 1, 0.3, 1)"
 const SMOOTH_RELEASE_EASING = "cubic-bezier(0.16, 1, 0.3, 1)"
 
 interface PullToRefreshProps {

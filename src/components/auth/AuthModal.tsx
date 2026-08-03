@@ -103,7 +103,7 @@ export function AuthModal() {
 
         {/* Header Icon & Title */}
         <div className="flex flex-col items-center text-center mt-2 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-500/20 to-indigo-500/20 border border-purple-500/30 flex items-center justify-center mb-4 text-purple-400 shadow-inner">
+          <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center mb-4 text-white shadow-inner">
             <Sparkles className="w-6 h-6" />
           </div>
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white leading-snug">

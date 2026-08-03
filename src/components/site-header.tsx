@@ -26,7 +26,6 @@ export function SiteHeader() {
 
     const handleGoogleSignIn = async () => {
         setSigningIn(true)
-        const timer = setTimeout(() => setSigningIn(false), 8000)
         try {
             await signInWithGoogle()
         } catch (err: any) {
@@ -36,8 +35,8 @@ export function SiteHeader() {
                 title: "Sign in to continue",
                 description: msg
             })
+        } finally {
             setSigningIn(false)
-            clearTimeout(timer)
         }
     }
 
@@ -92,7 +91,7 @@ export function SiteHeader() {
                                     type="button"
                                     onClick={handleSearchClick}
                                     aria-label="Search"
-                                    className="p-1.5 md:p-2 text-white/70 hover:text-white transition-colors duration-200 cursor-pointer focus:outline-none"
+                                    className="min-w-[44px] min-h-[44px] p-2 flex items-center justify-center text-white/70 hover:text-white transition-colors duration-200 cursor-pointer focus:outline-none rounded-full hover:bg-white/10 active:bg-white/20"
                                 >
                                     <Search className="w-4 h-4 md:w-5 md:h-5" />
                                 </button>

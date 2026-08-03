@@ -56,7 +56,7 @@ export function UpdateBanner() {
             <div className="flex items-center gap-2 pt-1">
               <button
                 onClick={() => performUpdateNow()}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-xs sm:text-sm font-semibold text-white transition-all shadow-md shadow-purple-900/30 border-none cursor-pointer active:scale-[0.98]"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-xs sm:text-sm font-semibold text-black transition-all shadow-md border-none cursor-pointer active:scale-[0.98]"
               >
                 <Download className="w-4 h-4" />
                 <span>Update Now</span>
@@ -75,13 +75,13 @@ export function UpdateBanner() {
         {status === 'DOWNLOADING' && (
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-purple-500/20 border border-purple-500/30 text-purple-400 animate-pulse">
-                <Download className="w-5 h-5 animate-bounce" />
+              <div className="p-2.5 rounded-xl bg-white/10 border border-white/15 text-white animate-pulse">
+                <Download className="w-5 h-5 animate-pulse" />
               </div>
               <div className="flex-1">
                 <div className="flex items-center justify-between text-sm font-semibold text-white">
                   <span>Downloading Update...</span>
-                  <span className="text-purple-400">{progress}%</span>
+                  <span className="text-white/80">{progress}%</span>
                 </div>
                 <p className="text-xs text-zinc-400 mt-0.5">Fetching latest HPRIME bundle...</p>
               </div>
@@ -90,7 +90,7 @@ export function UpdateBanner() {
             {/* Progress Bar */}
             <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-purple-500 to-indigo-500 transition-all duration-300 rounded-full"
+                className="h-full bg-white transition-all duration-300 rounded-full"
                 style={{ width: `${Math.max(5, progress)}%` }}
               />
             </div>
