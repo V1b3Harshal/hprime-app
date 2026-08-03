@@ -145,7 +145,7 @@ export function SearchModalProvider({ children }: { children: React.ReactNode })
 // ─── SearchContent: rendered directly inside UnifiedDrawerShell ─────────────────
 export function SearchContent() {
     const { openSearch, closeSearch } = useSearchModal()
-    const { openPanel, closePanel } = usePanel()
+    const { activePanel, openPanel, closePanel } = usePanel()
     const { user } = useAuth()
     const mediaModal = useMediaModal()
 
@@ -159,6 +159,39 @@ export function SearchContent() {
     const [errorMsg, setErrorMsg] = useState<string | null>(null)
     const [history, setHistory] = useState<string[]>([])
     const inputRef = useRef<HTMLInputElement | null>(null)
+
+    // Automatically clear results and state when query becomes empty
+    useEffect(() => {
+        if (!query.trim()) {
+            setHasSearched(false)
+            setResults([])
+            setAiMessage(null)
+            setEntity(null)
+            setErrorMsg(null)
+        }
+    }, [query])
+
+    // Automatically reset all search state when search panel closes
+    useEffect(() => {
+        if (activePanel !== 'search') {
+            setQuery("")
+            setHasSearched(false)
+            setResults([])
+            setAiMessage(null)
+            setEntity(null)
+            setErrorMsg(null)
+        }
+    }, [activePanel])
+
+    // Focus input when search panel opens
+    useEffect(() => {
+        if (activePanel === 'search') {
+            const timer = setTimeout(() => {
+                inputRef.current?.focus({ preventScroll: true })
+            }, 200)
+            return () => clearTimeout(timer)
+        }
+    }, [activePanel])
 
     // Load history on mount
     useEffect(() => {
@@ -177,16 +210,6 @@ export function SearchContent() {
             }).catch(() => {})
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-
-    // Focus input AFTER the drawer slide animation + height lock settles (400ms).
-    // If we focus at 120ms, the keyboard opens before visualViewport height is captured,
-    // causing the locked height to be shorter than full screen — triggering a jump.
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            inputRef.current?.focus({ preventScroll: true })
-        }, 400)
-        return () => clearTimeout(timer)
     }, [])
 
     const saveToHistory = useCallback((term: string) => {
@@ -210,6 +233,7 @@ export function SearchContent() {
         if (!term) return
         const modeToUse = overrideMode || searchMode
         haptics.light()
+        inputRef.current?.blur() // Dismiss software keyboard on search execution
         setIsLoading(true)
         setHasSearched(true)
         setErrorMsg(null)
@@ -247,14 +271,18 @@ export function SearchContent() {
     const handleFormSubmit = (e: React.FormEvent) => { e.preventDefault(); executeSearch() }
     const handleMediaClick = (item: MovieMetadata) => {
         haptics.light()
+        inputRef.current?.blur()
         if (mediaModal) mediaModal.openModal(item.id, item.type as "movie" | "tv")
     }
 
     return (
-        <div className="flex flex-col w-full h-full bg-zinc-950 text-white overflow-hidden font-sans">
+        <div className="flex flex-col w-full h-full min-h-0 bg-zinc-950 text-white overflow-hidden font-sans">
             
             {/* Top Search Controls Bar */}
-            <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-3 flex flex-col gap-3 shrink-0">
+            <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2.5 flex flex-col gap-2 shrink-0 border-b border-white/5">
+                {/* Drag / Dismiss Pill handle for mobile */}
+                <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-1 cursor-pointer" onClick={closeSearch} />
+                
                 {/* Search Bar Container */}
                 <form onSubmit={handleFormSubmit} className="relative w-full">
                     <div className="w-full rounded-2xl bg-[#121216]/95 border border-white/10 transition-colors p-1.5 shadow-2xl">
@@ -272,11 +300,34 @@ export function SearchContent() {
                                 type="text"
                                 inputMode="search"
                                 enterKeyHint="search"
+                                autoComplete="off"
+                                autoCorrect="off"
+                                spellCheck={false}
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 placeholder={searchMode === "agent" ? "Describe a movie vibe, plot, or actor..." : "Search movies, TV series, actors..."}
                                 className="w-full bg-transparent border-none text-white text-sm placeholder:text-white/30 focus:outline-none px-2 py-2 font-sans tracking-wide"
                             />
+
+                            {/* Clear query 'X' button */}
+                            {query && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        haptics.light()
+                                        setQuery("")
+                                        setHasSearched(false)
+                                        setResults([])
+                                        setAiMessage(null)
+                                        setEntity(null)
+                                        setErrorMsg(null)
+                                        inputRef.current?.focus()
+                                    }}
+                                    className="p-1.5 text-white/40 hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent mr-1"
+                                >
+                                    <X className="w-4 h-4" />
+                                </button>
+                            )}
 
                             {/* AI Mode Toggle Pill */}
                             <button
@@ -305,29 +356,11 @@ export function SearchContent() {
                                 </span>
                             </button>
 
-                            {query && (
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        haptics.light()
-                                        setQuery("")
-                                        setHasSearched(false)
-                                        setResults([])
-                                        setAiMessage(null)
-                                        setEntity(null)
-                                        inputRef.current?.focus()
-                                    }}
-                                    className="p-1.5 text-white/40 hover:text-white rounded-full hover:bg-white/10 transition-colors cursor-pointer border-none bg-transparent mr-1.5"
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
-                            )}
-
                             {/* Search Submit Button */}
                             <button
                                 type="submit"
                                 disabled={!query.trim() || isLoading}
-                                className="shrink-0 rounded-xl bg-white text-black hover:bg-zinc-200 active:scale-95 transition-all cursor-pointer px-4 py-2 text-xs font-black uppercase tracking-wider border-none flex items-center gap-1.5 disabled:opacity-40"
+                                className="shrink-0 rounded-xl bg-white text-black hover:bg-zinc-200 active:scale-95 transition-all cursor-pointer px-3.5 py-2 text-xs font-black uppercase tracking-wider border-none flex items-center gap-1.5 disabled:opacity-40"
                             >
                                 <span>Search</span>
                                 <ArrowRight className="w-3.5 h-3.5" />
@@ -337,8 +370,12 @@ export function SearchContent() {
                 </form>
             </div>
 
-            {/* Content Scrollable Results */}
-            <div className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 overflow-y-auto scrollbar-none pb-12">
+            {/* Content Scrollable Results — dismiss keyboard on scroll */}
+            <div 
+                onScroll={() => inputRef.current?.blur()}
+                onTouchStart={() => inputRef.current?.blur()}
+                className="flex-1 min-h-0 w-full max-w-6xl mx-auto px-4 sm:px-6 overflow-y-auto overscroll-contain scrollbar-none pb-12"
+            >
                 
                 {/* Error Alert */}
                 {errorMsg && (
