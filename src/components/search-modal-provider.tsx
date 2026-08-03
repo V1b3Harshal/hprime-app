@@ -279,13 +279,13 @@ export function SearchContent() {
         <div className="flex flex-col w-full h-full min-h-0 bg-zinc-950 text-white overflow-hidden font-sans">
             
             {/* Top Search Controls Bar */}
-            <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2.5 flex flex-col gap-2 shrink-0 border-b border-white/5">
+            <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-3 pb-2 flex flex-col gap-2 shrink-0">
                 {/* Drag / Dismiss Pill handle for mobile */}
                 <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mb-1 cursor-pointer" onClick={closeSearch} />
                 
                 {/* Search Bar Container */}
                 <form onSubmit={handleFormSubmit} className="relative w-full">
-                    <div className="w-full rounded-2xl bg-[#121216]/95 border border-white/10 transition-colors p-1.5 shadow-2xl">
+                    <div className="w-full rounded-2xl bg-white/[0.05] border border-white/10 focus-within:border-white/20 transition-all p-1.5">
                         <div className="flex items-center w-full">
                             <div className="pl-3 pr-1 text-white/40 flex items-center justify-center pointer-events-none">
                                 {isLoading ? (
