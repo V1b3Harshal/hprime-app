@@ -179,11 +179,13 @@ export function SearchContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
-    // Focus input shortly after mount (drawer is already open)
+    // Focus input AFTER the drawer slide animation + height lock settles (400ms).
+    // If we focus at 120ms, the keyboard opens before visualViewport height is captured,
+    // causing the locked height to be shorter than full screen — triggering a jump.
     useEffect(() => {
         const timer = setTimeout(() => {
             inputRef.current?.focus({ preventScroll: true })
-        }, 120)
+        }, 400)
         return () => clearTimeout(timer)
     }, [])
 
@@ -268,6 +270,8 @@ export function SearchContent() {
                             <input
                                 ref={inputRef}
                                 type="text"
+                                inputMode="search"
+                                enterKeyHint="search"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
                                 placeholder={searchMode === "agent" ? "Describe a movie vibe, plot, or actor..." : "Search movies, TV series, actors..."}

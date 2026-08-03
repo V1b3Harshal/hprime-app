@@ -45,9 +45,32 @@ export function UnifiedDrawerShell() {
     const isOpen = activePanel !== null
     const [mounted, setMounted] = useState(false)
 
+    // Lock the drawer height in pixels the moment it opens.
+    // Android keyboard resize shrinks dvh/vh units which causes the drawer to jump.
+    // By capturing the stable pixel height BEFORE the keyboard can interfere and
+    // locking it via inline style, we prevent any layout reflow on keyboard open/close.
+    const [lockedHeight, setLockedHeight] = useState<number | null>(null)
+    const wasOpenRef = React.useRef(false)
+
     useEffect(() => {
         setMounted(true)
     }, [])
+
+    useEffect(() => {
+        if (!mounted) return
+        if (isOpen && !wasOpenRef.current) {
+            // Panel just opened — capture stable height before keyboard can appear
+            // visualViewport gives the actual visible area before keyboard shrinks it
+            const vv = typeof window !== 'undefined' ? (window as any).visualViewport : null
+            const stableH = vv ? vv.height : (typeof window !== 'undefined' ? window.innerHeight : 0)
+            setLockedHeight(stableH)
+            wasOpenRef.current = true
+        } else if (!isOpen && wasOpenRef.current) {
+            // Panel closed — release the lock so it resets for next open
+            wasOpenRef.current = false
+            setLockedHeight(null)
+        }
+    }, [isOpen, mounted])
 
     const scrollYRef = React.useRef(0)
 
@@ -99,6 +122,11 @@ export function UnifiedDrawerShell() {
 
     if (!mounted || typeof document === 'undefined') return null
 
+    // Calculate locked panel height: subtract header+safearea from locked viewport height
+    // Falls back to CSS if not locked yet (first frame)
+    const headerOffset = 56 + Math.max(24, 0) // approximate; safe-area handled by CSS fallback
+    const lockedPanelHeightPx = lockedHeight ? lockedHeight - headerOffset : null
+
     return createPortal(
         <div 
             className={cn(
@@ -121,18 +149,24 @@ export function UnifiedDrawerShell() {
                 />
             )}
 
-            {/* Modal Body Container */}
+            {/* Modal Body Container — height locked in px to prevent keyboard-resize flicker */}
             <div 
                 className={cn(
-                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none bg-gradient-to-b from-black/95 via-black/85 to-[#09090b] backdrop-blur-[12px] overflow-hidden overscroll-contain rounded-t-[22px] md:rounded-t-[28px] shadow-2xl",
+                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none bg-gradient-to-b from-black/95 via-black/85 to-[#09090b] backdrop-blur-[12px] overflow-hidden overscroll-contain rounded-t-[22px] md:rounded-t-[28px] shadow-2xl",
                     activePanel === 'media-detail' 
                         ? "h-full max-h-full" 
-                        : "h-[calc(100dvh-56px-max(24px,env(safe-area-inset-top,0px)))] md:h-[calc(100dvh-72px)] landscape:h-[calc(100dvh-48px-max(24px,env(safe-area-inset-top,0px)))] max-h-[920px]",
+                        : !lockedPanelHeightPx ? "h-[calc(100dvh-56px-max(24px,env(safe-area-inset-top,0px)))] md:h-[calc(100dvh-72px)] landscape:h-[calc(100dvh-48px-max(24px,env(safe-area-inset-top,0px)))] max-h-[920px]" : "max-h-[920px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
+                style={
+                    activePanel !== 'media-detail' && lockedPanelHeightPx
+                        ? { height: `${Math.min(lockedPanelHeightPx, 920)}px` }
+                        : undefined
+                }
                 onTouchStart={(e) => e.stopPropagation()}
                 onTouchMove={(e) => e.stopPropagation()}
             >
+
                 {/* Active Panel Content — always mounted, hidden via CSS for instant transitions with no remount flicker */}
                 <div className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[22px] md:rounded-t-[28px] border-none overscroll-contain">
                     {/* Search — always in DOM, visible only when active */}
