@@ -144,6 +144,44 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
+    private static final String EXPECTED_RELEASE_SHA256 = "B6BE9E4E15C467BCC128F0DF1C3EE325DF7E433925FF3F48C7BEBB4C54C749B4";
+
+    private boolean verifySigningCertificate() {
+        try {
+            if (BuildConfig.DEBUG) return true;
+            android.content.pm.PackageManager pm = getPackageManager();
+            String packageName = getPackageName();
+            android.content.pm.Signature[] signatures = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                android.content.pm.PackageInfo packageInfo = pm.getPackageInfo(packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
+                if (packageInfo != null && packageInfo.signingInfo != null) {
+                    signatures = packageInfo.signingInfo.getApkContentsSigners();
+                }
+            } else {
+                android.content.pm.PackageInfo packageInfo = pm.getPackageInfo(packageName, android.content.pm.PackageManager.GET_SIGNATURES);
+                if (packageInfo != null) {
+                    signatures = packageInfo.signatures;
+                }
+            }
+            if (signatures != null && signatures.length > 0) {
+                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+                byte[] certHash = md.digest(signatures[0].toByteArray());
+                StringBuilder hexString = new StringBuilder();
+                for (byte b : certHash) {
+                    hexString.append(String.format("%02X", b));
+                }
+                boolean matches = EXPECTED_RELEASE_SHA256.equalsIgnoreCase(hexString.toString());
+                if (!matches && BuildConfig.DEBUG) {
+                    Log.w("HPRIME_SEC", "[SIG MISMATCH] Current: " + hexString.toString());
+                }
+                return matches;
+            }
+        } catch (Exception e) {
+            Log.e("HPRIME_SEC", "Signature verification error", e);
+        }
+        return false;
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -176,6 +214,13 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface
                 public void setImmersiveMode(final boolean enable) {
                     setImmersiveFullscreen(enable);
+                }
+
+                @android.webkit.JavascriptInterface
+                public String getIntegrityStatus() {
+                    boolean isDebugger = android.os.Debug.isDebuggerConnected() || android.os.Debug.waitingForDebugger();
+                    boolean isOfficial = verifySigningCertificate();
+                    return "{\"isOfficial\":" + isOfficial + ",\"isDebugger\":" + isDebugger + "}";
                 }
             }, "AndroidNativeUI");
 
