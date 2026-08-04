@@ -75,3 +75,40 @@ export function resetAnalytics() {
         }
     }
 }
+
+// Feature Flag Helpers
+export function isFeatureEnabled(flagKey: string): boolean {
+    if (typeof window === 'undefined') return false
+    if (!isInitialized && POSTHOG_KEY) {
+        initAnalytics()
+    }
+    try {
+        return Boolean(posthog.isFeatureEnabled(flagKey))
+    } catch {
+        return false
+    }
+}
+
+export function getFeatureFlagPayload(flagKey: string): unknown {
+    if (typeof window === 'undefined') return null
+    if (!isInitialized && POSTHOG_KEY) {
+        initAnalytics()
+    }
+    try {
+        return posthog.getFeatureFlagPayload(flagKey)
+    } catch {
+        return null
+    }
+}
+
+export function onFeatureFlags(callback: () => void) {
+    if (typeof window === 'undefined') return
+    if (!isInitialized && POSTHOG_KEY) {
+        initAnalytics()
+    }
+    try {
+        posthog.onFeatureFlags(callback)
+    } catch (e) {
+        console.warn('Failed to register PostHog feature flag callback:', e)
+    }
+}
