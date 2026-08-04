@@ -12,6 +12,7 @@ import { signInWithGoogle } from "@/lib/auth-helper"
 import { usePanel } from "@/components/panel-provider"
 import { BackButton } from "@/components/ui/back-button"
 import { Search, Loader2 } from "lucide-react"
+import { haptics } from "@/lib/haptics"
 
 export function SiteHeader() {
     const { user, isLoading } = useAuth()
@@ -21,6 +22,7 @@ export function SiteHeader() {
     const [signingIn, setSigningIn] = useState(false)
 
     const handleSearchClick = () => {
+        haptics.selection()
         openPanel('search')
     }
 
@@ -44,32 +46,37 @@ export function SiteHeader() {
         <header
             className={cn(
                 "fixed top-0 left-0 right-0 z-[150] w-full pointer-events-auto select-none",
-                "pt-[max(24px,env(safe-area-inset-top,0px))] bg-gradient-to-b from-black/95 via-black/70 to-transparent backdrop-blur-[12px] border-none"
+                "pt-[max(20px,env(safe-area-inset-top,0px))] bg-gradient-to-b from-black/85 via-black/40 to-transparent border-none"
             )}
         >
             {/* Header Content */}
             <div className="relative flex justify-between items-center w-full max-w-[1920px] mx-auto px-4 sm:px-6 md:px-16 lg:px-[9.25rem] h-14 md:h-[72px] landscape:h-12 pointer-events-auto">
 
-                {/* Left Logo / Back Button - Preserved DOM nodes to eliminate image decode layout flickering */}
-                <div className="lg:translate-x-[1.5px] pointer-events-auto shrink-0 flex items-center">
-                    {activePanel && (
+                {/* Left Logo / Back Button - Persistent DOM nodes to eliminate layout shift and decode flickering */}
+                <div className="lg:translate-x-[1.5px] pointer-events-auto shrink-0 relative flex items-center h-9 min-w-[90px]">
+                    <div
+                        className={cn(
+                            "absolute inset-y-0 left-0 flex items-center transition-all duration-200 ease-out",
+                            activePanel ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-95 pointer-events-none"
+                        )}
+                    >
                         <BackButton
                             onClick={canGoBack ? goBack : closeAllPanels}
                             className="static top-auto left-auto z-auto h-9 px-2 bg-transparent hover:bg-transparent border-none shadow-none text-white/90 hover:text-white"
                         />
-                    )}
+                    </div>
                     <Link
                         to="/"
                         className={cn(
-                            "flex-shrink-0 items-center opacity-90 hover:opacity-100 transition-opacity duration-200",
-                            activePanel ? "hidden" : "flex"
+                            "absolute inset-y-0 left-0 flex items-center transition-all duration-200 ease-out",
+                            activePanel ? "opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100 pointer-events-auto"
                         )}
                     >
                         <img
                             src="/logo3.svg"
                             alt="HPrime"
                             style={{ height: '22px', maxHeight: '22px', width: 'auto' }}
-                            className="w-auto object-contain"
+                            className="w-auto object-contain drop-shadow-xl"
                         />
                     </Link>
                 </div>

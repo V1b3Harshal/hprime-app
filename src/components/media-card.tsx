@@ -142,7 +142,12 @@ export const MediaCard = memo(function MediaCard({ data, className, onClick, sho
                     haptics.light()
                     onClick?.();
                 }}
-                className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer select-none active:scale-[0.96] sm:hover:scale-[1.02] transition-transform duration-200 ease-out", className)}
+                onTouchStart={() => {
+                    if (data?.id && !isBanned(data.id)) {
+                        prefetchMedia((data.type || type || 'movie') as any, data.id)
+                    }
+                }}
+                className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer select-none active:scale-[0.95] sm:hover:scale-[1.02] transition-transform duration-100 ease-out", className)}
             >
                 {content}
             </button>
@@ -163,9 +168,13 @@ export const MediaCard = memo(function MediaCard({ data, className, onClick, sho
             }}
             onMouseEnter={() => {
                 if (isBanned(data.id)) return;
-                prefetchMedia(data.type === 'tv' ? 'tv' : 'movie', data.id)
+                prefetchMedia((data.type || type || 'movie') as any, data.id)
             }}
-            className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer select-none active:scale-[0.96] sm:hover:scale-[1.02] transition-transform duration-200 ease-out", className)}
+            onTouchStart={() => {
+                if (isBanned(data.id)) return;
+                prefetchMedia((data.type || type || 'movie') as any, data.id)
+            }}
+            className={cn("relative block w-full focus:outline-none group/card hover:z-50 cursor-pointer select-none active:scale-[0.95] sm:hover:scale-[1.02] transition-transform duration-100 ease-out", className)}
         >
             {content}
         </a>

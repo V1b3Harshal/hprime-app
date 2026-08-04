@@ -176,17 +176,21 @@ export function NotificationsProvider({ children }: { children: React.ReactNode 
     )
 }
 
-export function useNotifications() {
+export function useNotifications(): NotificationsContextType {
     const context = useContext(NotificationsContext)
     if (context === undefined) {
         return {
             notifications: [],
+            readIds: new Set<string>(),
             unreadCount: 0,
-            isLoading: false,
+            loading: false,
+            activeId: null,
+            setActiveId: () => {},
+            clickedNotification: null,
+            setClickedNotification: () => {},
             markAsRead: () => {},
-            markAllAsRead: () => {},
-            clearNotifications: () => {},
-            refreshNotifications: () => {}
+            markMultipleAsRead: () => {},
+            fetchNotifications: () => {}
         }
     }
     return context

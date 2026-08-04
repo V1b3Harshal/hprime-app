@@ -16,8 +16,6 @@ import { SearchModalProvider } from '@/components/search-modal-provider'
 import { SiteHeader } from '@/components/site-header'
 import { PullToRefresh } from '@/components/ui/pull-to-refresh'
 
-import { DevLockGuard } from '@/components/dev-lock-guard'
-
 import { PlayerErrorBoundary as AppErrorBoundary } from '@/components/ui/error-boundary'
 
 export const rootRoute = createRootRoute({
@@ -58,36 +56,34 @@ function RootLayout() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-background text-foreground select-none animate-in fade-in duration-500 ease-out">
-      <DevLockGuard>
-        <AuthProvider>
-          <UserContentProvider>
-            <SearchModalProvider>
-              <PanelProvider>
-                <NotificationsProvider>
-                  <SettingsProvider>
-                    <MediaModalProvider>
-                      <div className="relative flex min-h-screen flex-col pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
-                        <SiteHeader />
-                        <main className="flex-1">
-                          <PullToRefresh>
-                            <AppErrorBoundary fallbackTitle="View Unavailable" fallbackMessage="An error occurred while loading this section. Tap retry to recover.">
-                              <Outlet />
-                            </AppErrorBoundary>
-                          </PullToRefresh>
-                        </main>
-                      </div>
-                      <AuthModal />
-                      <SingleDeviceModal />
-                      <UpdateBanner />
-                    </MediaModalProvider>
-                  </SettingsProvider>
-                </NotificationsProvider>
-              </PanelProvider>
-            </SearchModalProvider>
-          </UserContentProvider>
-        </AuthProvider>
-      </DevLockGuard>
+    <div className="min-h-screen bg-[#000000] text-foreground select-none animate-in fade-in duration-500 ease-out">
+      <AuthProvider>
+        <UserContentProvider>
+          <SearchModalProvider>
+            <PanelProvider>
+              <NotificationsProvider>
+                <SettingsProvider>
+                  <MediaModalProvider>
+                    <div className="relative flex min-h-screen flex-col pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+                      <SiteHeader />
+                      <main className="flex-1">
+                        <PullToRefresh>
+                          <AppErrorBoundary fallbackTitle="View Unavailable" fallbackMessage="An error occurred while loading this section. Tap retry to recover.">
+                            <Outlet />
+                          </AppErrorBoundary>
+                        </PullToRefresh>
+                      </main>
+                    </div>
+                    <AuthModal />
+                    <SingleDeviceModal />
+                    <UpdateBanner />
+                  </MediaModalProvider>
+                </SettingsProvider>
+              </NotificationsProvider>
+            </PanelProvider>
+          </SearchModalProvider>
+        </UserContentProvider>
+      </AuthProvider>
     </div>
   )
 }

@@ -154,12 +154,9 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                         </>
                     )}
 
-                    {/* Ambient Glow */}
-                    <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-red-600/10 blur-[120px] rounded-full pointer-events-none" />
-
-                    {/* ── LAYER 2 · GRADIENT OVERLAYS ───────────────────────────────── */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0c] via-[#0a0a0c]/35 to-transparent z-10 pointer-events-none" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0c]/80 via-[#0a0a0c]/25 to-transparent z-10 pointer-events-none" />
+                    {/* ── GRADIENT OVERLAYS ───────────────────────────────── */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/40 to-transparent z-10 pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#000000]/80 via-[#000000]/25 to-transparent z-10 pointer-events-none" />
 
                     {/* ── LAYER 3 · CONTENT OVERLAY ─────────────────────────────────── */}
                     <div className="absolute inset-0 z-10 flex items-end pointer-events-none p-4 sm:p-6 md:p-8 lg:p-10 lg:pl-[8rem] pb-4 sm:pb-5 md:pb-6 landscape:p-3 landscape:pb-4 landscape:pl-8">
@@ -240,7 +237,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                                         radius={16}
                                         bgColor="#dc2626"
                                         strokeWidth={0}
-                                        className="h-11 px-6 flex items-center justify-center gap-2.5 transition-all hover:bg-red-500 active:scale-95 shadow-lg shadow-red-600/30 cursor-pointer shrink-0"
+                                        className="h-11 px-6 flex items-center justify-center gap-2.5 transition-transform duration-100 ease-out hover:bg-red-500 active:scale-[0.95] shadow-lg shadow-red-600/30 cursor-pointer shrink-0"
                                     >
                                         <button
                                             type="button"

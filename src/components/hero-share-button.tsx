@@ -76,7 +76,7 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
             bgColor="rgba(255, 255, 255, 0.1)"
             strokeWidth={0}
             className={cn(
-                "h-11 w-11 flex items-center justify-center backdrop-blur-md text-white cursor-pointer select-none transition-all duration-200 hover:bg-white/20 active:scale-95 shadow-md shrink-0",
+                "h-11 w-11 flex items-center justify-center backdrop-blur-md text-white cursor-pointer select-none transition-transform duration-100 ease-out hover:bg-white/20 active:scale-[0.95] shadow-md shrink-0",
                 className
             )}
         >

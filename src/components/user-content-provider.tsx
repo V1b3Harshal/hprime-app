@@ -50,8 +50,8 @@ const calculateSmartProgress = (watched?: number, total?: number, rawPct?: numbe
     const t = total || 0
     let pct = rawPct !== undefined ? rawPct : (t > 0 ? Math.min((w / t) * 100, 100) : 0)
 
-    // 1. Started < 60s or < 1% -> Treat as 0% (Start from beginning)
-    if (w < 60 || pct < 1) {
+    // 1. Started < 5s or < 0.5% -> Treat as 0% (accidental tap)
+    if (w < 5 && pct < 0.5) {
         return { watched_duration: 0, total_duration: t, completion_percentage: 0 }
     }
     // 2. Stopped with < 3% remaining or >= 97% completion (credits) -> Mark 100% completed
@@ -399,30 +399,18 @@ export function UserContentProvider({ children }: { children: React.ReactNode })
     )
 }
 
-export function useUserContent() {
+export function useUserContent(): UserContentContextType {
     const context = useContext(UserContentContext)
     if (context === undefined) {
         return {
-            watchlist: [],
-            favorites: [],
-            history: [],
-            ratings: {},
-            isLoading: false,
-            isInWatchlist: () => false,
-            isInFavorites: () => false,
-            getRating: () => 0,
-            addToWatchlist: async () => {},
-            removeFromWatchlist: async () => {},
-            toggleWatchlist: async () => {},
-            addToFavorites: async () => {},
-            removeFromFavorites: async () => {},
-            toggleFavorites: async () => {},
-            addToHistory: async () => {},
-            removeFromHistory: async () => {},
-            clearHistory: async () => {},
-            setRating: async () => {},
-            removeRating: async () => {},
-            refreshAll: async () => {}
+            myList: [],
+            continueWatching: [],
+            loadingMyList: false,
+            loadingCW: false,
+            isInMyList: () => false,
+            toggleMyList: async () => {},
+            addToContinueWatching: () => {},
+            refetch: () => {},
         }
     }
     return context

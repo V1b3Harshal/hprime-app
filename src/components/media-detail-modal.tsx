@@ -2,6 +2,7 @@
 "use client"
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react"
+import { useSmoothCorners } from '@lisse/react'
 import { Play, X, Star, Calendar, Clock, Tv, ChevronDown, Users, Clapperboard, PenTool, ArrowLeft, RefreshCw, AlertTriangle, XCircle, Info, Download, Zap, Server, Crown, Link, Sparkles, Rocket, Flame, Activity, Globe, HelpCircle, Heart } from "lucide-react"
 import { trackEvent } from "@/lib/analytics"
 
@@ -223,6 +224,144 @@ interface MediaDetailModalProps {
     mediaId: number | null
     mediaType: "movie" | "tv" | null
     initialData?: MediaItemDetail | null
+}
+
+interface SeasonPickerProps {
+    numberOfSeasons: number
+    selectedSeason: number
+    onSelectSeason: (season: number) => void
+}
+
+function SeasonPicker({ numberOfSeasons, selectedSeason, onSelectSeason }: SeasonPickerProps) {
+    const [isOpen, setIsOpen] = useState(false)
+    const buttonRef = useRef<HTMLDivElement>(null)
+    const [layout, setLayout] = useState<{ openDown: boolean; style: React.CSSProperties } | null>(null)
+
+    const updatePosition = useCallback(() => {
+        if (buttonRef.current) {
+            const rect = buttonRef.current.getBoundingClientRect()
+            const right = Math.max(12, window.innerWidth - rect.right)
+            const spaceBelow = window.innerHeight - rect.bottom - 12
+            const spaceAbove = rect.top - 12
+
+            // Smart direction choice: prefer opening downwards if space below >= 160px or space below >= space above
+            const openDown = spaceBelow >= 160 || spaceBelow >= spaceAbove
+            const availableSpace = openDown ? spaceBelow : spaceAbove
+            const maxH = Math.min(220, Math.max(120, availableSpace))
+
+            const style: React.CSSProperties = {
+                position: "fixed",
+                right: `${right}px`,
+                maxHeight: `${maxH}px`,
+                zIndex: 999999,
+            }
+
+            if (openDown) {
+                style.top = `${rect.bottom + 6}px`
+            } else {
+                style.bottom = `${window.innerHeight - rect.top + 6}px`
+            }
+
+            setLayout({ openDown, style })
+        }
+    }, [])
+
+    const handleToggle = () => {
+        haptics.soft()
+        if (!isOpen) {
+            updatePosition()
+        }
+        setIsOpen((prev) => !prev)
+    }
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (buttonRef.current && !buttonRef.current.contains(e.target as Node)) {
+                setIsOpen(false)
+            }
+        }
+        const handleScrollOrResize = () => {
+            if (isOpen) {
+                updatePosition()
+            }
+        }
+        if (isOpen) {
+            window.addEventListener("click", handleClickOutside)
+            window.addEventListener("scroll", handleScrollOrResize, true)
+            window.addEventListener("resize", handleScrollOrResize)
+        }
+        return () => {
+            window.removeEventListener("click", handleClickOutside)
+            window.removeEventListener("scroll", handleScrollOrResize, true)
+            window.removeEventListener("resize", handleScrollOrResize)
+        }
+    }, [isOpen, updatePosition])
+
+    const totalSeasons = Math.max(1, numberOfSeasons || 1)
+
+    return (
+        <div ref={buttonRef} className="relative select-none shrink-0">
+            <AppleSquirclePanel
+                radius={12}
+                bgColor="rgba(255, 255, 255, 0.08)"
+                strokeWidth={0}
+                className="transition-all hover:bg-white/15 active:scale-95 cursor-pointer"
+            >
+                <button
+                    type="button"
+                    onClick={handleToggle}
+                    className="flex items-center gap-2 px-3.5 py-1.5 text-xs sm:text-sm font-extrabold text-white tracking-wide cursor-pointer"
+                >
+                    <span>Season {selectedSeason}</span>
+                    <ChevronDown className={cn("w-3.5 h-3.5 text-white/70 transition-transform duration-200", isOpen && "rotate-180 text-white")} />
+                </button>
+            </AppleSquirclePanel>
+
+            {isOpen && layout && typeof document !== 'undefined' && createPortal(
+                <div
+                    style={layout.style}
+                    className="w-48 flex flex-col animate-in fade-in zoom-in-95 duration-150 select-none touch-pan-y"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <AppleSquirclePanel
+                        radius={16}
+                        bgColor="rgba(18, 18, 24, 0.98)"
+                        strokeWidth={0}
+                        className="p-1.5 shadow-2xl backdrop-blur-3xl border border-white/15 flex flex-col overflow-hidden"
+                    >
+                        <div className="flex flex-col gap-1 overflow-y-auto scrollbar-none overscroll-contain max-h-[200px]">
+                            {Array.from({ length: totalSeasons }, (_, i) => i + 1).map((season) => {
+                                const isSelected = season === selectedSeason
+                                return (
+                                    <button
+                                        key={season}
+                                        type="button"
+                                        onClick={() => {
+                                            haptics.medium()
+                                            onSelectSeason(season)
+                                            setIsOpen(false)
+                                        }}
+                                        className={cn(
+                                            "w-full h-11 px-4 text-xs sm:text-sm font-bold text-left rounded-xl transition-all cursor-pointer flex items-center justify-between shrink-0 select-none",
+                                            isSelected
+                                                ? "bg-red-600 text-white shadow-md shadow-red-600/30"
+                                                : "text-white/85 hover:bg-white/10 active:bg-white/20 hover:text-white"
+                                        )}
+                                    >
+                                        <span>Season {season}</span>
+                                        {isSelected && (
+                                            <span className="w-2 h-2 rounded-full bg-white shadow-sm shrink-0" />
+                                        )}
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    </AppleSquirclePanel>
+                </div>,
+                document.body
+            )}
+        </div>
+    )
 }
 
 
@@ -723,32 +862,8 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         return `${WORKER_URL}/image/t/p/w1280${cleanModalPath}`
     }, [cleanModalPath])
 
-    if (!isOpen) return null
-
     const title = media ? (media.title || media.name || media.originalName || "Untitled") : ""
     const isMovie = mediaType === "movie"
-    const trailer = media?.videos?.results?.find(v => v.type === 'Trailer' && v.site === 'YouTube')
-
-    const renderTitle = () => {
-        return (
-            <div
-                onClick={() => haptics.soft()}
-                className="relative min-h-[40px] sm:min-h-[54px] md:min-h-[70px] lg:min-h-[86px] flex items-end w-full mb-2 cursor-pointer active:scale-[0.97] transition-transform duration-150 ease-out active:opacity-90 select-none"
-            >
-                {activeLogoUrl ? (
-                    <img
-                        key={activeLogoUrl}
-                        src={activeLogoUrl}
-                        alt={`${title} logo`}
-                        className="object-contain object-left drop-shadow-2xl w-auto max-w-[200px] sm:max-w-[260px] md:max-w-[340px] lg:max-w-[400px] h-[40px] sm:h-[54px] md:h-[70px] lg:h-[86px] animate-in fade-in duration-300 pointer-events-none"
-                    />
-                ) : null}
-            </div>
-        )
-    }
-
-    const target = typeof document !== 'undefined' ? document.getElementById('hprime-drawer-content') : null
-    if (!target) return null
 
     const handleNextEpisode = useCallback(() => {
         if (isMovie || !seasonDetails?.episodes) return
@@ -770,6 +885,31 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
             }
         }
     }, [isMovie, seasonDetails, playingEpisode, media, title, selectedSeason, addToContinueWatching])
+
+    if (!isOpen) return null
+
+    const trailer = media?.videos?.results?.find(v => v.type === 'Trailer' && v.site === 'YouTube')
+
+    const renderTitle = () => {
+        return (
+            <div
+                onClick={() => haptics.soft()}
+                className="relative min-h-[40px] sm:min-h-[54px] md:min-h-[70px] lg:min-h-[86px] flex items-end w-full mb-2 cursor-pointer active:scale-[0.97] transition-transform duration-150 ease-out active:opacity-90 select-none"
+            >
+                {activeLogoUrl ? (
+                    <img
+                        key={activeLogoUrl}
+                        src={activeLogoUrl}
+                        alt={`${title} logo`}
+                        className="object-contain object-left drop-shadow-2xl w-auto max-w-[200px] sm:max-w-[260px] md:max-w-[340px] lg:max-w-[400px] h-[40px] sm:h-[54px] md:h-[70px] lg:h-[86px] pointer-events-none"
+                    />
+                ) : null}
+            </div>
+        )
+    }
+
+    const target = typeof document !== 'undefined' ? document.getElementById('hprime-drawer-content') : null
+    if (!target) return null
 
     return createPortal(
         <div ref={modalRef} className="flex-1 flex flex-col min-h-0 relative overflow-hidden">
@@ -819,7 +959,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
                     {media && (
                         <div
-                            className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain font-sans animate-in fade-in duration-200 bg-zinc-950"
+                            className="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain font-sans bg-[#000000]"
                             onTouchStart={(e) => e.stopPropagation()}
                             onTouchMove={(e) => e.stopPropagation()}
                         >
@@ -836,19 +976,19 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                 e.currentTarget.src = `https://image.tmdb.org/t/p/w1280${clean}`
                                             }
                                         }}
-                                        className="absolute inset-0 w-full h-full object-cover object-center md:object-top animate-in fade-in duration-200 ease-out select-none pointer-events-none"
+                                        className="absolute inset-0 w-full h-full object-cover object-center md:object-top select-none pointer-events-none"
                                         style={{
                                             WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.5) 85%, transparent 100%)',
                                             maskImage: 'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.5) 85%, transparent 100%)',
                                         }}
                                     />
                                 ) : (
-                                    <div className="absolute inset-0 bg-zinc-950" />
+                                    <div className="absolute inset-0 bg-[#000000]" />
                                 )}
 
                                 {/* Single Seamless Atmosphere Overlays (Zero Seams) */}
-                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-b from-black/40 via-zinc-950/35 to-zinc-950" />
-                                <div className="absolute inset-0 w-[85%] pointer-events-none z-10 bg-gradient-to-r from-zinc-950/75 via-zinc-950/20 to-transparent" />
+                                <div className="absolute inset-0 pointer-events-none z-10 bg-gradient-to-b from-black/40 via-[#000000]/35 to-[#000000]" />
+                                <div className="absolute inset-0 w-[85%] pointer-events-none z-10 bg-gradient-to-r from-[#000000]/75 via-[#000000]/20 to-transparent" />
 
                                 {/* Hero Info Content Layer */}
                                 <div className="relative z-20 flex flex-col justify-end w-full text-left">
@@ -1028,9 +1168,25 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                                     })
                                                                 }
                                                             } else {
-                                                                const epSection = document.getElementById('episodes-section')
-                                                                if (epSection) {
-                                                                    epSection.scrollIntoView({ behavior: 'smooth' })
+                                                                // Auto-play S1:E1 when no watch history
+                                                                const targetSeason = 1
+                                                                const targetEpisode = 1
+                                                                setSelectedSeason(targetSeason)
+                                                                const ep = seasonDetails?.seasonNumber === targetSeason && seasonDetails?.episodes?.length
+                                                                    ? seasonDetails.episodes.find(e => e.episodeNumber === targetEpisode) || seasonDetails.episodes[0]
+                                                                    : null
+                                                                const finalEp = ep || { id: 0, name: `Episode ${targetEpisode}`, overview: "", episodeNumber: targetEpisode }
+                                                                setPlayingEpisode(finalEp)
+                                                                if (media) {
+                                                                    addToContinueWatching({
+                                                                        id: media.id,
+                                                                        type: "tv",
+                                                                        title: title,
+                                                                        posterPath: media.posterPath || undefined,
+                                                                        backdropPath: media.backdropPath || undefined,
+                                                                        season: targetSeason,
+                                                                        episode: targetEpisode,
+                                                                    })
                                                                 }
                                                             }
                                                         }}
@@ -1040,7 +1196,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                                         <span className="font-extrabold tracking-wide uppercase text-xs sm:text-sm text-white">
                                                             {historyItem && historyItem.season && historyItem.episode
                                                                 ? `Resume S${historyItem.season}:E${historyItem.episode}`
-                                                                : "Select Episode"}
+                                                                : "Play S1:E1"}
                                                         </span>
                                                     </button>
                                                 </AppleSquirclePanel>
@@ -1091,12 +1247,11 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                 </div>
                             </div>
 
-                            {/* Scrollable Content Body Below Hero Header */}
-                            <div className="w-full flex flex-col gap-6 px-4 md:px-8 lg:px-12 py-6 text-left relative z-20">
+                            {/* Compact Info Section */}
+                            <div className="w-full flex flex-col gap-3 px-4 md:px-8 lg:px-12 py-4 text-left relative z-20">
                                 {/* Plot & Cast Grid */}
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <div className="col-span-1 sm:col-span-2">
-                                        <h3 className="text-white font-bold text-sm sm:text-base uppercase tracking-wider mb-2">Overview</h3>
                                         {isDetailsLoading ? (
                                             <div className="space-y-2 sm:space-y-2.5">
                                                 <div className="w-full h-3 sm:h-4 bg-white/5 rounded animate-pulse"></div>
@@ -1126,8 +1281,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                             </div>
                                         )}
                                     </div>
-                                    <div className="col-span-1 flex flex-col gap-3 text-xs">
-                                        <h3 className="text-white font-bold text-sm uppercase tracking-wider">Cast & Crew</h3>
+                                    <div className="col-span-1 flex flex-col gap-2.5 text-[13px]">
                                         {isDetailsLoading ? (
                                             <div className="space-y-2">
                                                 <div className="w-full h-3 bg-white/10 animate-pulse rounded"></div>
@@ -1166,40 +1320,34 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                         )}
                                     </div>
                                 </div>
+                            </div>
+
+                            {/* Content Sheet — Netflix-style elevated layer with Apple squircle top corners */}
+                            <AppleSquirclePanel
+                                topOnly={true}
+                                radius={24}
+                                bgColor="#0c0c0e"
+                                strokeWidth={0}
+                                className="relative w-full min-h-[40vh]"
+                                style={{ marginTop: '10px' }}
+                            >
+                                {/* Sheet Notch Handle */}
+                                <div className="flex items-center justify-center pt-2.5 pb-1.5">
+                                    <div className="w-9 h-[3.5px] rounded-full bg-white/[0.18]" />
+                                </div>
 
                                 {/* TV Episodes Section */}
                                 {!isMovie && (
-                                    <div className="w-full shrink-0 pt-2">
+                                    <div className="w-full shrink-0 pt-2 px-4 md:px-8 lg:px-12">
                                         <div className="flex flex-row items-center justify-between gap-4 mb-3">
                                             <h2 className="text-white font-bold text-base md:text-lg lg:text-xl tracking-wide font-sans">
                                                 Episodes
                                             </h2>
-
-                                            <BlueprintFrame offsetPx={10} showDecorIcons={true}>
-                                                <div className="relative">
-                                                    <select
-                                                        id="season-select"
-                                                        name="seasonSelect"
-                                                        value={selectedSeason}
-                                                        onChange={(e) => setSelectedSeason(Number(e.target.value))}
-                                                        className={cn(
-                                                            "appearance-none cursor-pointer transition-colors duration-200",
-                                                            "bg-[#141414]/80 hover:bg-[#202020]/90 backdrop-blur-md",
-                                                            "border-none",
-                                                            "text-white text-xs md:text-sm font-semibold",
-                                                            "py-1.5 pl-3 pr-8 rounded-none",
-                                                            "focus:outline-none focus:ring-1 focus:ring-red-600"
-                                                        )}
-                                                    >
-                                                        {Array.from({ length: media.numberOfSeasons || 1 }, (_, i) => i + 1).map((season) => (
-                                                            <option key={season} value={season} className="bg-[#141414] text-white">
-                                                                Season {season}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                    <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/70 pointer-events-none" />
-                                                </div>
-                                            </BlueprintFrame>
+                                            <SeasonPicker
+                                                numberOfSeasons={media.numberOfSeasons || 1}
+                                                selectedSeason={selectedSeason}
+                                                onSelectSeason={(season) => setSelectedSeason(season)}
+                                            />
                                         </div>
 
                                         <EpisodeSwiperRow
@@ -1257,7 +1405,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
                                         />
                                     </div>
                                 )}
-                            </div>
+                            </AppleSquirclePanel>
                         </div>
                     )}
                 </>

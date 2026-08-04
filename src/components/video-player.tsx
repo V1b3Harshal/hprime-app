@@ -365,10 +365,10 @@ export function VideoPlayer({
             }));
         }
 
-        // 2. Debounced Backend Cloud Sync (Every 20 Seconds)
+        // 2. Debounced Backend Cloud Sync (Every 5 Seconds)
         if (currentSession) {
             const now = Date.now();
-            if (now - stateRef.current.lastProgressUpdate >= 20000) {
+            if (now - stateRef.current.lastProgressUpdate >= 5000) {
                 stateRef.current.lastProgressUpdate = now;
                 api.put(`/v1/user/session/${currentSession}/progress`, {
                     currentTime: currentT,

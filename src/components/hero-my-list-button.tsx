@@ -39,7 +39,7 @@ export function HeroMyListButton({ id, type, title, posterPath, className }: Her
             bgColor={active ? "rgba(59, 130, 246, 0.25)" : "rgba(255, 255, 255, 0.1)"}
             strokeWidth={0}
             className={cn(
-                "h-11 w-11 flex items-center justify-center backdrop-blur-md text-white cursor-pointer select-none transition-all duration-200 hover:bg-white/20 active:scale-95 shadow-md shrink-0",
+                "h-11 w-11 flex items-center justify-center backdrop-blur-md text-white cursor-pointer select-none transition-transform duration-100 ease-out hover:bg-white/20 active:scale-[0.95] shadow-md shrink-0",
                 active && "text-blue-400",
                 className
             )}

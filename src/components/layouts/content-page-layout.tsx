@@ -1,5 +1,5 @@
-import { ReactNode } from 'react'
-import { BlurredBackground } from '@/components/blurred-background'
+import { ReactNode, useRef } from 'react'
+import { useSmoothCorners } from '@lisse/react'
 
 interface ContentPageLayoutProps {
     children: ReactNode
@@ -9,48 +9,73 @@ interface ContentPageLayoutProps {
 }
 
 /**
- * ContentPageLayout - Unified layout wrapper for all content routes
+ * ContentPageLayout - Sticky Squircle Shell with Smooth Internal Scrolling
  * 
- * Provides consistent:
- * - Blurred background with gradients
- * - Top padding for fixed header
- * - Optional jump links
- * - Optional hero section
- * - Responsive top margin for main content
+ * Uses useSmoothCorners hook directly on the scroll container (no wrapper divs)
+ * so the clip-path is applied to the same element that scrolls.
  * 
- * NOTE: Horizontal padding is handled by child components (SwiperRow, ShowInfoCard, etc.)
- * to allow for full-bleed effects or custom gutters when needed.
+ * Children (Trending Now, content rows) are wrapped in a Netflix-style
+ * content sheet with squircle top corners, subtle bg shade, and notch handle.
  * 
- * Used by: /browse, /tv, /movies, /search, /tv/[id], /movie/[id]
+ * Zero outer horizontal padding — content rows handle their own px internally.
  */
 export function ContentPageLayout({
     children,
-    backgroundImage,
     hero,
     className = ''
 }: ContentPageLayoutProps) {
-    return (
-        <div className={`min-h-screen relative z-0 bg-[#09090b] ${className}`}>
-            {/* Blurred Background */}
-            {backgroundImage && (
-                <BlurredBackground imageSrc={backgroundImage} />
-            )}
+    const scrollRef = useRef<HTMLDivElement>(null)
+    const sheetRef = useRef<HTMLDivElement>(null)
 
-            {/* Fixed Stationary Homepage Shell Container */}
-            <div className="fixed inset-x-0 bottom-0 top-[calc(56px+max(24px,env(safe-area-inset-top,0px)))] md:top-[72px] landscape:top-[calc(48px+max(24px,env(safe-area-inset-top,0px)))] z-10 w-full mx-auto bg-gradient-to-b from-black/95 via-black/85 to-[#09090b] backdrop-blur-[12px] border-none rounded-t-[22px] md:rounded-t-[28px] overflow-hidden flex flex-col shadow-2xl">
-                {/* Scrollable Content Inside Shell */}
-                <div className="flex-1 flex flex-col overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain">
-                    {/* Hero Section */}
+    // Apply Apple squircle clip-path directly to the scroll container
+    useSmoothCorners(scrollRef, {
+        topLeft: { radius: 24, smoothing: 0.8 },
+        topRight: { radius: 24, smoothing: 0.8 },
+        bottomLeft: { radius: 0, smoothing: 0.8 },
+        bottomRight: { radius: 0, smoothing: 0.8 },
+    })
+
+    // Apply Apple squircle clip-path to the content sheet
+    useSmoothCorners(sheetRef, {
+        topLeft: { radius: 20, smoothing: 0.8 },
+        topRight: { radius: 20, smoothing: 0.8 },
+        bottomLeft: { radius: 0, smoothing: 0.8 },
+        bottomRight: { radius: 0, smoothing: 0.8 },
+    })
+
+    return (
+        <div className={`min-h-screen bg-[#000000] text-white relative ${className}`}>
+            {/* Fixed Sticky Shell Container — no horizontal padding, edge-to-edge */}
+            <div className="fixed inset-x-0 bottom-0 top-[calc(56px+max(20px,env(safe-area-inset-top,0px)))] md:top-[72px] z-10">
+                {/* Scrollable viewport — squircle clip-path applied directly here */}
+                <div
+                    ref={scrollRef}
+                    className="w-full h-full overflow-y-auto overflow-x-hidden scrollbar-none overscroll-contain"
+                    style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+                >
+                    {/* Hero Header Section */}
                     {hero && (
                         <div className="w-full shrink-0">
                             {hero}
                         </div>
                     )}
 
-                    {/* Main content */}
-                    <main className={hero ? 'flex-1 w-full mt-2 sm:mt-4 pb-16' : 'flex-1 w-full pt-4 pb-16'}>
-                        {children}
-                    </main>
+                    {/* Content Sheet — Netflix-style elevated layer */}
+                    <div
+                        ref={sheetRef}
+                        className="relative w-full bg-[#0c0c0e] min-h-[60vh]"
+                        style={{ marginTop: hero ? '10px' : '0' }}
+                    >
+                        {/* Sheet Notch Handle */}
+                        <div className="flex items-center justify-center pt-2.5 pb-1.5">
+                            <div className="w-9 h-[3.5px] rounded-full bg-white/[0.18]" />
+                        </div>
+
+                        {/* Main Content Sliders — zero extra padding, rows own their px */}
+                        <main className="w-full space-y-5 sm:space-y-7 pb-24">
+                            {children}
+                        </main>
+                    </div>
                 </div>
             </div>
         </div>

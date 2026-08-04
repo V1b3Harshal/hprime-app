@@ -44,7 +44,7 @@ export function AppleSquirclePanel({
                 bottomLeft: { radius: bl, smoothing: 0.8 },
                 bottomRight: { radius: br, smoothing: 0.8 },
             }}
-            className={cn("relative w-full h-full overflow-hidden", className)}
+            className={cn("relative w-full h-full", className)}
             style={{
                 backgroundColor: bgColor || undefined,
                 borderColor: borderColor || undefined,
@@ -53,9 +53,7 @@ export function AppleSquirclePanel({
             }}
             {...props}
         >
-            <div className="relative z-10 w-full h-full overflow-hidden bg-transparent flex items-center justify-center">
-                {children}
-            </div>
+            {children}
         </SmoothCorners>
     )
 }

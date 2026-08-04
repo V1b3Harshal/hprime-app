@@ -7,34 +7,53 @@
     align-items: center;
     overflow: hidden;
     z-index: 9999;
-    /* Smooth, clean fade out to reveal UI */
-    animation: splashFadeOut 0.4s ease-out forwards;
-    animation-delay: 1.6s;
+    user-select: none;
+    pointer-events: auto;
+    will-change: opacity;
+    opacity: 1;
+    transition: opacity 0.25s ease-out;
 }
 
-.splash-logo {
-    width: 130px;
-    height: auto;
-    max-width: 45vw;
-    object-fit: contain;
-    /* Simple fade in on appearance */
-    animation: logoFadeIn 0.3s ease-in forwards;
+.splash-screen.is-exiting {
+    opacity: 0;
+    pointer-events: none;
 }
 
-@keyframes logoFadeIn {
+/* Authentic Netflix Red Morphing Arc Spinner */
+.netflix-spinner-svg {
+    width: 46px;
+    height: 46px;
+    animation: netflixRotate 1.25s linear infinite;
+    will-change: transform;
+}
+
+.netflix-spinner-bg {
+    stroke: rgba(229, 9, 20, 0.12);
+}
+
+.netflix-spinner-path {
+    stroke: #E50914;
+    stroke-linecap: round;
+    animation: netflixDash 1.4s ease-in-out infinite;
+}
+
+@keyframes netflixRotate {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes netflixDash {
     0% {
-        opacity: 0;
+        stroke-dasharray: 1, 150;
+        stroke-dashoffset: 0;
+    }
+    50% {
+        stroke-dasharray: 90, 150;
+        stroke-dashoffset: -35;
     }
     100% {
-        opacity: 1;
-    }
-}
-
-@keyframes splashFadeOut {
-    0% {
-        opacity: 1;
-    }
-    100% {
-        opacity: 0;
+        stroke-dasharray: 90, 150;
+        stroke-dashoffset: -124;
     }
 }

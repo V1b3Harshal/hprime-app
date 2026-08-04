@@ -9,6 +9,7 @@ import {
 import { cn } from "@/lib/utils"
 import { usePanel } from "@/components/panel-provider"
 import { useNotifications, Notification } from "@/components/notifications-provider"
+import { haptics } from "@/lib/haptics"
 
 // ─── Type config ──────────────────────────────────────────────────────────────
 const TYPE_CONFIG: Record<string, {
@@ -202,9 +203,12 @@ export function NotificationsContent() {
                             {(['all', 'updates', 'alerts'] as const).map((cat) => (
                                 <button
                                     key={cat}
-                                    onClick={() => setActiveCategory(cat)}
+                                    onClick={() => {
+                                        haptics.selection()
+                                        setActiveCategory(cat)
+                                    }}
                                     className={cn(
-                                        "px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all cursor-pointer outline-none",
+                                        "px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all cursor-pointer outline-none active:scale-95 duration-100",
                                         activeCategory === cat
                                             ? "bg-white text-black border-white"
                                             : "bg-transparent border-white/10 text-white/50 hover:text-white hover:border-white/25"

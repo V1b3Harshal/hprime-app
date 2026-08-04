@@ -36,6 +36,7 @@
     "@tanstack/react-router": "^1.170.18",
     "axios": "^1.18.1",
     "buffer": "^6.0.3",
+    "capacitor-secure-storage-plugin": "^0.13.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "firebase": "^12.16.0",

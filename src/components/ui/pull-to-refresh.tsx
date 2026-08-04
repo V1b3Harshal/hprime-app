@@ -136,25 +136,17 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
 
         // Inspect parent scroll containers to check if any container is scrolled down
         let scrollableParent: HTMLElement | null = target
-        let isScrolledDown = false
+        let maxScrollTop = 0
 
         while (scrollableParent && scrollableParent !== document.body) {
-            if (scrollableParent.scrollTop > 2) {
-                isScrolledDown = true
-                break
+            if (scrollableParent.scrollTop > maxScrollTop) {
+                maxScrollTop = scrollableParent.scrollTop
             }
             scrollableParent = scrollableParent.parentElement
         }
 
-        // If content is currently scrolled down, do NOT trigger pull-to-refresh!
-        if (isScrolledDown) {
-            isPulling.current = false
-            pullDirection.current = null
-            return
-        }
-
         const windowScrollY = window.scrollY || document.documentElement.scrollTop || 0
-        const isAtTop = windowScrollY <= 5
+        const isAtTop = windowScrollY <= 5 && maxScrollTop <= 5
 
         if (isAtTop) {
             pullDirection.current = "down"
@@ -275,7 +267,7 @@ export function PullToRefresh({ children }: PullToRefreshProps) {
     }, [handleTouchStart, handleTouchMove, handleTouchEnd])
 
     return (
-        <div className="relative w-full min-h-screen">
+        <div className="relative w-full min-h-screen overscroll-y-contain">
             {/* Top Floating Spring Spinner Badge */}
             <div
                 ref={topIndicatorRef}

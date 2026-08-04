@@ -157,13 +157,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
         }
 
-        // 4. Handle 401 SESSION_DISPLACED custom event from api.ts
-        const handleSupersededEvent = (e: Event) => {
-            const customEvt = e as CustomEvent<{ reason?: string }>
-            handleSessionSuperseded(customEvt.detail?.reason)
-        }
-        window.addEventListener('hprime:session-displaced', handleSupersededEvent)
-
         // Fallback for multi-tab storage listener
         const handleStorageChange = (e: StorageEvent) => {
             if (e.key === 'supabase.auth.token' || e.key?.includes('auth-token')) {
@@ -177,7 +170,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return () => {
             subscription.unsubscribe()
             window.removeEventListener('storage', handleStorageChange)
-            window.removeEventListener('hprime:session_superseded', handleSupersededEvent)
             if (broadcastChannel) broadcastChannel.close()
         }
     }, [navigate, setStoreLoading, setStoreSession, storeLogout])
@@ -190,12 +182,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             try {
                 // Lightweight ping to backend auth-protected endpoint
                 await api.get('/v1/user/watchlist', { _skipCache: true } as any)
-            } catch (err: any) {
-                const resData = err?.response?.data
-                const isDisplaced = err?.response?.status === 401 && (resData?.code === 'SESSION_DISPLACED' || resData?.code === 'SESSION_SUPERSEDED')
-                if (isDisplaced) {
-                    handleSessionSuperseded(resData?.message || "Your account was logged in from another device.")
-                }
+            } catch (_err: any) {
+                // Ignore displacement error here — api.ts interceptor dispatches hprime:session-displaced for SingleDeviceModal
             }
         }
 
@@ -283,6 +271,7 @@ export const useAuth = () => {
         return {
             user: null,
             session: null,
+            isLoading: false,
             loading: false,
             isAuthModalOpen: false,
             openAuthModal: () => {},
