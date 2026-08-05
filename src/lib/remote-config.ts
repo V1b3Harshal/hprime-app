@@ -35,6 +35,11 @@ export interface RemoteAppConfig {
     image_url: string
     button_text: string
   }[] | null
+  global_content_blacklist: {
+    tmdb_id: string
+    title: string
+    media_type: string
+  }[] | null
   maintenance_mode: {
     enabled: boolean
     message?: string

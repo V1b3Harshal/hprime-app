@@ -59,12 +59,22 @@ export const ConfigRow = memo(function ConfigRow({ config, onDataLoaded, initial
                     results = [];
                 }
 
-                console.log(`[ConfigRow] ${rowId}: Client fetch success (${results.length} items)`);
-                setItems(results)
+                // Filter out banned content globally
+                import('@/lib/remote-config').then(({ getCachedRemoteConfig }) => {
+                    const remoteCfg = getCachedRemoteConfig()
+                    if (remoteCfg?.global_content_blacklist && Array.isArray(remoteCfg.global_content_blacklist)) {
+                        const bannedIds = new Set(remoteCfg.global_content_blacklist.map(b => String(b.tmdb_id)))
+                        results = results.filter(item => !bannedIds.has(String(item.id)))
+                    }
+                    console.log(`[ConfigRow] ${rowId}: Client fetch success (${results.length} items)`);
+                    setItems(results)
 
-                if (onDataLoadedRef.current && results.length > 0) {
-                    onDataLoadedRef.current(results)
-                }
+                    if (onDataLoadedRef.current && results.length > 0) {
+                        onDataLoadedRef.current(results)
+                    }
+                }).catch(() => {
+                    setItems(results)
+                })
             } catch (error) {
                 console.error(`[ConfigRow] ${rowId}: Client fetch error:`, error)
                 setItems([])
