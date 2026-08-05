@@ -5,6 +5,7 @@ import { SwiperRow } from "@/components/swiper-row"
 import { ContentRowConfig } from "@/lib/content-config"
 import { RowSkeleton } from "@/components/skeletons/row-skeleton"
 import { api } from "@/lib/api"
+import { getCachedRemoteConfig } from "@/lib/remote-config"
 
 interface ConfigRowProps {
     config: ContentRowConfig
@@ -13,9 +14,11 @@ interface ConfigRowProps {
     initialItems?: any[] // Pre-fetched items from server
     noPadding?: boolean
     isPriorityRow?: boolean
+    customItems?: any[]
+    droppedIds?: string[]
 }
 
-export const ConfigRow = memo(function ConfigRow({ config, onDataLoaded, initialItems, noPadding = false, isPriorityRow = false }: ConfigRowProps) {
+export const ConfigRow = memo(function ConfigRow({ config, onDataLoaded, initialItems, noPadding = false, isPriorityRow = false, customItems = [], droppedIds = [] }: ConfigRowProps) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const [items, setItems] = useState<any[]>(Array.isArray(initialItems) ? initialItems : [])
     const [isLoading, setIsLoading] = useState(!Array.isArray(initialItems) || initialItems.length === 0)
@@ -27,12 +30,70 @@ export const ConfigRow = memo(function ConfigRow({ config, onDataLoaded, initial
     useEffect(() => {
         const rowId = config.id || config.title;
 
+        const processAndApplyCuration = (rawResults: any[]) => {
+            let processed = [...rawResults]
+            const remoteCfg = getCachedRemoteConfig()
+
+            // 1. Filter out Banned Blacklisted Content
+            if (remoteCfg?.global_content_blacklist && Array.isArray(remoteCfg.global_content_blacklist)) {
+                const bannedSet = new Set(remoteCfg.global_content_blacklist.map(b => String(b.tmdb_id)))
+                processed = processed.filter(item => !bannedSet.has(String(item.id)))
+            }
+
+            // 2. Filter out Dropped Items for this section
+            if (Array.isArray(droppedIds) && droppedIds.length > 0) {
+                const droppedSet = new Set(droppedIds.map(d => String(d)))
+                processed = processed.filter(item => !droppedSet.has(String(item.id)))
+            }
+
+            // 3. Apply Trending Rank Overrides if this is a trending row
+            const isTrendingRow = rowId === 'global_trending' || rowId === 'indian_trending' || rowId === 'hero_trending'
+            if (isTrendingRow && remoteCfg?.trending_overrides?.list && Array.isArray(remoteCfg.trending_overrides.list)) {
+                const ovList = remoteCfg.trending_overrides.list
+                ovList.forEach(ov => {
+                  if (ov.rank && ov.tmdb_id) {
+                    const idx = ov.rank - 1
+                    const pinnedItem = {
+                      id: String(ov.tmdb_id),
+                      title: ov.title,
+                      name: ov.title,
+                      type: ov.media_type,
+                      media_type: ov.media_type,
+                      posterPath: ov.poster_path ? (ov.poster_path.startsWith('http') ? ov.poster_path : `https://image.tmdb.org/t/p/w92${ov.poster_path}`) : undefined,
+                      is_override: true
+                    }
+                    processed = processed.filter(i => String(i.id) !== String(ov.tmdb_id))
+                    processed.splice(idx, 0, pinnedItem)
+                  }
+                })
+            }
+
+            // 4. Prepend Custom Pinned Admin Items
+            if (Array.isArray(customItems) && customItems.length > 0) {
+                const customFormatted = customItems.map(c => ({
+                  id: String(c.id),
+                  title: c.title,
+                  name: c.title,
+                  type: c.media_type || 'movie',
+                  media_type: c.media_type || 'movie',
+                  posterPath: c.poster_path ? (c.poster_path.startsWith('http') ? c.poster_path : `https://image.tmdb.org/t/p/w92${c.poster_path}`) : undefined,
+                  releaseDate: c.release_year ? `${c.release_year}-01-01` : undefined,
+                  is_custom: true
+                }))
+                const customIds = new Set(customFormatted.map(c => String(c.id)))
+                processed = processed.filter(i => !customIds.has(String(i.id)))
+                processed = [...customFormatted, ...processed]
+            }
+
+            return processed
+        }
+
         const fetchData = async () => {
             console.log(`[ConfigRow] ${rowId}: Fetching data...`);
             try {
                 setIsLoading(true)
 
-                // Call backend content API (intercepted by lib/api.ts to route to Worker)
+                // Call backend content API
                 const response = await api.get(config.endpoint, {
                     params: {
                         ...config.params
@@ -59,47 +120,35 @@ export const ConfigRow = memo(function ConfigRow({ config, onDataLoaded, initial
                     results = [];
                 }
 
-                // Filter out banned content globally
-                import('@/lib/remote-config').then(({ getCachedRemoteConfig }) => {
-                    const remoteCfg = getCachedRemoteConfig()
-                    if (remoteCfg?.global_content_blacklist && Array.isArray(remoteCfg.global_content_blacklist)) {
-                        const bannedIds = new Set(remoteCfg.global_content_blacklist.map(b => String(b.tmdb_id)))
-                        results = results.filter(item => !bannedIds.has(String(item.id)))
-                    }
-                    console.log(`[ConfigRow] ${rowId}: Client fetch success (${results.length} items)`);
-                    setItems(results)
+                const finalCuratedResults = processAndApplyCuration(results)
+                console.log(`[ConfigRow] ${rowId}: Client fetch success (${finalCuratedResults.length} curated items)`);
+                setItems(finalCuratedResults)
 
-                    if (onDataLoadedRef.current && results.length > 0) {
-                        onDataLoadedRef.current(results)
-                    }
-                }).catch(() => {
-                    setItems(results)
-                })
+                if (onDataLoadedRef.current && finalCuratedResults.length > 0) {
+                    onDataLoadedRef.current(finalCuratedResults)
+                }
             } catch (error) {
                 console.error(`[ConfigRow] ${rowId}: Client fetch error:`, error)
-                setItems([])
+                const fallbackCurated = processAndApplyCuration([])
+                setItems(fallbackCurated)
             } finally {
                 setIsLoading(false)
             }
         }
 
-        // Listen for manual pull-to-refresh event
+        // Listen for manual pull-to-refresh event or admin update
         const handleRefresh = () => {
             fetchData()
         }
         window.addEventListener("hprime:refresh-data", handleRefresh)
 
-        // If we have initial items (even an empty array), we trust SSR and don't re-fetch on mount
         if (Array.isArray(initialItems) && initialItems.length > 0) {
-            console.log(`[ConfigRow] ${rowId}: Using SSR data (${initialItems.length} items)`);
-
-            // Only fire callback once per mount
-            if (onDataLoadedRef.current && initialItems.length > 0 && !hasLoadedInitial.current) {
+            const curatedInitial = processAndApplyCuration(initialItems)
+            setItems(curatedInitial)
+            if (onDataLoadedRef.current && curatedInitial.length > 0 && !hasLoadedInitial.current) {
                 hasLoadedInitial.current = true
-                onDataLoadedRef.current(initialItems)
+                onDataLoadedRef.current(curatedInitial)
             }
-
-            // If we have initial items, we are definitely done loading
             setIsLoading(false);
             return () => window.removeEventListener("hprime:refresh-data", handleRefresh)
         }
@@ -108,7 +157,7 @@ export const ConfigRow = memo(function ConfigRow({ config, onDataLoaded, initial
 
         return () => window.removeEventListener("hprime:refresh-data", handleRefresh)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [config.endpoint, JSON.stringify(config.params), config.id, config.title, initialItems])
+    }, [config.endpoint, JSON.stringify(config.params), config.id, config.title, initialItems, JSON.stringify(customItems), JSON.stringify(droppedIds)])
 
     if (isLoading) {
         return <RowSkeleton noPadding={noPadding} />

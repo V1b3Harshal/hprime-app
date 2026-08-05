@@ -4,8 +4,8 @@ import { ConfigRow } from "@/components/config-row"
 import { PAGE_CONFIG, CatalogData } from "@/lib/content-config"
 import { ContentPageLayout } from "@/components/layouts/content-page-layout"
 import { UserContentRows } from "@/components/user-content-rows"
-
 import { useSettings } from "@/components/settings-provider"
+import { RemoteSection, fetchRemoteAppConfig } from "@/lib/remote-config"
 
 interface BrowseClientProps {
   catalog?: CatalogData
@@ -22,19 +22,17 @@ export default function BrowseClient({
   const currentRegion = contentRegion || region
   const activeConfig = currentRegion === 'IN' ? PAGE_CONFIG.INDIAN_BROWSE : PAGE_CONFIG.GLOBAL_BROWSE
 
-  const [remoteLayout, setRemoteLayout] = useState<{ id: string; title?: string; visible?: boolean }[] | null>(null)
+  const [remoteLayout, setRemoteLayout] = useState<RemoteSection[] | null>(null)
 
   useEffect(() => {
-    import('@/lib/remote-config').then(({ fetchRemoteAppConfig }) => {
-      fetchRemoteAppConfig().then(cfg => {
-        if (!cfg) return
-        const layout = currentRegion === 'IN'
-          ? (cfg.homepage_layout_indian || cfg.homepage_layout)
-          : (cfg.homepage_layout_global || cfg.homepage_layout)
-        if (layout && Array.isArray(layout)) {
-          setRemoteLayout(layout)
-        }
-      })
+    fetchRemoteAppConfig(true).then(cfg => {
+      if (!cfg) return
+      const layout = currentRegion === 'IN'
+        ? (cfg.homepage_layout_indian || cfg.homepage_layout)
+        : (cfg.homepage_layout_global || cfg.homepage_layout)
+      if (layout && Array.isArray(layout)) {
+        setRemoteLayout(layout)
+      }
     })
   }, [currentRegion])
 
@@ -48,11 +46,15 @@ export default function BrowseClient({
           isLarge: row.isLarge,
           type: row.type
         },
-        items: row.items
+        items: row.items,
+        customItems: [] as any[],
+        droppedIds: [] as string[]
       }))
     : activeConfig.map(config => ({
         config,
-        items: initialBatchData[config.id]
+        items: initialBatchData[config.id],
+        customItems: [] as any[],
+        droppedIds: [] as string[]
       }))
 
   // Apply remote admin curation layout if available
@@ -67,7 +69,9 @@ export default function BrowseClient({
               config: {
                 ...match.config,
                 title: sec.title || match.config.title
-              }
+              },
+              customItems: sec.customItems || [],
+              droppedIds: sec.droppedIds || []
             }
           }
           // Fallback dynamically generated row for custom admin section
@@ -80,7 +84,9 @@ export default function BrowseClient({
               isLarge: false,
               type: 'all' as const
             },
-            items: []
+            items: [],
+            customItems: sec.customItems || [],
+            droppedIds: sec.droppedIds || []
           }
         })
     : defaultRows
@@ -126,6 +132,8 @@ export default function BrowseClient({
           <ConfigRow
             config={heroRow.config}
             initialItems={heroRow.items}
+            customItems={heroRow.customItems}
+            droppedIds={heroRow.droppedIds}
             onDataLoaded={handleHeroDataLoaded}
             isPriorityRow={true}
           />
@@ -136,6 +144,8 @@ export default function BrowseClient({
             key={row.config.id}
             config={row.config}
             initialItems={row.items}
+            customItems={row.customItems}
+            droppedIds={row.droppedIds}
           />
         ))}
 

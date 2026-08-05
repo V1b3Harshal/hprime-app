@@ -1,33 +1,27 @@
 import axios from 'axios'
 
+export interface RemoteSection {
+  id: string
+  title: string
+  type: string
+  visible: boolean
+  itemCount?: number
+  sort?: string
+  visibilityRule?: string
+  customItems?: {
+    id: string
+    title: string
+    media_type: string
+    poster_path?: string
+    release_year?: string
+  }[]
+  droppedIds?: string[]
+}
+
 export interface RemoteAppConfig {
-  homepage_layout: {
-    id: string
-    title: string
-    type: string
-    visible: boolean
-    itemCount: number
-    sort: string
-    visibilityRule: string
-  }[] | null
-  homepage_layout_global: {
-    id: string
-    title: string
-    type: string
-    visible: boolean
-    itemCount: number
-    sort: string
-    visibilityRule: string
-  }[] | null
-  homepage_layout_indian: {
-    id: string
-    title: string
-    type: string
-    visible: boolean
-    itemCount: number
-    sort: string
-    visibilityRule: string
-  }[] | null
+  homepage_layout: RemoteSection[] | null
+  homepage_layout_global: RemoteSection[] | null
+  homepage_layout_indian: RemoteSection[] | null
   hero_banners: {
     id: string
     title: string
@@ -40,6 +34,21 @@ export interface RemoteAppConfig {
     title: string
     media_type: string
   }[] | null
+  trending_overrides?: {
+    list?: {
+      rank: number
+      title: string
+      tmdb_id: string
+      media_type: string
+      poster_path?: string
+      override_type: string
+    }[]
+    muted?: {
+      tmdb_id: string
+      title: string
+      media_type: string
+    }[]
+  } | null
   maintenance_mode: {
     enabled: boolean
     message?: string
@@ -50,7 +59,8 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
 let cachedRemoteConfig: RemoteAppConfig | null = null
 
-export async function fetchRemoteAppConfig(): Promise<RemoteAppConfig | null> {
+export async function fetchRemoteAppConfig(forceRefresh = false): Promise<RemoteAppConfig | null> {
+  if (cachedRemoteConfig && !forceRefresh) return cachedRemoteConfig
   try {
     const res = await axios.get(`${API_URL}/app/config`, { timeout: 3000 })
     if (res.data?.data) {
