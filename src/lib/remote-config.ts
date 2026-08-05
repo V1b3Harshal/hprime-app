@@ -10,6 +10,24 @@ export interface RemoteAppConfig {
     sort: string
     visibilityRule: string
   }[] | null
+  homepage_layout_global: {
+    id: string
+    title: string
+    type: string
+    visible: boolean
+    itemCount: number
+    sort: string
+    visibilityRule: string
+  }[] | null
+  homepage_layout_indian: {
+    id: string
+    title: string
+    type: string
+    visible: boolean
+    itemCount: number
+    sort: string
+    visibilityRule: string
+  }[] | null
   hero_banners: {
     id: string
     title: string

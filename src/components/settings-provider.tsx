@@ -179,6 +179,8 @@ export function useSettings() {
     const context = useContext(SettingsContext)
     if (context === undefined) {
         return {
+            contentRegion: 'GLOBAL',
+            setContentRegion: () => {},
             settings: {
                 theme: 'dark',
                 autoPlayTrailers: true,

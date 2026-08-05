@@ -22,7 +22,23 @@ export default function BrowseClient({
   const currentRegion = contentRegion || region
   const activeConfig = currentRegion === 'IN' ? PAGE_CONFIG.INDIAN_BROWSE : PAGE_CONFIG.GLOBAL_BROWSE
 
-  const mappedRows = catalog?.rows && catalog.rows.length > 0
+  const [remoteLayout, setRemoteLayout] = useState<{ id: string; title?: string; visible?: boolean }[] | null>(null)
+
+  useEffect(() => {
+    import('@/lib/remote-config').then(({ fetchRemoteAppConfig }) => {
+      fetchRemoteAppConfig().then(cfg => {
+        if (!cfg) return
+        const layout = currentRegion === 'IN'
+          ? (cfg.homepage_layout_indian || cfg.homepage_layout)
+          : (cfg.homepage_layout_global || cfg.homepage_layout)
+        if (layout && Array.isArray(layout)) {
+          setRemoteLayout(layout)
+        }
+      })
+    })
+  }, [currentRegion])
+
+  const defaultRows = catalog?.rows && catalog.rows.length > 0
     ? catalog.rows.map(row => ({
         config: {
           id: row.id,
@@ -39,7 +55,37 @@ export default function BrowseClient({
         items: initialBatchData[config.id]
       }))
 
-  const heroRow = mappedRows[0]
+  // Apply remote admin curation layout if available
+  const mappedRows = remoteLayout && remoteLayout.length > 0
+    ? remoteLayout
+        .filter(sec => sec.visible !== false)
+        .map(sec => {
+          const match = defaultRows.find(r => r.config.id === sec.id || r.config.title.toLowerCase() === sec.title?.toLowerCase())
+          if (match) {
+            return {
+              ...match,
+              config: {
+                ...match.config,
+                title: sec.title || match.config.title
+              }
+            }
+          }
+          // Fallback dynamically generated row for custom admin section
+          return {
+            config: {
+              id: sec.id,
+              title: sec.title || 'Curated Section',
+              endpoint: '/trending/all/day',
+              params: {},
+              isLarge: false,
+              type: 'all' as const
+            },
+            items: []
+          }
+        })
+    : defaultRows
+
+  const heroRow = mappedRows[0] || defaultRows[0]
   const contentRows = mappedRows.slice(1)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
