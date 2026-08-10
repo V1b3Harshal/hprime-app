@@ -1,53 +1,49 @@
 /**
- * Adaptive Provider Selection Engine - Stealth Targeted DNS/TLS Preconnector
+ * Adaptive Provider Selection Engine - Idempotent DNS/TLS Preconnector
  */
 
-const PRECONNECT_ORIGINS = [
+const TOP_THREE_ORIGINS = [
   'https://peachify.top',
-  'https://screenscape.me',
   'https://vidlink.pro',
   'https://vidsrc-embed.ru',
-  'https://cinesrc.st',
-  'https://player.videasy.net',
 ];
 
+const insertedOrigins = new Set<string>();
+
 /**
- * Pre-connects TCP/TLS sockets to the top 1-2 candidate origins when media detail modal mounts
+ * Idempotently injects dns-prefetch and preconnect links for a single origin
  */
-export function preconnectTopProviders(topOrigins: string[] = PRECONNECT_ORIGINS.slice(0, 2)): () => void {
-  if (typeof document === 'undefined') return () => {};
+export function preconnectOrigin(rawOrigin: string): void {
+  if (typeof document === 'undefined' || !rawOrigin) return;
 
-  const createdLinks: HTMLLinkElement[] = [];
+  try {
+    const url = new URL(rawOrigin.startsWith('http') ? rawOrigin : `https://${rawOrigin}`);
+    const origin = url.origin;
 
-  topOrigins.forEach(origin => {
-    try {
-      // 1. DNS Prefetch
-      const dnsLink = document.createElement('link');
-      dnsLink.rel = 'dns-prefetch';
-      dnsLink.href = origin;
-      document.head.appendChild(dnsLink);
-      createdLinks.push(dnsLink);
+    if (insertedOrigins.has(origin)) return;
+    insertedOrigins.add(origin);
 
-      // 2. Preconnect
-      const connLink = document.createElement('link');
-      connLink.rel = 'preconnect';
-      connLink.href = origin;
-      connLink.crossOrigin = 'anonymous';
-      document.head.appendChild(connLink);
-      createdLinks.push(connLink);
-    } catch {
-      // Ignore DOM injection errors gracefully
-    }
-  });
+    // 1. DNS Prefetch
+    const dnsLink = document.createElement('link');
+    dnsLink.rel = 'dns-prefetch';
+    dnsLink.href = origin;
+    document.head.appendChild(dnsLink);
 
-  // Return cleanup function to remove preconnect links when modal unmounts
-  return () => {
-    createdLinks.forEach(link => {
-      try {
-        if (link.parentNode) link.parentNode.removeChild(link);
-      } catch {
-        // Ignore
-      }
-    });
-  };
+    // 2. Preconnect
+    const connLink = document.createElement('link');
+    connLink.rel = 'preconnect';
+    connLink.href = origin;
+    connLink.crossOrigin = 'anonymous';
+    document.head.appendChild(connLink);
+  } catch {
+    // Ignore invalid origins or DOM injection errors
+  }
+}
+
+/**
+ * Pre-connects TCP/TLS sockets to the top 3 candidate origins idempotently
+ */
+export function preconnectTopProviders(topOrigins: string[] = TOP_THREE_ORIGINS): void {
+  if (typeof document === 'undefined') return;
+  topOrigins.forEach(origin => preconnectOrigin(origin));
 }

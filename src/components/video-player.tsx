@@ -582,63 +582,54 @@ export function VideoPlayer({
 
         let isMounted = true;
 
-        const initializeStream = async () => {
-            try {
-                setIsLoading(true);
-                setError(null);
+        const initializeStream = () => {
+            if (type === 'tv' && (!season || !episode)) {
+                setError("Season and episode required");
+                setIsLoading(false);
+                return;
+            }
 
-                const derivedContentId = type === 'tv' ? `${tmdbId}-${season}-${episode}` : `${tmdbId}`;
+            setError(null);
 
-                if (type === 'tv' && (!season || !episode)) {
-                    setError("Season and episode required");
-                    setIsLoading(false);
-                    return;
-                }
+            // 1. Compute embed URL SYNCHRONOUSLY (0–10ms JS time)
+            const cb = Math.floor(Math.random() * 10000000);
+            const streamUrl = getProviderUrl(provider, tmdbId, type, season, episode, cb, 0);
 
-                let initialProgress = 0;
-                try {
-                    const sessResp = await api.post('/v1/user/session/start', {
-                        contentId: derivedContentId,
-                        contentType: type,
-                        initialProgress: 0,
+            // 2. Set embed URL IMMEDIATELY to trigger iframe navigation without waiting for network
+            setEmbedUrl(streamUrl);
+            setIsLoading(false);
+
+            // 3. Non-blocking background session start & continuation tracking
+            const derivedContentId = type === 'tv' ? `${tmdbId}-${season}-${episode}` : `${tmdbId}`;
+            api.post('/v1/user/session/start', {
+                contentId: derivedContentId,
+                contentType: type,
+                initialProgress: 0,
+                title: mediaTitle,
+                posterPath,
+                backdropPath,
+            }).then(sessResp => {
+                if (isMounted && sessResp.data?.success) {
+                    const newSessId = sessResp.data.data.id;
+                    setSessionId(newSessId);
+                    stateRef.current.sessionId = newSessId;
+
+                    const lastProgress = sessResp.data.data.lastProgress || 0;
+                    addToContinueWatching({
+                        id: tmdbId,
+                        type,
                         title: mediaTitle,
                         posterPath,
                         backdropPath,
+                        season,
+                        episode,
+                        watched_duration: lastProgress,
+                        completion_percentage: 0
                     });
-                    if (sessResp.data?.success) {
-                        setSessionId(sessResp.data.data.id);
-                        if (sessResp.data.data.lastProgress > 0) {
-                            initialProgress = sessResp.data.data.lastProgress;
-                        }
-                        addToContinueWatching({
-                            id: tmdbId,
-                            type,
-                            title: mediaTitle,
-                            posterPath,
-                            backdropPath,
-                            season,
-                            episode,
-                            watched_duration: initialProgress,
-                            completion_percentage: 0
-                        });
-                    }
-                } catch (sessErr) {
-                    console.warn("Failed to start tracking session:", sessErr);
                 }
-
-                if (!isMounted) return;
-
-                const cb = Math.floor(Math.random() * 10000000);
-                const streamUrl = getProviderUrl(provider, tmdbId, type, season, episode, cb, initialProgress);
-
-                setEmbedUrl(streamUrl);
-            } catch (err: any) {
-                if (isMounted) {
-                    setError("Failed to load stream. Please try refreshing or switching providers.");
-                }
-            } finally {
-                if (isMounted) setIsLoading(false);
-            }
+            }).catch(sessErr => {
+                console.warn("Background session start deferred:", sessErr);
+            });
         };
 
         initializeStream();

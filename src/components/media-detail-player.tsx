@@ -342,7 +342,7 @@ export function MediaDetailPlayer({
                 await api.post('/v1/user/playback-heartbeat', { deviceId })
             } catch (err: any) {
                 const resData = err.response?.data
-                const isDisplaced = (err.response?.status === 409 || err.response?.status === 401) &&
+                const isDisplaced = (err.response?.status === 409 || err.response?.status === 401 || err.response?.status === 403) &&
                     (resData?.code === 'SESSION_DISPLACED' || resData?.code === 'SESSION_SUPERSEDED')
                 if (isDisplaced) {
                     haptics.error()
