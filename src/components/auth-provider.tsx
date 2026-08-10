@@ -181,6 +181,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         let realtimeChannel: RealtimeChannel | null = null
 
+        const initDeviceSession = async () => {
+            try {
+                const deviceId = await getDeviceId()
+                const { name: deviceName, platform } = await getDeviceInfo()
+                // Auto-register current device on session mount to ensure active ownership
+                await api.post('/v1/auth/register-device', { deviceId, deviceName, platform })
+            } catch (_err) {
+                // Ignore transient network errors
+            }
+        }
+
         const verifyDeviceActiveState = async () => {
             try {
                 const deviceId = await getDeviceId()
@@ -197,9 +208,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }
         }
 
+        initDeviceSession()
+
         // Subscribe to private user channel (private:user:<userId>)
         realtimeChannel = supabase.channel(`private:user:${userId}`)
-            .on('broadcast', { event: 'SESSION_DISPLACED' }, () => {
+            .on('broadcast', { event: 'SESSION_DISPLACED' }, async (payload) => {
+                const currentDeviceId = await getDeviceId()
+                if (payload?.payload?.activeDeviceId && payload.payload.activeDeviceId === currentDeviceId) {
+                    return // Ignore self-broadcast from our own registration
+                }
                 if (typeof window !== 'undefined') {
                     window.dispatchEvent(new CustomEvent('hprime:session-displaced', {
                         detail: { activeDeviceName: 'Another Device' }
