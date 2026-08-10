@@ -413,13 +413,9 @@ public class MainActivity extends BridgeActivity {
                                     }
                                 }
 
-                                // Preserve existing HTTPS Referer if present, otherwise default to VidSrc root
-                                if (parentReferer == null || parentReferer.startsWith("android-app://") || parentReferer.trim().isEmpty()) {
-                                    conn.setRequestProperty("Referer", "https://vidsrc-embed.ru/");
-                                    conn.setRequestProperty("Origin", "https://vidsrc-embed.ru");
-                                } else {
-                                    conn.setRequestProperty("Referer", parentReferer);
-                                }
+                                // Always set Referer to VidSrc origin root to prevent cloudorchestranova.com 403 Session Expired errors
+                                conn.setRequestProperty("Referer", "https://vidsrc-embed.ru/");
+                                conn.setRequestProperty("Origin", "https://vidsrc-embed.ru");
 
                                 String mimeType = "text/html";
                                 String encoding = "UTF-8";
