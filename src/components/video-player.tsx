@@ -9,7 +9,7 @@ import { traceAction } from "@/components/activity-tracker"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useUserContent } from "@/components/user-content-provider"
 import posthog from "posthog-js"
-import { isPhoneDevice } from "@/lib/device"
+import { isPhoneDevice, getDeviceIdSync } from "@/lib/device"
 
 // --- 1. SEPARATE PARSING LAYER ---
 export interface PlaybackStats {
@@ -529,13 +529,15 @@ export function VideoPlayer({
                 const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3000';
                 const endpointUrl = `${apiBase}/v1/user/session/${finalSession}/progress`;
 
+                const deviceId = getDeviceIdSync();
                 supabase.auth.getSession().then(({ data }) => {
                     const token = data.session?.access_token;
                     fetch(endpointUrl, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+                            ...(deviceId ? { 'x-hp-device-id': deviceId } : {})
                         },
                         body: payload,
                         keepalive: true
