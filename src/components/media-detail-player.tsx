@@ -12,7 +12,9 @@ import { cn } from "@/lib/utils"
 import { haptics } from "@/lib/haptics"
 import { trackEvent } from "@/lib/analytics"
 import { api } from "@/lib/api"
-import { getDeviceIdSync } from "@/lib/device"
+import { getDeviceIdSync, isPhoneDevice } from "@/lib/device"
+import { SmartPlayerHud } from "@/components/smart-player-hud"
+import { getAdapter } from "@/lib/engine/provider-registry"
 
 export interface MediaDetailPlayerProps {
     media: any
@@ -64,6 +66,7 @@ export function MediaDetailPlayer({
     checking,
     conflict,
     handleTakeOver,
+    playerOffset,
     isClosing = false,
 }: MediaDetailPlayerProps) {
     const [showOverlay, setShowOverlay] = useState(true)
@@ -92,11 +95,10 @@ export function MediaDetailPlayer({
         enableImmersive()
         const timerId = setTimeout(enableImmersive, 300)
 
-        // Wait 2 animation frames for black wall to paint, then rotate in darkness (only on mobile)
+        // Wait 2 animation frames for black wall to paint, then rotate in darkness (only on mobile phones)
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-                const isMobile = window.innerWidth <= 768
-                if (isMobile) {
+                if (isPhoneDevice()) {
                     ScreenOrientation.lock({ orientation: "sensor-landscape" as any }).catch(() => {
                         ScreenOrientation.lock({ orientation: "landscape" }).catch(() => {
                             if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
@@ -104,6 +106,8 @@ export function MediaDetailPlayer({
                             }
                         })
                     })
+                } else {
+                    ScreenOrientation.unlock().catch(() => {})
                 }
             })
         })
@@ -127,6 +131,17 @@ export function MediaDetailPlayer({
 
             if (typeof document !== "undefined" && document.fullscreenElement) {
                 document.exitFullscreen().catch(() => {})
+            }
+
+            // UNMOUNT CLEANUP: Lock back to portrait on phone, unlock on tablet/desktop
+            if (isPhoneDevice()) {
+                ScreenOrientation.lock({ orientation: "portrait" }).catch(() => {
+                    if (typeof window !== "undefined" && window.screen && window.screen.orientation) {
+                        (window.screen.orientation as any).lock("portrait").catch(() => {})
+                    }
+                })
+            } else {
+                ScreenOrientation.unlock().catch(() => {})
             }
         }
     }, [])
@@ -477,7 +492,16 @@ export function MediaDetailPlayer({
                             />
                         </AppleSquirclePanel>
 
-                        {/* 2. Borderless Apple Squircle Provider Selector Button */}
+                        {/* 2. Smart Player Adaptive Engine Badge HUD */}
+                        <SmartPlayerHud
+                            activeProvider={getAdapter(provider) || { id: provider, name: activeProvider.label, capabilities: { maxQuality: '1080p' } } as any}
+                            isAutoEngine={true}
+                            healthScore={98}
+                            onToggleAutoEngine={() => {}}
+                            onManualSelectProvider={(pId) => setProvider(pId)}
+                        />
+
+                        {/* 3. Borderless Apple Squircle Provider Selector Button */}
                         <div className="relative" ref={providerDropdownRef}>
                             <AppleSquirclePanel
                                 radius={18}

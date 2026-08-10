@@ -296,7 +296,7 @@ api.interceptors.response.use(
         const axiosError = error as AxiosError;
         const isLogoutRequest = axiosError.config?.url?.includes('/v1/auth/logout');
         const resData = axiosError.response?.data as Record<string, unknown> | undefined;
-        const isDisplaced = (axiosError.response?.status === 401 || axiosError.response?.status === 409) && 
+        const isDisplaced = (axiosError.response?.status === 401 || axiosError.response?.status === 403 || axiosError.response?.status === 409) && 
             (resData?.code === 'SESSION_DISPLACED' || resData?.code === 'SESSION_SUPERSEDED');
 
         if (isDisplaced && !isLogoutRequest) {

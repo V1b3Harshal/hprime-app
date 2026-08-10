@@ -122,7 +122,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
 
     return (
         <div className="relative w-full z-0" data-uia="hero">
-            <div className="relative w-full min-h-[480px] sm:min-h-[540px] md:min-h-[620px] lg:min-h-[680px] max-h-[720px] aspect-[16/11] sm:aspect-[21/9] overflow-hidden border-none">
+            <div className="relative w-full min-h-[480px] sm:min-h-[540px] md:min-h-[620px] lg:min-h-[680px] max-h-[720px] landscape:min-h-[340px] landscape:max-h-[85vh] aspect-[16/11] sm:aspect-[21/9] overflow-hidden border-none">
 
                     {/* ── LAYER 1 · BACKDROP IMAGE ───────────────── */}
                     {currentImageSrc && !isBackdropError && (

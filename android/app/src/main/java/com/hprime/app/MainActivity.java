@@ -305,8 +305,33 @@ public class MainActivity extends BridgeActivity {
                             "}";
                         view.evaluateJavascript(clientHintsScript, null);
 
-                        // Disarm JS window.open popups inline
-                        String popupDisarmScript = "try{window.open=function(){return null;};}catch(e){}";
+                        // Disarm JS window.open popups inline and inject DOM scrubber for provider ad timer chips and buttons
+                        String popupDisarmScript = 
+                            "try{" +
+                            "  window.open=function(){return null;};" +
+                            "  if(!window.__hprime_scrubber_active){" +
+                            "    window.__hprime_scrubber_active=true;" +
+                            "    var scrub = function(){" +
+                            "      try{" +
+                            "        var els = document.querySelectorAll('button, div, span, a, p, li');" +
+                            "        for(var i=0; i<els.length; i++){" +
+                            "          var el = els[i];" +
+                            "          if(el.tagName === 'VIDEO' || el.querySelector('video') || el.children.length > 3) continue;" +
+                            "          var txt = (el.innerText || '').trim();" +
+                            "          var href = el.href || el.getAttribute('href') || '';" +
+                            "          if(txt.indexOf('Sealx') !== -1 || txt.indexOf('Server') !== -1) continue;" +
+                            "          if(txt.indexOf('Ads end in') !== -1 || txt.indexOf('Unlocking Ad-Free') !== -1 || txt === 'DL' || txt.indexOf('Report') !== -1 || txt.indexOf('Download App') !== -1 || txt.indexOf('Get App') !== -1 || txt.indexOf('Install App') !== -1 || (href && href.indexOf('/download/') !== -1)){" +
+                            "            el.style.setProperty('display', 'none', 'important');" +
+                            "            el.style.setProperty('visibility', 'hidden', 'important');" +
+                            "            el.style.setProperty('opacity', '0', 'important');" +
+                            "            el.style.setProperty('pointer-events', 'none', 'important');" +
+                            "          }" +
+                            "        }" +
+                            "      }catch(e){}" +
+                            "    };" +
+                            "    setInterval(scrub, 400);" +
+                            "  }" +
+                            "}catch(e){}";
                         view.evaluateJavascript(popupDisarmScript, null);
                     }
                 }
@@ -368,25 +393,10 @@ public class MainActivity extends BridgeActivity {
                         String url = request.getUrl().toString().toLowerCase();
                         String host = request.getUrl().getHost();
 
-                        if (BuildConfig.DEBUG) {
-                            Log.d("HPRIME_NET", (request.isForMainFrame() ? "[MAIN FRAME] " : "[SUB FRAME] ") + url);
-                        }
-
-                        // Stub anti-devtool scripts with valid no-op functions so provider players don't crash/stall
-                        if (url.contains("disable-devtool")) {
-                            if (BuildConfig.DEBUG) {
-                                Log.w("HPRIME_NET", "[STUBBED DISABLE-DEVTOOL] " + url);
-                            }
-                            byte[] stub = "window.DisableDevtool=function(){};window.disableDevtool=function(){};".getBytes(java.nio.charset.StandardCharsets.UTF_8);
-                            return new WebResourceResponse("text/javascript", "UTF-8", new ByteArrayInputStream(stub));
-                        }
-
                         Map<String, String> reqHeaders = request.getRequestHeaders();
                         String parentReferer = reqHeaders != null ? (reqHeaders.get("Referer") != null ? reqHeaders.get("Referer") : reqHeaders.get("referer")) : null;
                         boolean isVidSrc = url.contains("cloudorchestranova.com") || url.contains("vsembed.ru") || url.contains("cloudnestra.com") || url.contains("vidsrc") || (parentReferer != null && (parentReferer.contains("vidsrc") || parentReferer.contains("vsembed") || parentReferer.contains("cloudorchestranova")));
 
-                        // Override Referer header for VidSrc key exchange scripts and subframes so they never block WebView/android-app origins
-                        // ONLY proxy GET requests (POST requests must pass through WebView natively to preserve POST body payload)
                         if (isVidSrc && "GET".equalsIgnoreCase(request.getMethod())) {
                             try {
                                 java.net.URL requestUrl = new java.net.URL(request.getUrl().toString());
@@ -395,9 +405,8 @@ public class MainActivity extends BridgeActivity {
                                 conn.setConnectTimeout(8000);
                                 conn.setReadTimeout(8000);
 
-                                Map<String, String> headers = request.getRequestHeaders();
-                                if (headers != null) {
-                                    for (Map.Entry<String, String> entry : headers.entrySet()) {
+                                if (reqHeaders != null) {
+                                    for (Map.Entry<String, String> entry : reqHeaders.entrySet()) {
                                         if (!entry.getKey().equalsIgnoreCase("X-Requested-With")) {
                                             conn.setRequestProperty(entry.getKey(), entry.getValue());
                                         }

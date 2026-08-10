@@ -9,6 +9,7 @@ import { traceAction } from "@/components/activity-tracker"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useUserContent } from "@/components/user-content-provider"
 import posthog from "posthog-js"
+import { isPhoneDevice } from "@/lib/device"
 
 // --- 1. SEPARATE PARSING LAYER ---
 export interface PlaybackStats {
@@ -83,6 +84,22 @@ export function parseProviderMessage(origin: string, rawData: any, tmdbId: numbe
             extractedTime = payload.currentTime || payload.data?.currentTime;
             extractedDuration = payload.duration || payload.data?.duration;
         } else {
+            extractedTime = payload.currentTime;
+            extractedDuration = payload.duration;
+        }
+    } else if ((trueOrigin === 'https://player.cinezo.live' || trueOrigin === 'https://cinezo.live') && payload) {
+        if (payload.type === 'PLAYER_EVENT' && payload.data) {
+            extractedTime = payload.data.currentTime;
+            extractedDuration = payload.data.duration;
+        } else if (payload.type === 'timeupdate' || payload.currentTime !== undefined) {
+            extractedTime = payload.currentTime;
+            extractedDuration = payload.duration;
+        }
+    } else if ((trueOrigin === 'https://screenscape.me' || trueOrigin === 'https://embed.screenscape.me') && payload) {
+        if (payload.type === 'PLAYER_EVENT' && payload.data) {
+            extractedTime = payload.data.currentTime;
+            extractedDuration = payload.data.duration;
+        } else if (payload.type === 'timeupdate' || payload.currentTime !== undefined) {
             extractedTime = payload.currentTime;
             extractedDuration = payload.duration;
         }
@@ -163,6 +180,24 @@ export function parseProviderMessage(origin: string, rawData: any, tmdbId: numbe
         }
     } else if (trueOrigin === 'https://player.vidlove.cc' || trueOrigin === 'https://vidlove.cc') {
         if (payload?.type === 'ended') {
+            stats.isEnded = true;
+        }
+    } else if (trueOrigin === 'https://player.cinezo.live' || trueOrigin === 'https://cinezo.live') {
+        if (payload?.type === 'MEDIA_DATA' && payload.data?.[tmdbId]) {
+            const item = payload.data[tmdbId];
+            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
+        } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
+            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
+        } else if (payload?.type === 'ended') {
+            stats.isEnded = true;
+        }
+    } else if (trueOrigin === 'https://screenscape.me' || trueOrigin === 'https://embed.screenscape.me') {
+        if (payload?.type === 'MEDIA_DATA' && payload.data?.[tmdbId]) {
+            const item = payload.data[tmdbId];
+            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
+        } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
+            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
+        } else if (payload?.type === 'ended') {
             stats.isEnded = true;
         }
     }
@@ -251,6 +286,18 @@ export function getProviderUrl(
         const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
         let url = `https://player.vidlove.cc${embedPath}?cb=${cb}&primarycolor=e50914&autoplay=true&poster=true`;
         if (progressInt > 0) url += `&progress=${progressInt}`;
+        return url;
+    }
+    if (p.includes('cinezo')) {
+        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
+        let url = `https://player.cinezo.live${embedPath}?cb=${cb}&autoplay=true&primarycolor=e8b86d&poster=true`;
+        if (progressInt > 0) url += `&progress=${progressInt}`;
+        return url;
+    }
+    if (p.includes('screenscape')) {
+        const query = isTv ? `tmdb=${tmdbId}&s=${s}&e=${e}` : `tmdb=${tmdbId}`;
+        let url = `https://screenscape.me/embed?${query}&cb=${cb}&autoplay=true&primarycolor=e50914`;
+        if (progressInt > 0) url += `&startAt=${progressInt}&progress=${progressInt}`;
         return url;
     }
     if (p.includes('cinesrc')) {
@@ -637,7 +684,7 @@ export function VideoPlayer({
                 try {
                     if (window.screen && window.screen.orientation) {
                         window.screen.orientation.unlock();
-                        if (window.matchMedia("(max-width: 768px)").matches) {
+                        if (isPhoneDevice()) {
                             (window.screen.orientation as any).lock("portrait").catch(() => {});
                         }
                     }
@@ -688,7 +735,7 @@ export function VideoPlayer({
             <iframe
                 key={`${refreshKey}-${provider}`}
                 src={finalUrl}
-                className="w-full h-full border-0 border-none outline-none ring-0 shadow-none transform-gpu m-0 p-0 absolute inset-0 object-cover"
+                className="w-full h-full border-0 border-none outline-none ring-0 shadow-none transform-gpu m-0 p-0 absolute inset-0 object-cover scale-[1.035] origin-center"
                 allow="accelerometer; autoplay *; clipboard-write; encrypted-media *; gyroscope; picture-in-picture; share *"
                 loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"

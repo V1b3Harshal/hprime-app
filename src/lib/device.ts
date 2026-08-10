@@ -103,3 +103,18 @@ export async function getDeviceInfo(): Promise<{ name: string; platform: string 
     cachedDeviceName = name
     return { name, platform: 'web' }
 }
+
+/**
+ * Detects if the current device is a phone (short viewport dimension under 600px).
+ * Evaluates the minimum of width and height so that rotating a phone into landscape
+ * never incorrectly misidentifies it as a desktop or tablet.
+ */
+export function isPhoneDevice(): boolean {
+    if (typeof window === 'undefined') return false
+    const screenShort = Math.min(
+        window.screen?.width || window.innerWidth,
+        window.screen?.height || window.innerHeight
+    )
+    const windowShort = Math.min(window.innerWidth, window.innerHeight)
+    return Math.min(screenShort, windowShort) < 600
+}

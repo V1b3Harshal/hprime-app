@@ -23,6 +23,8 @@ import { MediaDetailSkeleton } from "@/components/skeletons/media-detail-skeleto
 import { MediaDetailPlayer } from "@/components/media-detail-player"
 import { haptics } from "@/lib/haptics"
 import { ScreenOrientation } from "@capacitor/screen-orientation"
+import { isPhoneDevice } from "@/lib/device"
+import { preconnectTopProviders } from "@/lib/provider-preconnector"
 
 import { BlueprintFrame } from "@/components/ui/decor-icon"
 import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
@@ -39,6 +41,18 @@ const PROVIDERS = [
         label: 'Peachify',
         badge: 'Fast',
         icon: Zap,
+    },
+    {
+        id: 'cinezo',
+        label: 'Cinezo',
+        badge: 'LIVE',
+        icon: Sparkles,
+    },
+    {
+        id: 'screenscape',
+        label: 'ScreenScape',
+        badge: 'NEW',
+        icon: Globe,
     },
     {
         id: 'vidlove',
@@ -420,6 +434,13 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
         return () => window.removeEventListener('resize', handleResize)
     }, [])
 
+    useEffect(() => {
+        if (isOpen) {
+            const cleanup = preconnectTopProviders()
+            return () => cleanup()
+        }
+    }, [isOpen])
+
     const { getProviderStatus } = useKillSwitch()
 
     const availableProviders = PROVIDERS.map(p => {
@@ -781,8 +802,7 @@ export function MediaDetailModal({ isOpen, onClose, mediaId, mediaType, initialD
 
         // Step 1: Wait 150ms for inner content to fade to opacity-0 (black wall stays solid)
         setTimeout(async () => {
-            const isMobile = window.innerWidth <= 768
-            if (isMobile) {
+            if (isPhoneDevice()) {
                 try {
                     await ScreenOrientation.lock({ orientation: "portrait" })
                 } catch {

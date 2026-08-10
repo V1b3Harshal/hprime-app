@@ -1,7 +1,7 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState, useRef } from "react"
-import { Session, User } from "@supabase/supabase-js"
+import { Session, User, RealtimeChannel } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
 import { useNavigate, useLocation } from "@tanstack/react-router"
 import { sileo } from "@/lib/custom-toast"
@@ -173,6 +173,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             if (broadcastChannel) broadcastChannel.close()
         }
     }, [navigate, setStoreLoading, setStoreSession, storeLogout])
+
+    // Private Realtime Channel for Instant Device Displacement & Reconnect Verification
+    useEffect(() => {
+        const userId = session?.user?.id
+        if (!userId) return
+
+        let realtimeChannel: RealtimeChannel | null = null
+
+        const verifyDeviceActiveState = async () => {
+            try {
+                const deviceId = await getDeviceId()
+                const res = await api.get('/v1/auth/validate-device', { params: { deviceId } })
+                if (res.data && res.data.isValid === false) {
+                    if (typeof window !== 'undefined') {
+                        window.dispatchEvent(new CustomEvent('hprime:session-displaced', {
+                            detail: { activeDeviceName: res.data.activeDeviceName || 'Another Device' }
+                        }))
+                    }
+                }
+            } catch (_err) {
+                // Ignore transient network errors
+            }
+        }
+
+        // Subscribe to private user channel (private:user:<userId>)
+        realtimeChannel = supabase.channel(`private:user:${userId}`)
+            .on('broadcast', { event: 'SESSION_DISPLACED' }, () => {
+                if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('hprime:session-displaced', {
+                        detail: { activeDeviceName: 'Another Device' }
+                    }))
+                }
+            })
+            .subscribe((status) => {
+                // When channel connects or reconnects after network drop, verify active device state
+                if (status === 'SUBSCRIBED') {
+                    verifyDeviceActiveState()
+                }
+            })
+
+        return () => {
+            if (realtimeChannel) {
+                supabase.removeChannel(realtimeChannel)
+            }
+        }
+    }, [session?.user?.id])
 
     // Lightweight & Free-Tier Safe Visibility/Focus Check (Zero idle WebSocket quota drain)
     useEffect(() => {

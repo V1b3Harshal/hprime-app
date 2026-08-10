@@ -53,49 +53,22 @@ export function GlobalActivityTracker() {
         }
 
         try {
-            // We no longer check vibe_session_token because tab isolation is removed
-
             const token = (await supabase.auth.getSession()).data.session?.access_token
             if (!token) return
 
-            const response = await fetch(`${API_BASE_URL}/v1/user/sync-session`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({
-                    path: pathname,
-                    action: currentAction,
-                    metadata: {
-                        ...metadata,
-                        title: pageTitle,
-                        status: activityStateRef.current,
-                        tabId,
-                        provider,
-                        season,
-                        episode
-                    }
-                })
-            })
-
-            if (response.status === 401 || response.status === 409) {
-                const resData = await response.json().catch(() => ({}))
-                if (resData?.code === 'SESSION_DISPLACED' || resData?.code === 'SESSION_SUPERSEDED') {
-                    const detail = {
-                        activeDeviceName: resData?.activeDeviceName || 'Another Device',
-                        message: resData?.message || 'Your account was accessed on another device.'
-                    }
-                    if (typeof window !== 'undefined') {
-                        (window as any).__hprime_displaced_info = detail
-                        window.dispatchEvent(new CustomEvent('hprime:session-displaced', { detail }))
-                    }
-                    return
+            await api.post('/v1/user/sync-session', {
+                path: pathname,
+                action: currentAction,
+                metadata: {
+                    ...metadata,
+                    title: pageTitle,
+                    status: activityStateRef.current,
+                    tabId,
+                    provider,
+                    season,
+                    episode
                 }
-                // Genuine session expiration/revocation (e.g. invalid JWT grant)
-                console.warn("Session expired/revoked. Force logout.")
-                await supabase.auth.signOut().catch(() => {})
-                window.location.href = '/login?error=session_expired'
-                return
-            }
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            })
         } catch (_e) { }
 
         trackEvent('$pageview', { path: pathname, action: currentAction })

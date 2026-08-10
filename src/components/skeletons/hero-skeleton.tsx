@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 export function HeroSkeleton({ className }: { className?: string }) {
     return (
         <div className={cn("relative w-full z-0", className)} data-uia="hero-skeleton">
-            <div className="relative w-full min-h-[480px] sm:min-h-[540px] md:min-h-[620px] lg:min-h-[680px] max-h-[720px] aspect-[16/11] sm:aspect-[21/9] overflow-hidden border-none bg-zinc-950">
+            <div className="relative w-full min-h-[480px] sm:min-h-[540px] md:min-h-[620px] lg:min-h-[680px] max-h-[720px] landscape:min-h-[340px] landscape:max-h-[85vh] aspect-[16/11] sm:aspect-[21/9] overflow-hidden border-none bg-zinc-950">
                 {/* Shimmer Base Background */}
                 <div className="absolute inset-0 bg-zinc-950 z-0" />
 
