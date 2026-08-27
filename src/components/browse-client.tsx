@@ -6,6 +6,7 @@ import { ContentPageLayout } from "@/components/layouts/content-page-layout"
 import { UserContentRows } from "@/components/user-content-rows"
 import { useSettings } from "@/components/settings-provider"
 import { RemoteSection, fetchRemoteAppConfig } from "@/lib/remote-config"
+import { supabase } from "@/lib/supabase"
 
 interface BrowseClientProps {
   catalog?: CatalogData
@@ -22,20 +23,35 @@ export default function BrowseClient({
   const currentRegion = contentRegion || region
   const activeConfig = currentRegion === 'IN' ? PAGE_CONFIG.INDIAN_BROWSE : PAGE_CONFIG.GLOBAL_BROWSE
 
+
   const [remoteLayout, setRemoteLayout] = useState<RemoteSection[] | null>(null)
 
   useEffect(() => {
-    fetchRemoteAppConfig(true).then(cfg => {
-      if (!cfg) return
-      const layout = currentRegion === 'IN'
-        ? (cfg.homepage_layout_indian || cfg.homepage_layout)
-        : (cfg.homepage_layout_global || cfg.homepage_layout)
-      if (layout && Array.isArray(layout)) {
-        setRemoteLayout(layout)
-      }
-    })
-  }, [currentRegion])
+    const loadLayout = () => {
+      fetchRemoteAppConfig(true).then(cfg => {
+        if (!cfg) return
+        const layout = currentRegion === 'IN'
+          ? (cfg.homepage_layout_indian || cfg.homepage_layout)
+          : (cfg.homepage_layout_global || cfg.homepage_layout)
+        if (layout && Array.isArray(layout)) {
+          setRemoteLayout(layout)
+        }
+      })
+    }
 
+    loadLayout()
+
+    // Real-time admin curation broadcast listener for sub-second homepage hot-swap
+    const channel = supabase.channel('global-updates')
+      .on('broadcast', { event: 'remote_config_updated' }, () => {
+        loadLayout()
+      })
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [currentRegion])
   const defaultRows = catalog?.rows && catalog.rows.length > 0
     ? catalog.rows.map(row => ({
         config: {
@@ -127,30 +143,30 @@ export default function BrowseClient({
       backgroundImage={featuredItem?.backdropPath}
       hero={<HeroHeader media={featuredItem} type={featuredItem?.type || 'movie'} isLoading={!featuredItem} />}
     >
-      <div className="space-y-6 md:space-y-8 lg:space-y-10 animate-in fade-in duration-500 ease-out">
-        {heroRow && (
-          <ConfigRow
-            config={heroRow.config}
-            initialItems={heroRow.items}
-            customItems={heroRow.customItems}
-            droppedIds={heroRow.droppedIds}
-            onDataLoaded={handleHeroDataLoaded}
-            isPriorityRow={true}
-          />
-        )}
+        <div className="space-y-6 md:space-y-8 lg:space-y-10 animate-in fade-in duration-200 ease-out">
+          {heroRow && (
+            <ConfigRow
+              config={heroRow.config}
+              initialItems={heroRow.items}
+              customItems={heroRow.customItems}
+              droppedIds={heroRow.droppedIds}
+              onDataLoaded={handleHeroDataLoaded}
+              isPriorityRow={true}
+            />
+          )}
 
-        {contentRows.map((row) => (
-          <ConfigRow
-            key={row.config.id}
-            config={row.config}
-            initialItems={row.items}
-            customItems={row.customItems}
-            droppedIds={row.droppedIds}
-          />
-        ))}
+          {contentRows.map((row) => (
+            <ConfigRow
+              key={row.config.id}
+              config={row.config}
+              initialItems={row.items}
+              customItems={row.customItems}
+              droppedIds={row.droppedIds}
+            />
+          ))}
 
-        <UserContentRows />
-      </div>
+          <UserContentRows />
+        </div>
     </ContentPageLayout>
   )
 }

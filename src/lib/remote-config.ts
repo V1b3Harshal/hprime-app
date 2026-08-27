@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { getApiBaseUrl } from '@/lib/api'
 
 export interface RemoteSection {
   id: string
@@ -55,14 +56,14 @@ export interface RemoteAppConfig {
   }
 }
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+const getRemoteApiUrl = () => getApiBaseUrl()
 
 let cachedRemoteConfig: RemoteAppConfig | null = null
 
 export async function fetchRemoteAppConfig(forceRefresh = false): Promise<RemoteAppConfig | null> {
   if (cachedRemoteConfig && !forceRefresh) return cachedRemoteConfig
   try {
-    const res = await axios.get(`${API_URL}/app/config`, { timeout: 3000 })
+    const res = await axios.get(`${getRemoteApiUrl()}/app/config`, { timeout: 3000 })
     if (res.data?.data) {
       cachedRemoteConfig = res.data.data
       return cachedRemoteConfig

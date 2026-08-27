@@ -5,6 +5,9 @@ import React, {
     useRef, useCallback
 } from "react"
 import { Search, Loader2, Sparkles, X, History, Film, User, AlertCircle, ArrowRight } from "lucide-react"
+import { Button } from "@/components/atoms/button"
+import { Badge } from "@/components/atoms/badge"
+import { SectionHeader } from "@/components/atoms/section-header"
 import { useAuth } from "@/components/auth-provider"
 import { useMediaModal } from "@/components/media-modal-provider"
 import { usePanel } from "@/components/panel-provider"
@@ -408,21 +411,15 @@ export function SearchContent() {
                         </div>
                         <div className="flex flex-wrap gap-2">
                             {history.map((term, idx) => (
-                                <AppleSquirclePanel
+                                <Button
                                     key={idx}
-                                    radius={12}
-                                    bgColor="rgba(255, 255, 255, 0.06)"
-                                    strokeWidth={0}
-                                    className="hover:bg-white/10 border border-white/5 active:scale-95 transition-all cursor-pointer"
+                                    variant="glass"
+                                    size="sm"
+                                    onClick={() => handleHistoryClick(term)}
+                                    enableHaptics={false}
                                 >
-                                    <button
-                                        type="button"
-                                        onClick={() => handleHistoryClick(term)}
-                                        className="px-3.5 py-1.5 text-white/80 hover:text-white text-xs font-medium border-none bg-transparent cursor-pointer flex items-center gap-2"
-                                    >
-                                        <span>{term}</span>
-                                    </button>
-                                </AppleSquirclePanel>
+                                    {term}
+                                </Button>
                             ))}
                         </div>
                     </div>
@@ -467,7 +464,7 @@ export function SearchContent() {
                         <div className="flex flex-col gap-0.5">
                             <div className="flex items-center gap-2">
                                 <h3 className="text-white font-bold text-base">{entity.name}</h3>
-                                <span className="px-2 py-0.5 rounded bg-white/10 text-white/70 text-[10px] font-semibold uppercase">Actor</span>
+                                <Badge variant="glass" size="sm">Actor</Badge>
                             </div>
                             {entity.knownFor && (
                                 <p className="text-white/50 text-xs">{entity.knownFor}</p>
@@ -490,9 +487,7 @@ export function SearchContent() {
                 {/* Results Grid */}
                 {!isLoading && hasSearched && results.length > 0 && (
                     <div className="mt-4 flex flex-col gap-3">
-                        <div className="text-white/40 text-xs font-semibold uppercase tracking-wider">
-                            Found {results.length} Results
-                        </div>
+                        <SectionHeader title={`Found ${results.length} Results`} className="px-0" />
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
                             {results.map((item) => (
                                 <div key={item.id} className="aspect-[2/3] w-full">

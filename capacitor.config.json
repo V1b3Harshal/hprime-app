@@ -7,6 +7,9 @@
     "hostname": "hprime.xyz"
   },
   "plugins": {
+    "CapacitorHttp": {
+      "enabled": false
+    },
     "SocialLogin": {
       "providers": {
         "google": true

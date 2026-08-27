@@ -12,9 +12,9 @@ import { PanelProvider } from '@/components/panel-provider'
 import { NotificationsProvider } from '@/components/notifications-provider'
 import { SettingsProvider } from '@/components/settings-provider'
 import { MediaModalProvider } from '@/components/media-modal-provider'
-import { SearchModalProvider } from '@/components/search-modal-provider'
-import { SiteHeader } from '@/components/site-header'
-import { PullToRefresh } from '@/components/ui/pull-to-refresh'
+import { KillSwitchProvider } from '@/components/kill-switch-provider'
+import { TopAppHeader } from '@/components/organisms/top-app-header'
+import { BottomNavBar } from '@/components/organisms/bottom-nav-bar'
 
 import { PlayerErrorBoundary as AppErrorBoundary } from '@/components/ui/error-boundary'
 
@@ -58,21 +58,20 @@ function RootLayout() {
   return (
     <div className="min-h-screen bg-[#000000] text-foreground select-none animate-in fade-in duration-500 ease-out">
       <AuthProvider>
-        <UserContentProvider>
-          <SearchModalProvider>
+        <KillSwitchProvider>
+          <UserContentProvider>
             <PanelProvider>
               <NotificationsProvider>
                 <SettingsProvider>
                   <MediaModalProvider>
-                    <div className="relative flex min-h-screen flex-col pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
-                      <SiteHeader />
+                    <div className="relative flex min-h-screen flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))]">
+                      <TopAppHeader />
                       <main className="flex-1">
-                        <PullToRefresh>
-                          <AppErrorBoundary fallbackTitle="View Unavailable" fallbackMessage="An error occurred while loading this section. Tap retry to recover.">
-                            <Outlet />
-                          </AppErrorBoundary>
-                        </PullToRefresh>
+                        <AppErrorBoundary fallbackTitle="View Unavailable" fallbackMessage="An error occurred while loading this section. Tap retry to recover.">
+                          <Outlet />
+                        </AppErrorBoundary>
                       </main>
+                      <BottomNavBar />
                     </div>
                     <AuthModal />
                     <SingleDeviceModal />
@@ -81,8 +80,8 @@ function RootLayout() {
                 </SettingsProvider>
               </NotificationsProvider>
             </PanelProvider>
-          </SearchModalProvider>
-        </UserContentProvider>
+          </UserContentProvider>
+        </KillSwitchProvider>
       </AuthProvider>
     </div>
   )

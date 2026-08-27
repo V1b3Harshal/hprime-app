@@ -2,39 +2,40 @@ import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 
 /**
- * RowSkeleton — Pixel-accurate clone of SwiperRow/ConfigRow.
- * Matches live card dimensions, responsive sizing, squircle clipping, and zero layout shift.
+ * RowSkeleton — Pixel-accurate clone of atomic SwiperRow.
+ * Matches live card dimensions, responsive sizing, optical margins, and zero layout shift.
  */
 export function RowSkeleton({ className, noPadding = false }: { className?: string, noPadding?: boolean }) {
     return (
-        <div className={cn(
-            "w-full max-w-[1920px] mx-auto my-0 overflow-hidden",
-            !noPadding ? "px-2 sm:px-4 md:px-6 lg:px-8" : "px-1 sm:px-2 md:px-4",
-            className
-        )}>
-            <div className="relative w-full flex flex-col gap-0.5 md:gap-1 py-0 group/slider overflow-hidden">
-                {/* Row Header Skeleton */}
-                <div className="w-full px-1 relative z-10">
-                    <Skeleton className="h-5 sm:h-6 md:h-7 w-36 md:w-48 rounded-md my-1" />
-                </div>
+        <section className={cn("w-full max-w-[1920px] mx-auto py-1", className)}>
+            {/* Section Header Skeleton */}
+            <div className={cn("w-full flex items-center justify-between mb-2.5 sm:mb-3", noPadding ? "px-2 sm:px-4" : "px-4 sm:px-6 md:px-8")}>
+                <Skeleton className="h-5 sm:h-6 md:h-7 w-32 sm:w-44 rounded-lg bg-white/10" />
+            </div>
 
-                {/* Horizontal Card Row Skeleton (Exact SwiperRow responsive card widths & gap) */}
-                <div className="w-full flex overflow-x-hidden pb-3 md:pb-6 px-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]">
+            {/* Horizontal Track Skeleton */}
+            <div className="relative w-full overflow-hidden">
+                <div
+                    className={cn(
+                        "w-full flex overflow-x-hidden pb-4",
+                        "gap-3 sm:gap-4 md:gap-5",
+                        noPadding ? "px-2 sm:px-4" : "px-4 sm:px-6 md:px-8"
+                    )}
+                >
                     {[...Array(6)].map((_, i) => (
                         <div
                             key={i}
-                            className="flex-shrink-0 w-[calc((100%-0.75rem)/2.3)] max-w-[9.25rem] sm:w-[calc((100%-1.5rem)/3.3)] sm:max-w-[10.5rem] md:w-[calc((100%-2.5rem)/4.5)] md:max-w-[12rem] lg:w-[calc((100%-4rem)/6)] lg:max-w-[12.5rem] landscape:w-[calc((100%-3rem)/4.8)] landscape:max-w-[10.5rem] h-auto aspect-[2/3] relative overflow-visible font-sans pt-0.5 pb-1.5"
+                            className={cn(
+                                "shrink-0 h-auto aspect-[2/3] relative",
+                                "w-[114px] xs:w-[124px] sm:w-[138px] md:w-[155px] lg:w-[172px] xl:w-[185px]",
+                                "landscape:w-[130px] sm:landscape:w-[145px] md:landscape:w-[160px]"
+                            )}
                         >
-                            <Skeleton className="w-full h-full aspect-[2/3] rounded-[14px] sm:rounded-[18px] flex flex-col justify-end p-2.5 sm:p-3">
-                                <div className="w-full flex flex-col gap-1.5 z-10 pointer-events-none">
-                                    <Skeleton className="w-[85%] h-3.5 sm:h-4 rounded-sm bg-white/15" />
-                                    <Skeleton className="w-[50%] h-2.5 sm:h-3 rounded-sm bg-white/10" />
-                                </div>
-                            </Skeleton>
+                            <Skeleton className="w-full h-full aspect-[2/3] rounded-2xl bg-zinc-900 border border-white/5" />
                         </div>
                     ))}
                 </div>
             </div>
-        </div>
+        </section>
     )
 }

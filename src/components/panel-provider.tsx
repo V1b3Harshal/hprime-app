@@ -42,7 +42,7 @@ const PanelContext = createContext<PanelContextType | undefined>(undefined)
 
 export function UnifiedDrawerShell() {
     const { activePanel, historyStack, canGoBack, goBack, closeAllPanels } = usePanel()
-    const isOpen = activePanel !== null
+    const isOpen = activePanel !== null && activePanel !== 'media-detail'
     const [mounted, setMounted] = useState(false)
 
     useEffect(() => {
@@ -55,7 +55,7 @@ export function UnifiedDrawerShell() {
     useEffect(() => {
         if (!mounted || typeof window === 'undefined') return
 
-        if (isOpen) {
+        if (isOpen && activePanel !== 'media-detail') {
             if (document.body.style.position !== 'fixed') {
                 const currentY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0
                 if (currentY > 0) {
@@ -102,7 +102,10 @@ export function UnifiedDrawerShell() {
     return createPortal(
         <div 
             className={cn(
-                "fixed inset-0 z-[120] flex items-end justify-center pt-[calc(56px+max(24px,env(safe-area-inset-top,0px)))] md:pt-[72px] landscape:pt-[calc(48px+max(24px,env(safe-area-inset-top,0px)))] px-0 pb-0 pointer-events-none touch-none overscroll-contain",
+                "fixed inset-0 z-[120] flex items-end justify-center px-0 pb-0 pointer-events-none overscroll-contain",
+                activePanel === 'media-detail'
+                    ? "pt-0 touch-auto"
+                    : "pt-[calc(56px+max(24px,env(safe-area-inset-top,0px)))] md:pt-[72px] landscape:pt-[calc(48px+max(24px,env(safe-area-inset-top,0px)))] touch-none",
                 isOpen ? "visible" : "invisible"
             )}
             aria-labelledby="modal-title" 
@@ -124,18 +127,21 @@ export function UnifiedDrawerShell() {
             {/* Modal Body Container — responsive flex height pinned below site header */}
             <div 
                 className={cn(
-                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none bg-[#0c0c0e] overflow-hidden overscroll-contain rounded-t-[22px] md:rounded-t-[28px] shadow-2xl",
+                    "relative w-full mx-auto z-10 flex flex-col pointer-events-auto transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] border-none bg-[#0c0c0e] overflow-hidden overscroll-contain shadow-2xl",
                     activePanel === 'media-detail' 
-                        ? "h-full max-h-full" 
-                        : "h-full max-h-full md:max-h-[920px]",
+                        ? "h-full max-h-full rounded-none" 
+                        : "h-full max-h-full md:max-h-[920px] rounded-t-[22px] md:rounded-t-[28px]",
                     isOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
                 )}
-                onTouchStart={(e) => e.stopPropagation()}
-                onTouchMove={(e) => e.stopPropagation()}
+                onTouchStart={activePanel === 'media-detail' ? undefined : (e) => e.stopPropagation()}
+                onTouchMove={activePanel === 'media-detail' ? undefined : (e) => e.stopPropagation()}
             >
 
                 {/* Active Panel Content — always mounted, hidden via CSS for instant transitions with no remount flicker */}
-                <div className="flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full rounded-t-[22px] md:rounded-t-[28px] border-none overscroll-contain">
+                <div className={cn(
+                    "flex-1 flex flex-col overflow-hidden relative bg-transparent z-10 h-full border-none overscroll-contain",
+                    activePanel === 'media-detail' ? "rounded-none" : "rounded-t-[22px] md:rounded-t-[28px]"
+                )}>
                     {/* Search — always in DOM, visible only when active */}
                     <div className={cn(
                         "absolute inset-0 flex flex-col overflow-hidden transition-opacity duration-200",
@@ -161,7 +167,7 @@ export function UnifiedDrawerShell() {
                     <div
                         id="hprime-drawer-content"
                         className={cn(
-                            "absolute inset-0 flex flex-col overflow-hidden",
+                            "absolute inset-0 flex flex-col h-full w-full overflow-hidden",
                             activePanel === 'media-detail' ? "pointer-events-auto" : "pointer-events-none invisible"
                         )}
                     />
@@ -284,9 +290,9 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
                 // Remove non-media menu overlays from stack when opening a new media detail
                 const baseMediaItems = prev.filter(item => item.panel === 'media-detail')
                 const updated = [...baseMediaItems, newItem as PanelEntry]
-                // Cap media history stack to at most 2 items (drop 1st when 3rd opens)
-                if (updated.length > 2) {
-                    return updated.slice(updated.length - 2)
+                // Cap media history stack to at most 4 items for smooth deep exploration
+                if (updated.length > 4) {
+                    return updated.slice(updated.length - 4)
                 }
                 return updated
             } else {
@@ -306,23 +312,25 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
         if (!options?.skipHaptics) {
             haptics.soft()
         }
-        setHistoryStack(prev => {
-            if (prev.length <= 1) return []
-            return prev.slice(0, prev.length - 1)
-        })
         if (typeof window !== 'undefined' && window.history.state?.hprimePanel) {
             window.history.back()
+        } else {
+            setHistoryStack(prev => {
+                if (prev.length <= 1) return []
+                return prev.slice(0, prev.length - 1)
+            })
         }
     }, [])
 
     const closePanel = useCallback(() => {
         haptics.soft()
-        setHistoryStack(prev => {
-            if (prev.length <= 1) return []
-            return prev.slice(0, prev.length - 1)
-        })
         if (typeof window !== 'undefined' && window.history.state?.hprimePanel) {
             window.history.back()
+        } else {
+            setHistoryStack(prev => {
+                if (prev.length <= 1) return []
+                return prev.slice(0, prev.length - 1)
+            })
         }
     }, [])
 
@@ -339,10 +347,12 @@ export function PanelProvider({ children }: { children: React.ReactNode }) {
         historyStackRef.current = historyStack
     }, [historyStack])
 
-    // Global Native Android Hardware / Gesture Back Button Listener
     useEffect(() => {
-        let isMounted = true
+        if (typeof window !== 'undefined') {
+            (window as any).__hprimeCloseAllPanels = closeAllPanels
+        }
         let cleanupFn: (() => void) | null = null
+        let isMounted = true
 
         import('@capacitor/app').then(({ App }) => {
             if (!isMounted) return

@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Default security configuration: Enforce HTTPS for all app traffic -->
+    <!-- Default security configuration: Strict HTTPS for all app traffic with System CAs only -->
+    <!-- Disables all cleartext HTTP and completely ignores user-installed proxy CA certificates -->
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </base-config>
 
-    <!-- Domain-specific overrides for external media streaming CDN servers if HTTP fallback is needed -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">vidsrc.me</domain>
-        <domain includeSubdomains="true">vidsrc-embed.ru</domain>
-        <domain includeSubdomains="true">vixsrc.to</domain>
-        <domain includeSubdomains="true">multiembed.mov</domain>
-        <domain includeSubdomains="true">videasy.net</domain>
-        <domain includeSubdomains="true">smashystream.com</domain>
-        <domain includeSubdomains="true">2embed.cc</domain>
-        <domain includeSubdomains="true">embed.su</domain>
-        <domain includeSubdomains="true">autoembed.co</domain>
+    <!-- Strict HTTPS domain configuration for HPRIME Edge infrastructure -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">hprime.xyz</domain>
+        <domain includeSubdomains="true">stream.hprime.xyz</domain>
+        <domain includeSubdomains="true">engine.hprime.xyz</domain>
+        <domain includeSubdomains="true">search.hprime.xyz</domain>
+        <domain includeSubdomains="true">content.hprime.xyz</domain>
+        <domain includeSubdomains="true">api.hprime.xyz</domain>
+        <domain includeSubdomains="true">supabase.co</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
     </domain-config>
 </network-security-config>

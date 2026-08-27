@@ -1,9 +1,10 @@
 "use client"
 
-import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react"
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from "react"
 import { MediaDetailModal, MediaItemDetail } from "@/components/media-detail-modal"
 import { usePanel } from "@/components/panel-provider"
 import { useAuthModalStore } from "@/stores/useAuthModalStore"
+import { useUserStore } from "@/stores/useUserStore"
 
 interface MediaModalContextType {
     isOpen: boolean
@@ -31,8 +32,21 @@ export function MediaModalProvider({ children }: { children: ReactNode }) {
     const initialData = isOpen && activePayload?.initialData ? (activePayload.initialData as MediaItemDetail) : null
 
     const [activeRowId, setActiveRowId] = useState<string | null>(null)
+    const guestViewCountRef = useRef(0)
 
     const openModal = useCallback((id: number, type: "movie" | "tv", data?: MediaItemDetail | null) => {
+        const user = useUserStore.getState().user
+        if (!user) {
+            guestViewCountRef.current += 1
+            // If unsigned guest has already viewed 3 titles this session, prompt 1-tap sign in
+            if (guestViewCountRef.current > 3) {
+                useAuthModalStore.getState().openModal({
+                    title: 'Unlock Unlimited Cinema',
+                    description: 'Sign in to continue exploring the full 4K catalog, personalized recommendations, and watchlists.'
+                })
+                return
+            }
+        }
         setActiveRowId(null)
         openPanel('media-detail', { mediaId: id, mediaType: type, initialData: data || null })
     }, [openPanel])
@@ -42,8 +56,8 @@ export function MediaModalProvider({ children }: { children: ReactNode }) {
             useAuthModalStore.getState().closeModal()
             return
         }
-        goBack()
-    }, [goBack])
+        closeAllPanels()
+    }, [closeAllPanels])
 
     const openExpansion = (rowId: string, id: number, type: "movie" | "tv", data?: MediaItemDetail | null) => {
         if (isOpen) closeAllPanels()

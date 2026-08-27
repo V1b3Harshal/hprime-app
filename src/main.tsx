@@ -10,7 +10,7 @@ import { authCallbackRoute } from './routes/auth.callback'
 import { privacyRoute } from './routes/privacy'
 import { termsRoute } from './routes/terms'
 import Splash from './Splash'
-
+import { initializeAppSecurity } from './lib/services/security-service'
 // Global Error & Freeze Diagnostics
 if (typeof window !== 'undefined') {
   window.addEventListener('error', (event) => {
@@ -20,6 +20,8 @@ if (typeof window !== 'undefined') {
     console.error('🚨 [UNHANDLED REJECTION]:', event.reason)
   })
 }
+// Initialize OWASP & freeRASP runtime application self-protection
+initializeAppSecurity()
 
 // 1. Create Route Tree
 const routeTree = rootRoute.addChildren([indexRoute, authCallbackRoute, privacyRoute, termsRoute])

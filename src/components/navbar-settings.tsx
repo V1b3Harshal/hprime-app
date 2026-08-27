@@ -19,7 +19,7 @@ import { haptics } from "@/lib/haptics"
 import { supabase } from "@/lib/supabase"
 import { getAvatarUrl } from "@/lib/image-utils"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/atoms/button"
 
 const getInitials = (name: string) => {
     if (!name) return "";
@@ -268,7 +268,7 @@ function StatefulTextarea({
                 placeholder={placeholder}
                 rows={rows}
                 className={cn(
-                    "w-full bg-zinc-900 p-4 text-white text-sm outline-none placeholder:text-white/20 transition-all focus:border-white/20 focus:ring-4 focus:ring-white/5 rounded-none border border-white/10",
+                    "w-full bg-zinc-900 p-4 text-white text-sm outline-none placeholder:text-white/20 transition-all focus:border-white/20 focus:ring-4 focus:ring-white/5 rounded-xl border border-white/10",
                     inputState === "error" && "focus:ring-4 focus:ring-red-500/10 border-red-500/50",
                     inputState === "success" && "focus:ring-4 focus:ring-emerald-500/10 border-emerald-500/50",
                     className
@@ -316,7 +316,7 @@ function StatefulUsernameInput({
         <div className="w-full flex flex-col gap-1.5">
             <div 
                 className={cn(
-                    "flex h-11 items-center gap-1.5 bg-zinc-900 px-4 transition-all rounded-none border border-white/10",
+                    "flex h-11 items-center gap-1.5 bg-zinc-900 px-4 transition-all rounded-xl border border-white/10",
                     inputState === "error" && "focus-within:ring-4 focus-within:ring-red-500/10 border-red-500/50",
                     inputState === "success" && "focus-within:ring-4 focus-within:ring-emerald-500/10 border-emerald-500/50",
                     inputState === "default" && "focus-within:ring-4 focus-within:ring-white/5"
@@ -394,29 +394,23 @@ function InlineField({
                     </Button>
                 ) : (
                     <div className="flex items-center gap-1.5">
-                        <button
+                        <Button
+                            variant="primary"
+                            size="icon-sm"
                             onClick={onSave}
                             disabled={isLoading || isSaveDisabled}
-                            className={cn(
-                                "p-1.5 rounded-lg text-white transition-all cursor-pointer flex items-center justify-center border-none",
-                                (isLoading || isSaveDisabled) ? "bg-zinc-850 opacity-40 cursor-not-allowed text-white/40" : "bg-green-600 hover:bg-green-700 active:scale-95"
-                            )}
-                            title="Save"
+                            isLoading={isLoading}
                         >
-                            {isLoading ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                                <Check className="w-3.5 h-3.5" />
-                            )}
-                        </button>
-                        <button
+                            <Check className="w-3.5 h-3.5" />
+                        </Button>
+                        <Button
+                            variant="glass"
+                            size="icon-sm"
                             onClick={onCancel}
                             disabled={isLoading}
-                            className="p-1.5 bg-zinc-800 rounded-lg text-white/70 hover:text-white active:scale-95 transition-all cursor-pointer flex items-center justify-center border-none"
-                            title="Cancel"
                         >
                             <X className="w-3.5 h-3.5" />
-                        </button>
+                        </Button>
                     </div>
                 )}
             </div>
@@ -452,7 +446,7 @@ function SecurityRow({
     return (
         <div
             className={cn(
-                "flex items-center justify-between gap-4 p-4 transition-all rounded-none border border-white/10",
+                "flex items-center justify-between gap-4 p-4 transition-all rounded-xl border border-white/10",
                 destructive ? "bg-red-500/[0.02] border-red-500/20" : "bg-zinc-900/20"
             )}
         >
@@ -471,7 +465,7 @@ function SecurityRow({
                 </div>
             </div>
             <Button
-                variant={destructive ? "danger" : "outline"}
+                variant={destructive ? "destructive" : "outline"}
                 size="sm"
                 onClick={onClick}
                 className={destructive ? "text-[10px]" : "text-[10px]"}

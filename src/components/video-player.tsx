@@ -1,15 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client"
 
-import { useState, useEffect, useMemo, useRef } from "react"
-import { api } from "@/lib/api"
+import { useState, useEffect, useMemo, useRef, useCallback } from "react"
+import { ExoPlayerNative, canUseNativePlayer } from "@/lib/exo-native"
+import { NativeHlsPlayer } from "./NativeHlsPlayer"
+import { getAdapter } from "@/lib/engine/provider-registry"
+import { getDirectResolver, isDirectSource } from "@/lib/engine/direct-resolvers"
+import { api, getApiBaseUrl } from "@/lib/api"
 import { supabase } from "@/lib/supabase"
-import { Loader2, AlertCircle } from "lucide-react"
+import { AnimatedHPrimeLogo } from "@/components/animated-hprime-logo"
 import { traceAction } from "@/components/activity-tracker"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useUserContent } from "@/components/user-content-provider"
-import posthog from "posthog-js"
 import { isPhoneDevice, getDeviceIdSync } from "@/lib/device"
+import posthog from "posthog-js"
 
 // --- 1. SEPARATE PARSING LAYER ---
 export interface PlaybackStats {
@@ -21,308 +24,177 @@ export interface PlaybackStats {
 }
 
 export function parseProviderMessage(origin: string, rawData: any, tmdbId: number): PlaybackStats | null {
-    if (!rawData) return null;
+    if (!rawData) return null
 
-    // Unwrap forwarded events from the SAMEORIGIN player shield
-    const isShielded = rawData?.source === 'hprime_player_shield';
-    const trueOrigin = isShielded ? rawData.origin : origin;
-    const rawPayload = isShielded ? rawData.data : rawData;
+    const isShielded = rawData?.source === 'hprime_player_shield'
+    const trueOrigin = isShielded ? rawData.origin : origin
+    const rawPayload = isShielded ? rawData.data : rawData
 
-    if (!trueOrigin || !rawPayload) return null;
+    if (!trueOrigin || !rawPayload) return null
 
-    // Parse JSON ONCE if rawPayload is a string to prevent CPU frame drops on 60fps timeupdate events
-    let payload = rawPayload;
+    let payload = rawPayload
     if (typeof rawPayload === 'string') {
-        if (!rawPayload.startsWith('{') && !rawPayload.startsWith('[')) return null;
+        if (!rawPayload.startsWith('{') && !rawPayload.startsWith('[')) return null
         try { payload = JSON.parse(rawPayload) } catch { return null }
     }
 
-    const stats: PlaybackStats = {};
-
-    // Auto-extract current playback time and duration
-    let extractedTime: number | undefined;
-    let extractedDuration: number | undefined;
+    const stats: PlaybackStats = {}
+    let extractedTime: number | undefined
+    let extractedDuration: number | undefined
 
     if (trueOrigin === 'https://peachify.top' && payload?.type === 'PLAYER_EVENT' && payload.data) {
-        extractedTime = payload.data.currentTime;
-        extractedDuration = payload.data.duration;
+        extractedTime = payload.data.currentTime
+        extractedDuration = payload.data.duration
     } else if (trueOrigin && trueOrigin.includes('vidking.net') && payload?.type === 'PLAYER_EVENT' && payload?.data) {
-        extractedTime = payload.data.currentTime;
-        extractedDuration = payload.data.duration;
+        extractedTime = payload.data.currentTime
+        extractedDuration = payload.data.duration
     } else if (trueOrigin === 'https://vidlink.pro' && payload?.type === 'PLAYER_EVENT' && payload.data) {
-        extractedTime = payload.data.currentTime;
-        extractedDuration = payload.data.duration;
+        extractedTime = payload.data.currentTime
+        extractedDuration = payload.data.duration
     } else if (trueOrigin === 'https://player.videasy.net' && payload) {
-        extractedTime = payload.timestamp;
-        extractedDuration = payload.duration;
+        extractedTime = payload.timestamp
+        extractedDuration = payload.duration
     } else if (trueOrigin === 'https://player.vidzee.wtf' && payload?.type === 'PLAYER_EVENT' && payload.data) {
-        extractedTime = payload.data.currentTime;
-        extractedDuration = payload.data.duration;
+        extractedTime = payload.data.currentTime
+        extractedDuration = payload.data.duration
     } else if (trueOrigin === 'https://vidnest.fun') {
-        extractedTime = payload?.type === 'PLAYER_EVENT' ? payload.data?.currentTime : payload?.currentTime;
-        extractedDuration = payload?.type === 'PLAYER_EVENT' ? payload.data?.duration : payload?.duration;
+        extractedTime = payload?.type === 'PLAYER_EVENT' ? payload.data?.currentTime : payload?.currentTime
+        extractedDuration = payload?.type === 'PLAYER_EVENT' ? payload.data?.duration : payload?.duration
     } else if (trueOrigin && trueOrigin.includes('vidrock.ru') && payload?.type === 'PLAYER_EVENT' && payload.data) {
-        extractedTime = payload.data.currentTime;
-        extractedDuration = payload.data.duration;
+        extractedTime = payload.data.currentTime
+        extractedDuration = payload.data.duration
     } else if (trueOrigin === 'https://cinesrc.st' && payload) {
         if (payload.type === 'cinesrc:timeupdate' || payload.type === 'cinesrc:seeking' || payload.type === 'cinesrc:seeked') {
-            extractedTime = payload.currentTime;
-            extractedDuration = payload.duration;
+            extractedTime = payload.currentTime
+            extractedDuration = payload.duration
         } else if (payload.type === 'cinesrc:loadedmetadata') {
-            extractedDuration = payload.duration;
+            extractedDuration = payload.duration
         }
     } else if ((trueOrigin === 'https://player.zxcstream.xyz' || trueOrigin === 'https://zxcstream.xyz') && payload) {
         if (payload.type === 'PLAYER_EVENT' && payload.data) {
-            extractedTime = payload.data.currentTime;
-            extractedDuration = payload.data.duration;
+            extractedTime = payload.data.currentTime
+            extractedDuration = payload.data.duration
         } else {
-            extractedTime = payload.currentTime;
-            extractedDuration = payload.duration;
+            extractedTime = payload.currentTime
+            extractedDuration = payload.duration
         }
     } else if ((trueOrigin === 'https://player.vidlove.cc' || trueOrigin === 'https://vidlove.cc') && payload) {
         if (payload.type === 'timeupdate' || payload.type === 'PLAYER_EVENT') {
-            extractedTime = payload.currentTime || payload.data?.currentTime;
-            extractedDuration = payload.duration || payload.data?.duration;
+            extractedTime = payload.currentTime || payload.data?.currentTime
+            extractedDuration = payload.duration || payload.data?.duration
         } else {
-            extractedTime = payload.currentTime;
-            extractedDuration = payload.duration;
+            extractedTime = payload.currentTime
+            extractedDuration = payload.duration
         }
     } else if ((trueOrigin === 'https://player.cinezo.live' || trueOrigin === 'https://cinezo.live') && payload) {
         if (payload.type === 'PLAYER_EVENT' && payload.data) {
-            extractedTime = payload.data.currentTime;
-            extractedDuration = payload.data.duration;
+            extractedTime = payload.data.currentTime
+            extractedDuration = payload.data.duration
         } else if (payload.type === 'timeupdate' || payload.currentTime !== undefined) {
-            extractedTime = payload.currentTime;
-            extractedDuration = payload.duration;
+            extractedTime = payload.currentTime
+            extractedDuration = payload.duration
         }
     } else if ((trueOrigin === 'https://screenscape.me' || trueOrigin === 'https://embed.screenscape.me') && payload) {
         if (payload.type === 'PLAYER_EVENT' && payload.data) {
-            extractedTime = payload.data.currentTime;
-            extractedDuration = payload.data.duration;
+            extractedTime = payload.data.currentTime
+            extractedDuration = payload.data.duration
         } else if (payload.type === 'timeupdate' || payload.currentTime !== undefined) {
-            extractedTime = payload.currentTime;
-            extractedDuration = payload.duration;
+            extractedTime = payload.currentTime
+            extractedDuration = payload.duration
         }
     }
 
-    if (typeof extractedTime === 'number' && !isNaN(extractedTime)) stats.currentTime = extractedTime;
-    if (typeof extractedDuration === 'number' && !isNaN(extractedDuration)) stats.duration = extractedDuration;
+    if (typeof extractedTime === 'number' && !isNaN(extractedTime)) stats.currentTime = extractedTime
+    if (typeof extractedDuration === 'number' && !isNaN(extractedDuration)) stats.duration = extractedDuration
 
-    // Error detection
-    const genericEventName = payload?.type === 'PLAYER_EVENT' ? payload?.data?.event : payload?.event;
-    const genericErrorStr = payload?.type === 'PLAYER_EVENT' ? (payload?.data?.error || payload?.data?.message) : (payload?.error || payload?.message);
+    const genericEventName = payload?.type === 'PLAYER_EVENT' ? payload?.data?.event : payload?.event
+    const genericErrorStr = payload?.type === 'PLAYER_EVENT' ? (payload?.data?.error || payload?.data?.message) : (payload?.error || payload?.message)
     if (genericEventName === 'error' || payload?.type === 'error' || genericEventName === 'Error') {
-        stats.genericError = typeof genericErrorStr === 'string' ? genericErrorStr : JSON.stringify(genericErrorStr || payload);
+        stats.genericError = typeof genericErrorStr === 'string' ? genericErrorStr : JSON.stringify(genericErrorStr || payload)
     }
 
-    if (genericEventName === 'ended' || payload?.type === 'ended') stats.isEnded = true;
+    if (genericEventName === 'ended' || payload?.type === 'ended') stats.isEnded = true
 
-    // Handle provider-specific structures for TV episode stepping
     if (trueOrigin === 'https://peachify.top') {
         if (payload?.type === 'MEDIA_DATA' && payload.data?.[tmdbId]) {
-            const item = payload.data[tmdbId];
-            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
+            const item = payload.data[tmdbId]
+            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) }
         }
     } else if (trueOrigin === 'https://vidcore.net') {
         if (payload?.mediaId && payload.mediaType === 'tv') {
-            stats.episodeChange = { season: parseInt(payload.season), episode: parseInt(payload.episode) };
+            stats.episodeChange = { season: parseInt(payload.season), episode: parseInt(payload.episode) }
         }
     } else if (trueOrigin && trueOrigin.includes('vidking.net')) {
         if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
-            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
+            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) }
         }
     } else if (trueOrigin === 'https://vidlink.pro') {
         if (payload?.type === 'MEDIA_DATA' && payload.data?.[tmdbId]) {
-            const item = payload.data[tmdbId];
-            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
+            const item = payload.data[tmdbId]
+            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) }
         } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
-            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
+            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) }
         }
     } else if (trueOrigin === 'https://player.videasy.net') {
         if (payload?.type === 'tv' && payload.season && payload.episode) {
-            stats.episodeChange = { season: parseInt(payload.season), episode: parseInt(payload.episode) };
+            stats.episodeChange = { season: parseInt(payload.season), episode: parseInt(payload.episode) }
         }
     } else if (trueOrigin === 'https://player.vidzee.wtf') {
         if (payload?.type === 'MEDIA_DATA' && payload.data?.[tmdbId]) {
-            const item = payload.data[tmdbId];
-            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
+            const item = payload.data[tmdbId]
+            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) }
         } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
-            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
+            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) }
         }
     } else if (trueOrigin === 'https://vidnest.fun') {
         if (payload?.type === 'MEDIA_DATA' && payload.data?.[tmdbId]) {
-            const item = payload.data[tmdbId];
-            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
+            const item = payload.data[tmdbId]
+            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) }
         }
     } else if (trueOrigin && trueOrigin.includes('vidrock.ru')) {
         if (payload?.type === 'MEDIA_DATA' && Array.isArray(payload.data)) {
-            const item = payload.data.find((i: any) => i.id === tmdbId);
-            if (item) stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
+            const item = payload.data.find((i: any) => i.id === tmdbId)
+            if (item) stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) }
         } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
-            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
+            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) }
         }
     } else if (trueOrigin === 'https://cinesrc.st') {
         if (payload?.type === 'cinesrc:nextepisode' && payload.season && payload.episode) {
-            stats.episodeChange = { season: parseInt(payload.season), episode: parseInt(payload.episode) };
+            stats.episodeChange = { season: parseInt(payload.season), episode: parseInt(payload.episode) }
         } else if (payload?.type === 'cinesrc:ended') {
-            stats.isEnded = true;
+            stats.isEnded = true
         } else if (payload?.type === 'cinesrc:error') {
-            stats.genericError = typeof payload.error === 'string' ? payload.error : 'CineSrc stream error';
+            stats.genericError = typeof payload.error === 'string' ? payload.error : 'CineSrc stream error'
         }
     } else if (trueOrigin === 'https://player.zxcstream.xyz' || trueOrigin === 'https://zxcstream.xyz') {
         if (payload?.type === 'MEDIA_DATA' && payload.data?.[tmdbId]) {
-            const item = payload.data[tmdbId];
-            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
+            const item = payload.data[tmdbId]
+            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) }
         } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
-            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
-        } else if (payload?.type === 'ended') {
-            stats.isEnded = true;
-        }
-    } else if (trueOrigin === 'https://player.vidlove.cc' || trueOrigin === 'https://vidlove.cc') {
-        if (payload?.type === 'ended') {
-            stats.isEnded = true;
-        }
-    } else if (trueOrigin === 'https://player.cinezo.live' || trueOrigin === 'https://cinezo.live') {
-        if (payload?.type === 'MEDIA_DATA' && payload.data?.[tmdbId]) {
-            const item = payload.data[tmdbId];
-            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
-        } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
-            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
-        } else if (payload?.type === 'ended') {
-            stats.isEnded = true;
-        }
-    } else if (trueOrigin === 'https://screenscape.me' || trueOrigin === 'https://embed.screenscape.me') {
-        if (payload?.type === 'MEDIA_DATA' && payload.data?.[tmdbId]) {
-            const item = payload.data[tmdbId];
-            stats.episodeChange = { season: parseInt(item.last_season_watched), episode: parseInt(item.last_episode_watched) };
-        } else if (payload?.type === 'PLAYER_EVENT' && payload.data?.mediaType === 'tv' && payload.data.season && payload.data.episode) {
-            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) };
-        } else if (payload?.type === 'ended') {
-            stats.isEnded = true;
+            stats.episodeChange = { season: parseInt(payload.data.season), episode: parseInt(payload.data.episode) }
         }
     }
 
-    return stats;
+    return stats
 }
 
-// --- 2. CONFIGURABLE PROVIDER URL GENERATOR ---
-export function getProviderUrl(
-    provider: string,
-    tmdbId: number,
-    type: string,
-    season: number | undefined,
-    episode: number | undefined,
-    cb: number,
-    initialProgress: number
-): string {
-    const p = (provider || 'peachify').toLowerCase();
-    const isTv = type === 'tv';
-    const s = season || 1;
-    const e = episode || 1;
+// --- 2. EMBED URL BUILDER ---
+function getProviderUrl(provider: string, tmdbId: number, type: string, season?: number, episode?: number, cb = 0, progress = 0): string {
+    const isTv = type === 'tv'
+    const s = season || 1
+    const e = episode || 1
+    const progressInt = Math.floor(progress)
+    const p = provider.toLowerCase()
 
-    const progressInt = Math.floor(initialProgress || 0);
-
-    if (p.includes('peachify')) {
-        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        let url = `https://peachify.top${embedPath}?cb=${cb}&autoPlay=true&accent=e50914&cast=hide&pip=hide`;
-        if (progressInt > 0) url += `&startAt=${progressInt}&progress=${progressInt}`;
-        return url;
-    }
-    if (p.includes('vidlink')) {
-        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        let url = `https://vidlink.pro${embedPath}?cb=${cb}&autoplay=true&primaryColor=e50914&secondaryColor=170000&iconColor=e50914&icons=default&title=false&poster=true&player=jw`;
-        if (progressInt > 0) url += `&startAt=${progressInt}`;
-        return url;
-    }
-    if (p.includes('111movies')) {
-        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        return `https://111movies.net${embedPath}?cb=${cb}&autoplay=1&muted=0`;
-    }
-    if (p.includes('vidsrc')) {
-        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        return `https://vidsrc-embed.ru${embedPath}?cb=${cb}&autoplay=1`;
-    }
-    if (p.includes('vixsrc')) {
-        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        return `https://vixsrc.to${embedPath}?cb=${cb}`;
-    }
-    if (p.includes('autoembed')) {
-        const embedPath = isTv ? `/tv/tmdb/${tmdbId}-${s}-${e}` : `/movie/tmdb/${tmdbId}`;
-        return `https://autoembed.co${embedPath}?cb=${cb}`;
-    }
-    if (p.includes('embedmaster')) {
-        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        return `https://embedmaster.link${embedPath}?cb=${cb}`;
-    }
-    if (p.includes('vidking')) {
-        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        let url = `https://www.vidking.net${embedPath}?cb=${cb}&autoPlay=true&color=e50914`;
-        if (progressInt > 0) url += `&progress=${progressInt}`;
-        return url;
-    }
-    if (p.includes('videasy')) {
-        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        let url = `https://player.videasy.net${embedPath}?cb=${cb}&color=e50914&overlay=true`;
-        if (progressInt > 0) url += `&progress=${progressInt}`;
-        return url;
-    }
-    if (p.includes('vidcore') || p.includes('vidnest')) {
-        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        let url = `https://vidnest.fun${embedPath}?cb=${cb}`;
-        if (progressInt > 0) url += `&startAt=${progressInt}&progress=${progressInt}`;
-        return url;
-    }
-    if (p.includes('vidzee')) {
-        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        return `https://player.vidzee.wtf${embedPath}?cb=${cb}`;
-    }
-    if (p.includes('vidrock')) {
-        const embedPath = isTv ? `/tv/${tmdbId}/${s}/${e}` : `/movie/${tmdbId}`;
-        let url = `https://vidrock.ru${embedPath}?cb=${cb}&autoplay=true&theme=e50914`;
-        if (progressInt > 0) url += `&progress=${progressInt}`;
-        return url;
-    }
-    if (p.includes('vidlove')) {
-        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        let url = `https://player.vidlove.cc${embedPath}?cb=${cb}&primarycolor=e50914&autoplay=true&poster=true`;
-        if (progressInt > 0) url += `&progress=${progressInt}`;
-        return url;
-    }
-    if (p.includes('cinezo')) {
-        const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-        let url = `https://player.cinezo.live${embedPath}?cb=${cb}&autoplay=true&primarycolor=e8b86d&poster=true`;
-        if (progressInt > 0) url += `&progress=${progressInt}`;
-        return url;
-    }
-    if (p.includes('screenscape')) {
-        const query = isTv ? `tmdb=${tmdbId}&s=${s}&e=${e}` : `tmdb=${tmdbId}`;
-        let url = `https://screenscape.me/embed?${query}&cb=${cb}&autoplay=true&primarycolor=e50914`;
-        if (progressInt > 0) url += `&startAt=${progressInt}&progress=${progressInt}`;
-        return url;
-    }
-    if (p.includes('cinesrc')) {
-        const embedPath = isTv ? `/embed/tv/${tmdbId}?s=${s}&e=${e}` : `/embed/movie/${tmdbId}`;
-        let url = `https://cinesrc.st${embedPath}${isTv ? '&' : '?'}color=%23e50914&autoplay=true&autoskip=true`;
-        if (progressInt > 0) url += `&seek=${progressInt}`;
-        return url;
-    }
-    if (p.includes('zxcstream') || p.includes('zxc')) {
-        const embedPath = isTv ? `/player/tv/${tmdbId}/${s}/${e}` : `/player/movie/${tmdbId}`;
-        let url = `https://player.zxcstream.xyz${embedPath}?cb=${cb}`;
-        if (progressInt > 0) url += `&startAt=${progressInt}&progress=${progressInt}`;
-        return url;
-    }
-    if (p.includes('smashy')) {
-        const embedPath = isTv ? `/tv/${tmdbId}?s=${s}&e=${e}` : `/movie/${tmdbId}`;
-        return `https://player.smashy.stream${embedPath}?cb=${cb}`;
+    const adapter = getAdapter(p)
+    if (adapter) {
+        return adapter.buildUrl({ tmdbId, type: type as any, season: s, episode: e }, progressInt, cb)
     }
 
-    // Default Fallback
-    const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`;
-    return `https://peachify.top${embedPath}?cb=${cb}&autoPlay=true&accent=e50914&cast=hide&pip=hide`;
+    const embedPath = isTv ? `/embed/tv/${tmdbId}/${s}/${e}` : `/embed/movie/${tmdbId}`
+    return `https://peachify.top${embedPath}?cb=${cb}&autoPlay=true&accent=e50914`
 }
 
-// --- 3. CLEAN MODULAR COMPONENT LAYOUT ---
 interface VideoPlayerProps {
     tmdbId: number
     type?: "movie" | "tv"
@@ -334,6 +206,7 @@ interface VideoPlayerProps {
     mediaTitle?: string
     posterPath?: string
     backdropPath?: string
+    onClose?: () => void
 }
 
 export function VideoPlayer({
@@ -347,14 +220,20 @@ export function VideoPlayer({
     mediaTitle,
     posterPath,
     backdropPath,
+    onClose,
 }: VideoPlayerProps) {
     const [embedUrl, setEmbedUrl] = useState<string | null>(null)
+    const [edgeUrl, setEdgeUrl] = useState<string | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const [sessionId, setSessionId] = useState<string | null>(null)
+    const [mappleCookie, setMappleCookie] = useState<string>('')
+    const [resumeTime, setResumeTime] = useState(0)
+    const [resolvedSubtitles, setResolvedSubtitles] = useState<{ url: string; lang: string; label: string }[]>([])
+    const [resolvedServers, setResolvedServers] = useState<{ id: string; name: string; url: string }[]>([])
+    const sessionResumedRef = useRef(false)
     const containerRef = useRef<HTMLDivElement>(null)
 
-    // Consolidated State Reference to prevent stale closure bugs & memory leaks
     const stateRef = useRef({
         sessionId: null as string | null,
         currentTime: 0,
@@ -362,32 +241,41 @@ export function VideoPlayer({
         lastProgressUpdate: 0,
         hasConfirmedPlayback: false,
         nativeEpisodeAdvance: false,
-        blobUrl: null as string | null
-    });
+    })
 
-    const { addToContinueWatching } = useUserContent();
+    const { addToContinueWatching } = useUserContent()
 
-    // Sync active session ID to ref
     useEffect(() => {
-        stateRef.current.sessionId = sessionId;
-    }, [sessionId]);
+        stateRef.current.sessionId = sessionId
+    }, [sessionId])
 
-    // Reset playback stats on prop changes
     useEffect(() => {
-        stateRef.current.hasConfirmedPlayback = false;
-        stateRef.current.currentTime = 0;
-        stateRef.current.duration = 0;
-        stateRef.current.lastProgressUpdate = 0;
-    }, [provider, refreshKey, season, episode]);
+        stateRef.current.hasConfirmedPlayback = false
+        stateRef.current.currentTime = 0
+        stateRef.current.duration = 0
+        stateRef.current.lastProgressUpdate = 0
+    }, [provider, refreshKey, season, episode])
 
-    const syncProgress = (time: number, duration: number) => {
-        const currentSession = stateRef.current.sessionId;
-        const currentT = Math.floor(time);
-        const totalD = Math.floor(duration);
+    const isHls = useMemo(() => isDirectSource(provider), [provider])
+    const nativeAvailable = useMemo(() => canUseNativePlayer(), [])
+    const launchedForRef = useRef<string | null>(null)
+    const urlResolvedAtRef = useRef<number>(0)
 
-        const completionPercentage = totalD > 0 ? Math.min((currentT / totalD) * 100, 100) : 0;
+    const finalUrl = useMemo(() => {
+        if (!embedUrl) return ""
+        if (isHls) return embedUrl
+        const p = Math.floor(resumeTime)
+        if (p > 0 && !embedUrl.includes('startAt=') && !embedUrl.includes('progress=')) {
+            const sep = embedUrl.includes('?') ? '&' : '?'
+            return `${embedUrl}${sep}startAt=${p}&progress=${p}`
+        }
+        return embedUrl
+    }, [embedUrl, isHls, resumeTime])
 
-        // 1. Instant Local Save (0ms Latency)
+    // Progress Synchronization with Debouncing
+    const syncProgress = useCallback((currentTime: number, duration: number) => {
+        if (!stateRef.current.sessionId) return
+
         addToContinueWatching({
             id: tmdbId,
             type,
@@ -396,103 +284,67 @@ export function VideoPlayer({
             backdropPath,
             season,
             episode,
-            watched_duration: currentT,
-            total_duration: totalD,
-            completion_percentage: completionPercentage
-        });
+            watched_duration: Math.floor(currentTime),
+            total_duration: Math.floor(duration),
+            last_watched: new Date().toISOString()
+        })
 
-        if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('watch-progress-updated', {
-                detail: {
-                    mediaId: tmdbId.toString(),
-                    progress: currentT,
-                    duration: totalD,
-                    completionPercentage
-                }
-            }));
-        }
+        const payload = JSON.stringify({
+            currentTime: Math.floor(currentTime),
+            totalDuration: Math.floor(duration)
+        })
 
-        // 2. Debounced Backend Cloud Sync (Every 5 Seconds)
-        if (currentSession) {
-            const now = Date.now();
-            if (now - stateRef.current.lastProgressUpdate >= 5000) {
-                stateRef.current.lastProgressUpdate = now;
-                api.put(`/v1/user/session/${currentSession}/progress`, {
-                    currentTime: currentT,
-                    totalDuration: totalD
-                }).catch(() => {});
-            }
-        }
-    };
+        const deviceId = getDeviceIdSync()
+        const endpointUrl = `${getApiBaseUrl()}/v1/user/session/${stateRef.current.sessionId}/progress`
 
-    // Seek Delta Coordinator (Double-Tap 10s Rewind & Fast-Forward)
-    useEffect(() => {
-        const handleSeekDelta = (e: Event) => {
-            const customEvt = e as CustomEvent;
-            const delta = customEvt.detail?.delta || 0;
-            if (!delta) return;
+        supabase.auth.getSession().then(({ data }) => {
+            const token = data.session?.access_token
+            fetch(endpointUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+                    ...(deviceId ? { 'x-hp-device-id': deviceId } : {})
+                },
+                body: payload,
+                keepalive: true
+            }).catch(() => {})
+        }).catch(() => {})
+    }, [addToContinueWatching, tmdbId, type, mediaTitle, posterPath, backdropPath, season, episode])
 
-            stateRef.current.currentTime = Math.max(0, stateRef.current.currentTime + delta);
-
-            if (containerRef.current) {
-                const iframes = containerRef.current.querySelectorAll('iframe');
-                iframes.forEach(frame => {
-                    try {
-                        frame.contentWindow?.postMessage({
-                            type: 'HPRIME_PLAYER_SEEK_DELTA',
-                            delta
-                        }, '*');
-                    } catch {}
-                });
-            }
-        };
-
-        window.addEventListener('hprime-seek-delta', handleSeekDelta);
-        return () => window.removeEventListener('hprime-seek-delta', handleSeekDelta);
-    }, []);
-
-    // Global Message Handler Coordinator
+    // Global Window Message Handler
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {
-            if (event.data?.source === 'hprime_player_shield') {
-                if (event.data?.type === 'HPRIME_FULLSCREEN_TOGGLE') {
-                    if (event.data.isFullscreen && containerRef.current && !document.fullscreenElement) {
-                        containerRef.current.requestFullscreen().catch(() => {});
-                    }
-                } else if (event.data?.type === 'HPRIME_PLAYER_INTERACT') {
-                    if (typeof window !== 'undefined') {
-                        window.dispatchEvent(new CustomEvent('hprime-player-interact'));
-                    }
-                }
-            }
-
-            const parsed = parseProviderMessage(event.origin, event.data, tmdbId);
-            if (!parsed) return;
+            const parsed = parseProviderMessage(event.origin, event.data, tmdbId)
+            if (!parsed) return
 
             if (typeof parsed.currentTime === 'number' && !isNaN(parsed.currentTime)) {
-                stateRef.current.currentTime = parsed.currentTime;
+                stateRef.current.currentTime = parsed.currentTime
 
                 if (parsed.currentTime > 0 && !stateRef.current.hasConfirmedPlayback) {
-                    stateRef.current.hasConfirmedPlayback = true;
+                    stateRef.current.hasConfirmedPlayback = true
                     if (import.meta.env.VITE_POSTHOG_KEY && typeof window !== 'undefined') {
                         posthog.capture('Playback Confirmed', {
                             provider,
                             media_title: mediaTitle,
                             tmdb_id: tmdbId,
-                            media_type: type
-                        });
+                            media_type: type,
+                            season,
+                            episode,
+                        })
                     }
                 }
             }
 
             if (typeof parsed.duration === 'number' && !isNaN(parsed.duration)) {
-                stateRef.current.duration = parsed.duration;
+                stateRef.current.duration = parsed.duration
             }
 
             if (parsed.genericError) {
-                console.error(`Provider error caught via postMessage:`, parsed.genericError);
+                console.error(`Provider error caught via postMessage:`, parsed.genericError)
+                setError(typeof parsed.genericError === 'string' ? parsed.genericError : 'Stream error')
                 if (import.meta.env.VITE_POSTHOG_KEY && typeof window !== 'undefined') {
-                    posthog.capture('Playback Failed', {
+                    posthog.capture('Playback Error', {
                         error_message: parsed.genericError,
                         provider,
                         media_title: mediaTitle,
@@ -501,106 +353,77 @@ export function VideoPlayer({
                         episode,
                         type,
                         source: 'provider_postmessage'
-                    });
+                    })
                 }
             }
 
             if (parsed.currentTime && parsed.duration && stateRef.current.sessionId) {
-                const now = Date.now();
+                const now = Date.now()
                 if (now - stateRef.current.lastProgressUpdate > 10000) {
-                    stateRef.current.lastProgressUpdate = now;
-                    syncProgress(parsed.currentTime, parsed.duration);
+                    stateRef.current.lastProgressUpdate = now
+                    syncProgress(parsed.currentTime, parsed.duration)
                 }
             }
-        };
-
-        window.addEventListener('message', handleMessage);
-        return () => {
-            window.removeEventListener('message', handleMessage);
-
-            // Resilient unmount tracking fallback using fetch keepalive with auth header
-            const { sessionId: finalSession, currentTime: finalTime, duration: finalDur } = stateRef.current;
-            if (finalSession && finalTime > 0) {
-                const payload = JSON.stringify({
-                    currentTime: Math.floor(finalTime),
-                    totalDuration: Math.floor(finalDur)
-                });
-
-                const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-                const endpointUrl = `${apiBase}/v1/user/session/${finalSession}/progress`;
-
-                const deviceId = getDeviceIdSync();
-                supabase.auth.getSession().then(({ data }) => {
-                    const token = data.session?.access_token;
-                    fetch(endpointUrl, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-                            ...(deviceId ? { 'x-hp-device-id': deviceId } : {})
-                        },
-                        body: payload,
-                        keepalive: true
-                    }).catch(() => {});
-                }).catch(() => {});
-            }
-        };
-    }, [season, episode, onEpisodeChange, tmdbId, type, provider, mediaTitle]);
-
-    // Stream Setup & Fetch Lifecycle
-    useEffect(() => {
-        if (stateRef.current.nativeEpisodeAdvance) {
-            stateRef.current.nativeEpisodeAdvance = false;
-
-            const derivedContentId = type === 'tv' ? `${tmdbId}-${season}-${episode}` : `${tmdbId}`;
-            api.post('/v1/user/session/start', {
-                contentId: derivedContentId,
-                contentType: type,
-                initialProgress: 0,
-                title: mediaTitle,
-                posterPath,
-                backdropPath,
-            }).then(sessResp => {
-                if (sessResp.data?.success) {
-                    setSessionId(sessResp.data.data.id);
-                    addToContinueWatching({
-                        id: tmdbId,
-                        type,
-                        title: mediaTitle,
-                        posterPath,
-                        backdropPath,
-                        season,
-                        episode,
-                        watched_duration: 0,
-                        completion_percentage: 0
-                    });
-                }
-            }).catch(err => console.warn("Failed to start session on auto-advance:", err));
-
-            return;
         }
 
-        let isMounted = true;
+        window.addEventListener('message', handleMessage)
+        return () => {
+            window.removeEventListener('message', handleMessage)
+        }
+    }, [season, episode, onEpisodeChange, tmdbId, type, provider, mediaTitle, syncProgress])
 
-        const initializeStream = () => {
+    // Load media & start server session
+    useEffect(() => {
+        let isMounted = true
+        setEmbedUrl(null)
+        setEdgeUrl(null)
+        setError(null)
+        launchedForRef.current = null
+
+        const loadMedia = async () => {
             if (type === 'tv' && (!season || !episode)) {
-                setError("Season and episode required");
-                setIsLoading(false);
-                return;
+                setError("Season and episode required")
+                setIsLoading(false)
+                return
             }
 
-            setError(null);
+            setError(null)
+            const resolver = getDirectResolver(provider)
 
-            // 1. Compute embed URL SYNCHRONOUSLY (0–10ms JS time)
-            const cb = Math.floor(Math.random() * 10000000);
-            const streamUrl = getProviderUrl(provider, tmdbId, type, season, episode, cb, 0);
+            if (resolver) {
+                setIsLoading(true)
+                resolver.resolve({
+                    tmdbId,
+                    type,
+                    season,
+                    episode,
+                    title: mediaTitle,
+                }).then(res => {
+                    if (isMounted) {
+                        setEmbedUrl(res.url)
+                        urlResolvedAtRef.current = Date.now()
+                        if (res.cookie) setMappleCookie(res.cookie)
+                        if (res.edgeUrl) setEdgeUrl(res.edgeUrl)
+                        if (res.subtitles) setResolvedSubtitles(res.subtitles)
+                        if (res.availableServers) setResolvedServers(res.availableServers)
+                        setIsLoading(false)
+                    }
+                }).catch(err => {
+                    console.warn(`${resolver.name} stream resolution failed:`, err)
+                    if (!isMounted) return
+                    const errMsg = (err && (err.message || err.error)) || `${resolver.name} unavailable`
+                    setError(errMsg)
+                    setIsLoading(false)
+                })
+            } else {
+                const cb = Math.floor(Math.random() * 10000000)
+                const streamUrl = getProviderUrl(provider, tmdbId, type, season, episode, cb, 0)
+                setEmbedUrl(streamUrl)
+                setIsLoading(false)
+            }
 
-            // 2. Set embed URL IMMEDIATELY to trigger iframe navigation without waiting for network
-            setEmbedUrl(streamUrl);
-            setIsLoading(false);
-
-            // 3. Non-blocking background session start & continuation tracking
-            const derivedContentId = type === 'tv' ? `${tmdbId}-${season}-${episode}` : `${tmdbId}`;
+            // Start backend user session
+            const derivedContentId = type === 'tv' ? `${tmdbId}-${season}-${episode}` : `${tmdbId}`
             api.post('/v1/user/session/start', {
                 contentId: derivedContentId,
                 contentType: type,
@@ -609,108 +432,100 @@ export function VideoPlayer({
                 posterPath,
                 backdropPath,
             }).then(sessResp => {
-                if (isMounted && sessResp.data?.success) {
-                    const newSessId = sessResp.data.data.id;
-                    setSessionId(newSessId);
-                    stateRef.current.sessionId = newSessId;
-
-                    const lastProgress = sessResp.data.data.lastProgress || 0;
-                    addToContinueWatching({
-                        id: tmdbId,
-                        type,
-                        title: mediaTitle,
-                        posterPath,
-                        backdropPath,
-                        season,
-                        episode,
-                        watched_duration: lastProgress,
-                        completion_percentage: 0
-                    });
+                if (sessResp.data?.success && isMounted) {
+                    setSessionId(sessResp.data.data.id)
                 }
-            }).catch(sessErr => {
-                console.warn("Background session start deferred:", sessErr);
-            });
-        };
+            }).catch(() => {})
+        }
 
-        initializeStream();
+        loadMedia()
+
+        // Telemetry
+        if (import.meta.env.VITE_POSTHOG_KEY && typeof window !== 'undefined') {
+            posthog.capture('Playback Started', {
+                provider,
+                media_title: mediaTitle,
+                tmdb_id: tmdbId,
+                media_type: type,
+                season,
+                episode,
+                is_direct_hls: isHls,
+            })
+        }
 
         return () => {
-            isMounted = false;
-        };
-    }, [tmdbId, type, season, episode, provider, refreshKey]);
-
-    // Unified Activity Tracking
-    useEffect(() => {
-        if (!tmdbId || !embedUrl) return;
-
-        const contentId = type === 'tv' ? `${tmdbId}-S${season}E${episode}` : tmdbId.toString();
-
-        traceAction('Watching Content', {
-            content_id: contentId,
-            content_type: type,
-            provider
-        });
-
-        return () => {
-            api.post('/v1/user/sync-session', {
-                path: window.location.pathname,
-                action: 'Stopped Watching',
-                metadata: {
-                    content_id: contentId,
-                    content_type: type
-                }
-            }).catch(err => console.error("Failed to log stop watching", err));
-        };
-    }, [embedUrl, tmdbId, type, season, episode, provider]);
-
-    // Handle Screen Orientation upon Fullscreen exit
-    useEffect(() => {
-        const handleFullscreenChange = () => {
-            const isFullscreen = !!(
-                document.fullscreenElement ||
-                (document as any).webkitFullscreenElement ||
-                (document as any).mozFullScreenElement ||
-                (document as any).msFullscreenElement
-            );
-
-            if (!isFullscreen) {
-                try {
-                    if (window.screen && window.screen.orientation) {
-                        window.screen.orientation.unlock();
-                        if (isPhoneDevice()) {
-                            (window.screen.orientation as any).lock("portrait").catch(() => {});
-                        }
-                    }
-                } catch (error) {
-                    console.warn("Could not manage screen orientation on fullscreen exit", error);
-                }
-            }
-        };
-
-        const events = ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"];
-        events.forEach(event => document.addEventListener(event, handleFullscreenChange));
-
-        return () => {
-            events.forEach(event => document.removeEventListener(event, handleFullscreenChange));
-        };
-    }, []);
-
-    const finalUrl = useMemo(() => embedUrl || "", [embedUrl]);
+            isMounted = false
+        }
+    }, [tmdbId, type, season, episode, provider, refreshKey, mediaTitle, posterPath, backdropPath, isHls])
 
     if (isLoading) {
         return (
-            <div className="w-full h-full bg-black pointer-events-none" />
+            <div className="relative w-full h-full bg-black flex flex-col items-center justify-center overflow-hidden p-6 select-none">
+                <AnimatedHPrimeLogo className="h-12 w-auto animate-pulse" />
+                <p className="text-white/60 text-xs font-medium mt-3">Connecting to {provider.toUpperCase()}...</p>
+            </div>
         )
     }
 
     if (error || !embedUrl) {
         return (
-            <div className="flex aspect-video w-full items-center justify-center bg-black rounded-lg p-4 border border-white/10">
-                <Alert variant="destructive" className="max-w-md bg-red-900/20 border-red-900/50">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription><div className="text-white/80">{error || "No stream URL found"}</div></AlertDescription>
-                </Alert>
+            <div className="relative w-full h-full bg-black flex flex-col items-center justify-center overflow-hidden p-6 select-none">
+                {posterPath && (
+                    <img
+                        src={posterPath}
+                        alt=""
+                        className="absolute inset-0 w-full h-full object-cover opacity-20 blur-2xl scale-110 pointer-events-none"
+                    />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/95 pointer-events-none" />
+
+                <div className="relative z-10 flex flex-col items-center gap-4 max-w-sm text-center animate-in fade-in zoom-in-95 duration-200">
+                    <AnimatedHPrimeLogo className="h-10 w-auto opacity-70" />
+
+                    <div className="flex flex-col items-center gap-1">
+                        <h3 className="text-white font-bold text-base">Stream Unavailable on {provider.toUpperCase()}</h3>
+                        <p className="text-white/50 text-xs leading-relaxed">
+                            {error || "The selected mirror could not deliver this stream. Please tap the Server button above to switch mirrors."}
+                        </p>
+                    </div>
+
+                    <div className="flex items-center gap-3 mt-2">
+                        {onClose && (
+                            <button
+                                onClick={onClose}
+                                className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white/80 hover:text-white text-xs font-semibold border border-white/10 transition-transform active:scale-95 cursor-pointer"
+                            >
+                                Close
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    if (isHls) {
+        return (
+            <div
+                ref={containerRef}
+                className="group absolute inset-0 bg-black flex items-center justify-center m-0 p-0 overflow-hidden w-full h-full"
+                style={{ contain: 'strict', transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
+            >
+                {nativeAvailable ? null : (
+                    <NativeHlsPlayer
+                        src={finalUrl}
+                        cookie={mappleCookie}
+                        edgeUrl={edgeUrl || undefined}
+                        title={mediaTitle}
+                        poster={posterPath}
+                        initialTime={resumeTime}
+                        onFatalError={(reason) => setError(reason)}
+                        onPlaybackConfirmed={() => {
+                            if (stateRef.current.hasConfirmedPlayback) return
+                            stateRef.current.hasConfirmedPlayback = true
+                        }}
+                    />
+                )}
             </div>
         )
     }
@@ -719,11 +534,7 @@ export function VideoPlayer({
         <div
             ref={containerRef}
             className="group absolute inset-0 bg-black flex items-center justify-center m-0 p-0 overflow-hidden w-full h-full"
-            style={{
-                contain: 'strict',
-                transform: 'translateZ(0)',
-                backfaceVisibility: 'hidden'
-            }}
+            style={{ contain: 'strict', transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
         >
             <iframe
                 key={`${refreshKey}-${provider}`}

@@ -2,14 +2,14 @@ import React, { useMemo, useState, useEffect, useRef } from "react"
 import { MediaItem, MediaType, getMediaTitle, isMovie } from "@/types/media"
 import { Movie } from "@/types/movie"
 import { TVShow } from "@/types/tv"
-import { getTmdbImage, getContentWorkerUrl } from "@/lib/image-utils"
+import { getContentWorkerUrl } from "@/lib/image-utils"
 import { HeroSkeleton } from "@/components/skeletons/hero-skeleton"
 import { HeroMyListButton } from "@/components/hero-my-list-button"
 import { HeroShareButton } from "@/components/hero-share-button"
 import { useMediaModal } from "@/components/media-modal-provider"
 import { api } from "@/lib/api"
-import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
-import { BlueprintFrame } from "@/components/ui/decor-icon"
+import { MediaMetadataCluster } from "@/components/molecules/media-metadata-cluster"
+import { Button } from "@/components/atoms/button"
 import { Play } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { haptics } from "@/lib/haptics"
@@ -25,7 +25,6 @@ interface HeroHeaderProps {
 export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPlay }: HeroHeaderProps) {
     const modal = useMediaModal()
     const [dynamicLogo, setDynamicLogo] = useState<string | null>(null)
-    const [currentImageIndex, setCurrentImageIndex] = useState(0)
     
     // Add load state for images
     const [isBackdropLoaded, setIsBackdropLoaded] = useState(false)
@@ -167,7 +166,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                                     haptics.light()
                                     modal.openModal(media.id, type === 'tv' ? 'tv' : 'movie')
                                 }}
-                                className="relative min-h-[38px] sm:min-h-[50px] md:min-h-[68px] lg:min-h-[84px] landscape:min-h-[44px] flex items-end w-full animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100 fill-mode-both cursor-pointer active:scale-[0.97] transition-transform duration-150 ease-out active:opacity-90 select-none"
+                                className="relative min-h-[38px] sm:min-h-[50px] md:min-h-[68px] lg:min-h-[84px] landscape:min-h-[44px] flex items-end w-full animate-in fade-in slide-in-from-bottom-2 duration-200 ease-out fill-mode-both cursor-pointer active:scale-[0.97] transition-transform duration-120 ease-out active:opacity-90 select-none"
                             >
                                 {activeLogoUrl && !isLogoError ? (
                                     <img
@@ -177,7 +176,7 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                                         onLoad={() => setIsLogoLoaded(true)}
                                         onError={() => setIsLogoError(true)}
                                         className={cn(
-                                            "object-contain object-left drop-shadow-2xl w-auto max-w-[170px] sm:max-w-[220px] md:max-w-[300px] lg:max-w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px] landscape:h-[44px] landscape:max-w-[220px] transition-opacity duration-500 ease-out pointer-events-none",
+                                            "object-contain object-left drop-shadow-2xl w-auto max-w-[170px] sm:max-w-[220px] md:max-w-[300px] lg:max-w-[380px] h-[38px] sm:h-[50px] md:h-[68px] lg:h-[84px] landscape:h-[44px] landscape:max-w-[220px] transition-opacity duration-200 ease-out pointer-events-none",
                                             isLogoLoaded ? "opacity-100" : "opacity-0"
                                         )}
                                     />
@@ -185,81 +184,34 @@ export function HeroHeader({ media, type, isLoading, showPlayButton = true, onPl
                             </div>
 
                             {/* Metadata row */}
-                            <div className="flex flex-row items-center gap-2.5 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-200 fill-mode-both">
-                                {year && (
-                                    <AppleSquirclePanel
-                                        radius={10}
-                                        bgColor="rgba(255, 255, 255, 0.1)"
-                                        strokeWidth={0}
-                                        className="backdrop-blur-md select-none shrink-0"
-                                    >
-                                        <div className="px-3 py-1 text-[11px] sm:text-[12px] text-white/90 font-bold font-mono">
-                                            {year}
-                                        </div>
-                                    </AppleSquirclePanel>
-                                )}
-                                {rating && (
-                                    <AppleSquirclePanel
-                                        radius={10}
-                                        bgColor="rgba(245, 158, 11, 0.15)"
-                                        strokeWidth={0}
-                                        className="backdrop-blur-md select-none shrink-0"
-                                    >
-                                        <div className="flex flex-row items-center gap-1 px-3 py-1 text-[11px] sm:text-[12px] text-amber-400 font-bold">
-                                            <svg className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" viewBox="0 0 24 24">
-                                                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-                                            </svg>
-                                            <span>{rating}</span>
-                                        </div>
-                                    </AppleSquirclePanel>
-                                )}
-                                <AppleSquirclePanel
-                                    radius={10}
-                                    bgColor="rgba(255, 255, 255, 0.1)"
-                                    strokeWidth={0}
-                                    className="backdrop-blur-md select-none shrink-0"
-                                >
-                                    <div className="px-3 py-1 text-[11px] sm:text-[12px] text-white/80 font-bold">
-                                        HD
-                                    </div>
-                                </AppleSquirclePanel>
+                            <div className="animate-in fade-in slide-in-from-bottom-2 duration-200 delay-75 ease-out fill-mode-both">
+                                <MediaMetadataCluster year={year} rating={rating} quality="4K HDR" />
                             </div>
 
                             {/* Blurb */}
-                            <p className="text-[12px] sm:text-[13px] md:text-[14px] leading-relaxed text-white/75 text-left line-clamp-2 animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-300 fill-mode-both max-w-[520px] landscape:line-clamp-2 landscape:max-w-lg">
+                            <p className="text-[12px] sm:text-[13px] md:text-[14px] leading-relaxed text-white/75 text-left line-clamp-2 animate-in fade-in slide-in-from-bottom-2 duration-200 delay-100 ease-out fill-mode-both max-w-[520px] landscape:line-clamp-2 landscape:max-w-lg">
                                 {overview}
                             </p>
 
                             {/* Actions */}
-                            <div className="flex items-center gap-3 w-full animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-400 fill-mode-both pt-1">
+                            <div className="flex items-center gap-3 w-full animate-in fade-in slide-in-from-bottom-2 duration-200 delay-150 ease-out fill-mode-both pt-1">
                                 {showPlayButton && (
-                                    <AppleSquirclePanel
-                                        radius={16}
-                                        bgColor="#dc2626"
-                                        strokeWidth={0}
-                                        className="h-11 px-6 flex items-center justify-center gap-2.5 transition-transform duration-100 ease-out hover:bg-red-500 active:scale-[0.95] shadow-lg shadow-red-600/30 cursor-pointer shrink-0"
+                                    <Button
+                                        variant="primary"
+                                        size="lg"
+                                        leftIcon={<Play className="w-4 h-4 fill-current" />}
+                                        onClick={() => {
+                                            if (onPlay) {
+                                                onPlay()
+                                            } else {
+                                                modal.openModal(media.id, type === 'tv' ? 'tv' : 'movie')
+                                            }
+                                        }}
+                                        className="uppercase tracking-wide font-extrabold text-xs sm:text-sm px-6 h-11"
                                     >
-                                        <button
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.preventDefault()
-                                                haptics.medium()
-                                                if (onPlay) {
-                                                    onPlay()
-                                                } else {
-                                                    modal.openModal(media.id, type === 'tv' ? 'tv' : 'movie')
-                                                }
-                                            }}
-                                            className="w-full h-full flex items-center justify-center gap-2.5 cursor-pointer"
-                                        >
-                                            <Play className="w-4 h-4 fill-white text-white" />
-                                            <span className="font-extrabold tracking-wide uppercase text-xs text-white">
-                                                {onPlay ? "Play Now" : "Watch Now"}
-                                            </span>
-                                        </button>
-                                    </AppleSquirclePanel>
+                                        {onPlay ? "Play Now" : "Watch Now"}
+                                    </Button>
                                 )}
-
                                 <HeroMyListButton
                                     id={media.id}
                                     type={type === 'tv' ? 'tv' : 'movie'}

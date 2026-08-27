@@ -2,6 +2,8 @@
 
 import React, { Component, ErrorInfo, ReactNode } from "react"
 import { AlertTriangle, RefreshCw } from "lucide-react"
+import { Button } from "@/components/atoms/button"
+import { SquircleCard } from "@/components/atoms/squircle-card"
 
 interface Props {
   children: ReactNode
@@ -39,24 +41,31 @@ export class PlayerErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="w-full h-full min-h-[300px] flex flex-col items-center justify-center p-6 bg-zinc-950/90 text-center border border-white/10 rounded-2xl backdrop-blur-md">
-          <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4 text-red-400">
-            <AlertTriangle className="w-6 h-6" />
-          </div>
-          <h3 className="text-lg font-bold text-white mb-1">
-            {this.props.fallbackTitle || "Playback Error"}
-          </h3>
-          <p className="text-xs text-zinc-400 max-w-sm mb-6 leading-relaxed">
-            {this.props.fallbackMessage || "An unexpected error occurred while loading this video stream."}
-          </p>
-          <button
-            type="button"
-            onClick={this.handleRetry}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-zinc-100 text-black text-xs font-semibold shadow-md active:scale-95 transition-all cursor-pointer border-none"
+        <div className="w-full h-full min-h-[300px] flex items-center justify-center p-4">
+          <SquircleCard
+            variant="elevated"
+            radius="xl"
+            className="w-full max-w-sm p-6 flex flex-col items-center justify-center text-center bg-[#141418]/95 border-white/[0.12] shadow-2xl"
           >
-            <RefreshCw className="w-4 h-4" />
-            <span>Try Reloading Stream</span>
-          </button>
+            <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-3 text-red-400">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-white mb-1">
+              {this.props.fallbackTitle || "Playback Unavailable"}
+            </h3>
+            <p className="text-xs text-white/50 max-w-xs mb-5 leading-relaxed">
+              {this.props.fallbackMessage || "An unexpected error occurred. Please try again."}
+            </p>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={this.handleRetry}
+              leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+              className="font-bold"
+            >
+              Try Again
+            </Button>
+          </SquircleCard>
         </div>
       )
     }

@@ -5,8 +5,7 @@ import { Share2, Check } from "lucide-react"
 import { sileo } from "@/lib/custom-toast"
 import { cn } from "@/lib/utils"
 import { encodeShareToken } from "@/lib/obfuscation"
-import { haptics } from "@/lib/haptics"
-import { AppleSquirclePanel } from "@/components/ui/apple-squircle-panel"
+import { Button } from "@/components/atoms/button"
 
 interface HeroShareButtonProps {
     id: string | number
@@ -21,7 +20,6 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
     const handleShare = async (e: React.MouseEvent) => {
         e.preventDefault()
         e.stopPropagation()
-        haptics.light()
 
         const token = encodeShareToken(Number(id), type)
         const shareUrl = `${window.location.origin}/?s=${token}`
@@ -71,28 +69,18 @@ export function HeroShareButton({ id, type, title, className }: HeroShareButtonP
     }
 
     return (
-        <AppleSquirclePanel
-            radius={14}
-            bgColor="rgba(255, 255, 255, 0.1)"
-            strokeWidth={0}
-            className={cn(
-                "h-11 w-11 flex items-center justify-center backdrop-blur-md text-white cursor-pointer select-none transition-transform duration-100 ease-out hover:bg-white/20 active:scale-[0.95] shadow-md shrink-0",
-                className
-            )}
+        <Button
+            variant="glass"
+            size="icon"
+            onClick={handleShare}
+            className={cn("h-11 w-11 shrink-0 rounded-xl", className)}
+            title="Share"
         >
-            <button
-                type="button"
-                onClick={handleShare}
-                className="w-full h-full flex items-center justify-center cursor-pointer"
-                title="Share"
-            >
-                {copied ? (
-                    <Check className="size-5 text-emerald-400 animate-in zoom-in-75 duration-200" />
-                ) : (
-                    <Share2 className="size-5 text-white/90" />
-                )}
-                <span className="sr-only">Share</span>
-            </button>
-        </AppleSquirclePanel>
+            {copied ? (
+                <Check className="size-5 text-emerald-400 animate-in fade-in zoom-in-95 duration-150 ease-out" />
+            ) : (
+                <Share2 className="size-5 text-white/90" />
+            )}
+        </Button>
     )
 }

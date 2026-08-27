@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; frame-src 'self' https: http: blob:; object-src 'none';" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https: wss: data: blob:; frame-src 'self' https: blob:; object-src 'none'; base-uri 'self';" />
     <title>HPRIME — Stream 4K Movies, Trending TV Series & Cinema Hub</title>
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -77,8 +77,21 @@
         }
       }
     </script>
+    <script>
+      try {
+        if (typeof window !== 'undefined') {
+          window.Capacitor = window.Capacitor || {};
+          if (!window.Capacitor.triggerEvent) {
+            window.Capacitor.triggerEvent = function(e, t, d) {
+              if (typeof window.Capacitor.notifyListeners === 'function') {
+                window.Capacitor.notifyListeners(e, d);
+              }
+            };
+          }
+        }
+      } catch (e) {}
+    </script>
   </head>
-  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

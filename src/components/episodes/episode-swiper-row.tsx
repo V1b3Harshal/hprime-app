@@ -3,10 +3,9 @@
 import React, { useRef, useState, useEffect, useCallback, useMemo } from "react"
 import { Play } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { getTmdbImage } from "@/lib/image-utils"
 import { formatShortDate, isReleased as checkIsReleased, getAvailabilityDate } from "@/lib/date-utils"
 import { haptics } from "@/lib/haptics"
-
+import { SectionHeader } from "@/components/atoms/section-header"
 interface EpisodeSwiperRowProps {
     title: string
     episodes: any[]
@@ -76,19 +75,14 @@ export function EpisodeSwiperRow({
             behavior: "smooth"
         })
     }
-
     return (
         <div className="w-full mx-auto flex flex-col gap-1.5 md:gap-2 group/slider">
             {/* Title section - Matches SwiperRow design */}
             {title && (
-                <div className={cn(
-                    "w-full",
-                    !noPadding ? "px-2 sm:px-4 md:px-6 lg:px-8" : "px-1 sm:px-2 md:px-4"
-                )}>
-                    <h2 className="text-white flex items-center gap-3 group/title cursor-pointer w-fit leading-tight mb-0.5 text-base md:text-lg lg:text-xl font-semibold tracking-wide font-sans">
-                        {title}
-                    </h2>
-                </div>
+                <SectionHeader
+                    title={title}
+                    className={noPadding ? "px-4 sm:px-6 md:px-8 lg:px-12" : undefined}
+                />
             )}
 
             {/* Slider Container */}
@@ -98,7 +92,12 @@ export function EpisodeSwiperRow({
                     {/* Native Free Horizontal Scroll List */}
                     <div
                         ref={containerRef}
-                        className="w-full flex overflow-x-auto pb-3 md:pb-6 scrollbar-none [transform:translateZ(0)] px-[0.25rem] gap-[0.5rem] md:gap-[0.75rem] lg:gap-[1rem]"
+                        className={cn(
+                            "w-full flex overflow-x-auto pb-3 md:pb-6 scrollbar-none snap-x snap-mandatory overscroll-x-contain [transform:translateZ(0)]",
+                            "gap-3 sm:gap-4 md:gap-5",
+                            "px-4 sm:px-6 md:px-8 lg:px-12",
+                            "scroll-pl-4 sm:scroll-pl-6 md:scroll-pl-8 lg:scroll-pl-12"
+                        )}
                         onScroll={checkScroll}
                     >
                         {isLoadingSeason ? (
@@ -184,113 +183,36 @@ function EpisodeCardWrapper({ episode, isLastWatched, historyItem, selectedSeaso
         <div
             onClick={released ? onClick : undefined}
             className={cn(
-                "group relative w-full aspect-video transition-all duration-300 cursor-pointer overflow-visible select-none",
+                "group relative w-full aspect-video transition-[opacity,transform] duration-150 ease-out cursor-pointer overflow-visible select-none active:scale-[0.98] transform-gpu",
                 released ? "opacity-100" : "opacity-50 cursor-not-allowed"
             )}
         >
-            {/* Fallback Linear Gradient defined once */}
-            <svg className="absolute w-0 h-0" aria-hidden="true">
-                <defs>
-                    <linearGradient id="fallback-grad-episode" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#1e1e1e" />
-                        <stop offset="100%" stopColor="#2a2a2a" />
-                    </linearGradient>
-                </defs>
-            </svg>
-
-            {/* Mobile SVG Image with Landscape Squircle Clip (299x168) */}
-            <svg viewBox="0 0 299 168" className="block md:hidden w-full h-full select-none pointer-events-none absolute inset-0">
-                <defs>
-                    <clipPath id={`clip-mobile-${episode.id}`}>
-                        <path d="M 269.4 0 c 12.77 0 19.15 0 23.51 3.43 a 16 16 0 0 1 2.66 2.66 c 3.43 4.36 3.43 10.74 3.43 23.51 L 299 138.4 c 0 12.77 0 19.15 -3.43 23.51 a 16 16 0 0 1 -2.66 2.66 c -4.36 3.43 -10.74 3.43 -23.51 3.43 L 29.6 168 c -12.77 0 -19.15 0 -23.51 -3.43 a 16 16 0 0 1 -2.66 -2.66 c -3.43 -4.36 -3.43 -10.74 -3.43 -23.51 L 0 29.6 c 0 -12.77 0 -19.15 3.43 -23.51 a 16 16 0 0 1 2.66 -2.66 c 4.36 -3.43 10.74 -3.43 23.51 -3.43 Z" />
-                    </clipPath>
-                </defs>
+            {/* Episode Thumbnail Container with Hardware-Accelerated Curves */}
+            <div className="relative w-full h-full rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 shadow-md select-none transform-gpu [@media(hover:hover)_and_(pointer:fine)]:group-hover:border-white/20 transition-[border-color,box-shadow] duration-150 ease-out">
                 {episodeThumb ? (
-                    <image
-                        href={episodeThumb}
-                        width="299"
-                        height="168"
-                        preserveAspectRatio="xMidYMid slice"
-                        clipPath={`url(#clip-mobile-${episode.id})`}
-                        className="w-full h-full select-none pointer-events-none"
+                    <img
+                        src={episodeThumb}
+                        alt={episode.name}
+                        className="w-full h-full object-cover select-none pointer-events-none"
+                        loading="lazy"
+                        decoding="async"
+                        onError={() => {
+                            if (epImgIdx < epCandidateUrls.length - 1) {
+                                setEpImgIdx(prev => prev + 1)
+                            }
+                        }}
                     />
                 ) : (
-                    <rect width="299" height="168" fill="url(#fallback-grad-episode)" clipPath={`url(#clip-mobile-${episode.id})`} />
+                    <div className="w-full h-full bg-gradient-to-br from-[#1e1e1e] to-[#2a2a2a]" />
                 )}
                 {!released && (
-                    <rect width="299" height="168" fill="rgba(0, 0, 0, 0.65)" clipPath={`url(#clip-mobile-${episode.id})`} />
+                    <div className="absolute inset-0 bg-black/65 flex items-center justify-center">
+                        <span className="text-white/60 text-xs font-semibold px-2 py-1 bg-black/40 rounded-md">Unreleased</span>
+                    </div>
                 )}
-                <path
-                    fill="none"
-                    stroke="rgba(255, 255, 255, 0.08)"
-                    strokeWidth="4" 
-                    d="M 269.4 0 c 12.77 0 19.15 0 23.51 3.43 a 16 16 0 0 1 2.66 2.66 c 3.43 4.36 3.43 10.74 3.43 23.51 L 299 138.4 c 0 12.77 0 19.15 -3.43 23.51 a 16 16 0 0 1 -2.66 2.66 c -4.36 3.43 -10.74 3.43 -23.51 3.43 L 29.6 168 c -12.77 0 -19.15 0 -23.51 -3.43 a 16 16 0 0 1 -2.66 -2.66 c -3.43 -4.36 -3.43 -10.74 -3.43 -23.51 L 0 29.6 c 0 -12.77 0 -19.15 3.43 -23.51 a 16 16 0 0 1 2.66 -2.66 c 4.36 -3.43 10.74 -3.43 23.51 -3.43 Z"
-                    vectorEffect="non-scaling-stroke"
-                />
-            </svg>
-
-            {/* Tablet SVG Image with Landscape Squircle Clip (398x224) */}
-            <svg viewBox="0 0 398 224" className="hidden md:block lg:hidden w-full h-full select-none pointer-events-none absolute inset-0">
-                <defs>
-                    <clipPath id={`clip-tablet-${episode.id}`}>
-                        <path d="M 361 0 c 15.96 0 23.94 0 29.38 4.29 a 20 20 0 0 1 3.32 3.32 c 4.29 5.45 4.29 13.42 4.29 29.38 L 398 187 c 0 15.96 0 23.94 -4.29 29.38 a 20 20 0 0 1 -3.32 3.32 c -5.45 4.29 -13.42 4.29 -29.38 4.29 L 37 224 c -15.96 0 -23.94 0 -29.38 -4.29 a 20 20 0 0 1 -3.32 -3.32 c -4.29 -5.45 -4.29 -13.42 -4.29 -29.38 L 0 37 c 0 -15.96 0 -23.94 4.29 -29.38 a 20 20 0 0 1 3.32 -3.32 c 5.45 -4.29 13.42 -4.29 29.38 -4.29 Z" />
-                    </clipPath>
-                </defs>
-                {episodeThumb ? (
-                    <image
-                        href={episodeThumb}
-                        width="398"
-                        height="224"
-                        preserveAspectRatio="xMidYMid slice"
-                        clipPath={`url(#clip-tablet-${episode.id})`}
-                        className="w-full h-full select-none pointer-events-none"
-                    />
-                ) : (
-                    <rect width="398" height="224" fill="url(#fallback-grad-episode)" clipPath={`url(#clip-tablet-${episode.id})`} />
-                )}
-                {!released && (
-                    <rect width="398" height="224" fill="rgba(0, 0, 0, 0.65)" clipPath={`url(#clip-tablet-${episode.id})`} />
-                )}
-                <path
-                    fill="none"
-                    stroke="rgba(255, 255, 255, 0.08)"
-                    strokeWidth="4" 
-                    d="M 361 0 c 15.96 0 23.94 0 29.38 4.29 a 20 20 0 0 1 3.32 3.32 c 4.29 5.45 4.29 13.42 4.29 29.38 L 398 187 c 0 15.96 0 23.94 -4.29 29.38 a 20 20 0 0 1 -3.32 3.32 c -5.45 4.29 -13.42 4.29 -29.38 4.29 L 37 224 c -15.96 0 -23.94 0 -29.38 -4.29 a 20 20 0 0 1 -3.32 -3.32 c -4.29 -5.45 -4.29 -13.42 -4.29 -29.38 L 0 37 c 0 -15.96 0 -23.94 4.29 -29.38 a 20 20 0 0 1 3.32 -3.32 c 5.45 -4.29 13.42 -4.29 29.38 -4.29 Z"
-                    vectorEffect="non-scaling-stroke"
-                />
-            </svg>
-
-            {/* Desktop SVG Image with Landscape Squircle Clip (498x280) */}
-            <svg viewBox="0 0 498 280" className="hidden lg:block w-full h-full select-none pointer-events-none absolute inset-0">
-                <defs>
-                    <clipPath id={`clip-desktop-${episode.id}`}>
-                        <path d="M 449.9 0 c 20.74 0 31.12 0 38.2 5.58 a 26 26 0 0 1 4.32 4.32 c 5.58 7.08 5.58 17.45 5.58 38.2 L 498 231.9 c 0 20.74 0 31.12 -5.58 38.2 a 26 26 0 0 1 -4.32 4.32 c -7.08 5.58 -17.45 5.58 -38.2 5.58 L 48.1 280 c -20.74 0 -31.12 0 -38.2 -5.58 a 26 26 0 0 1 -4.32 -4.32 c -5.58 -7.08 -5.58 -17.45 -5.58 -38.2 L 0 48.1 c 0 -20.74 0 -31.12 5.58 -38.2 a 26 26 0 0 1 4.32 -4.32 c 7.08 -5.58 17.45 -5.58 38.2 -5.58 Z" />
-                    </clipPath>
-                </defs>
-                {episodeThumb ? (
-                    <image
-                        href={episodeThumb}
-                        width="498"
-                        height="280"
-                        preserveAspectRatio="xMidYMid slice"
-                        clipPath={`url(#clip-desktop-${episode.id})`}
-                        className="w-full h-full select-none pointer-events-none"
-                    />
-                ) : (
-                    <rect width="498" height="280" fill="url(#fallback-grad-episode)" clipPath={`url(#clip-desktop-${episode.id})`} />
-                )}
-                {!released && (
-                    <rect width="498" height="280" fill="rgba(0, 0, 0, 0.65)" clipPath={`url(#clip-desktop-${episode.id})`} />
-                )}
-                <path
-                    fill="none"
-                    stroke="rgba(255, 255, 255, 0.08)"
-                    strokeWidth="4" 
-                    d="M 449.9 0 c 20.74 0 31.12 0 38.2 5.58 a 26 26 0 0 1 4.32 4.32 c 5.58 7.08 5.58 17.45 5.58 38.2 L 498 231.9 c 0 20.74 0 31.12 -5.58 38.2 a 26 26 0 0 1 -4.32 4.32 c -7.08 5.58 -17.45 5.58 -38.2 5.58 L 48.1 280 c -20.74 0 -31.12 0 -38.2 -5.58 a 26 26 0 0 1 -4.32 -4.32 c -5.58 -7.08 -5.58 -17.45 -5.58 -38.2 L 0 48.1 c 0 -20.74 0 -31.12 5.58 -38.2 a 26 26 0 0 1 4.32 -4.32 c 7.08 -5.58 17.45 -5.58 38.2 -5.58 Z"
-                    vectorEffect="non-scaling-stroke"
-                />
-            </svg>
-
+                {/* Vignette Gradient for Readable Text */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none" />
+            </div>
             {/* Info Overlay (Positioned in bottom-left corner) */}
             <div className="absolute bottom-5 left-4 right-8 z-30 flex flex-col gap-0.5 text-left pointer-events-none">
                 <h4 className="font-bold text-xs sm:text-sm md:text-base line-clamp-1 [text-shadow:_0_1px_8px_rgb(0_0_0_/_90%)] tracking-wide text-white">

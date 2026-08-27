@@ -1,4 +1,39 @@
-node_modules
-dist
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Production Build
+dist/
+dist-ssr/
+*.local
+
+# Capacitor & Android Build Artifacts
+android/app/build/
+android/.gradle/
+android/build/
+android/captures/
+*.apk
+*.aab
+*.zip
+
+# Rust Build Artifacts
+native-rust/**/target/
+target/
+# AI / IDE caches
+.gemini/
+.impeccable/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment
 .env.local
+.env.*.local
+
+# Logs & OS
+*.log
 .DS_Store
+Thumbs.db

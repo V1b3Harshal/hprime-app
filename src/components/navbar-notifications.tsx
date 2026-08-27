@@ -7,6 +7,7 @@ import {
     Clock, ChevronsDown
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/atoms/button"
 import { usePanel } from "@/components/panel-provider"
 import { useNotifications, Notification } from "@/components/notifications-provider"
 import { haptics } from "@/lib/haptics"
@@ -16,18 +17,17 @@ const TYPE_CONFIG: Record<string, {
     icon: React.ElementType
     color: string
     bg: string
-    gradientFrom: string
     label: string
 }> = {
-    info:         { icon: Info,          color: 'text-cyan-400',    bg: 'bg-cyan-500/20',     gradientFrom: 'from-cyan-500',    label: 'Info' },
-    warning:      { icon: AlertTriangle, color: 'text-amber-400',   bg: 'bg-amber-500/20',    gradientFrom: 'from-amber-500',   label: 'Warning' },
-    update:       { icon: ArrowUpCircle, color: 'text-emerald-400', bg: 'bg-emerald-500/20',  gradientFrom: 'from-emerald-500', label: 'Update' },
-    announcement: { icon: Megaphone,     color: 'text-violet-400',  bg: 'bg-violet-500/20',   gradientFrom: 'from-violet-500',  label: 'Announcement' },
-    personal:     { icon: MessageSquare, color: 'text-pink-400',    bg: 'bg-pink-500/20',     gradientFrom: 'from-pink-500',    label: 'Personal' },
-    celebration:  { icon: PartyPopper,   color: 'text-yellow-400',  bg: 'bg-yellow-500/20',   gradientFrom: 'from-yellow-550',  label: 'Celebration' },
-    promotion:    { icon: Megaphone,     color: 'text-purple-400',  bg: 'bg-purple-500/20',   gradientFrom: 'from-purple-500',  label: 'Promotion' },
-    error:        { icon: XCircle,       color: 'text-red-400',     bg: 'bg-red-500/20',      gradientFrom: 'from-red-500',     label: 'Error' },
-    other:        { icon: Bell,          color: 'text-white/50',    bg: 'bg-white/10',        gradientFrom: 'from-white/30',    label: 'General' },
+    info:         { icon: Info,          color: 'text-sky-400',     bg: 'bg-sky-500/10',     label: 'Info' },
+    warning:      { icon: AlertTriangle, color: 'text-amber-400',   bg: 'bg-amber-500/10',   label: 'Warning' },
+    update:       { icon: ArrowUpCircle, color: 'text-emerald-400', bg: 'bg-emerald-500/10', label: 'Update' },
+    announcement: { icon: Megaphone,     color: 'text-blue-400',    bg: 'bg-blue-500/10',    label: 'Announcement' },
+    personal:     { icon: MessageSquare, color: 'text-zinc-300',    bg: 'bg-white/10',       label: 'Personal' },
+    celebration:  { icon: PartyPopper,   color: 'text-yellow-400',  bg: 'bg-yellow-500/10',  label: 'Celebration' },
+    promotion:    { icon: Megaphone,     color: 'text-red-400',     bg: 'bg-red-500/10',     label: 'Promotion' },
+    error:        { icon: XCircle,       color: 'text-red-500',     bg: 'bg-red-500/10',     label: 'Error' },
+    other:        { icon: Bell,          color: 'text-white/60',    bg: 'bg-white/10',       label: 'General' },
 }
 
 function timeAgo(dateStr: string): string {
@@ -134,10 +134,7 @@ function NotificationDetailView({ n, isLandscape }: { n: Notification, isLandsca
                         <p className="text-sm sm:text-base text-zinc-400 leading-relaxed font-normal whitespace-pre-wrap">{n.body}</p>
                     </div>
                     {showScrollBtn && (
-                        <button onClick={handleScrollDown} className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-4 py-2 sm:px-3 sm:py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm transition-all cursor-pointer shadow-lg shadow-black/40 animate-pulse">
-                            <ChevronsDown className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-white/80" />
-                            <span className="text-[10px] sm:text-[9px] font-black uppercase tracking-widest text-white/80">More</span>
-                        </button>
+                        <Button variant="glass" size="sm" onClick={handleScrollDown} className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 shadow-lg shadow-black/40 animate-pulse" leftIcon={<ChevronsDown className="w-3.5 h-3.5" />}>More</Button>
                     )}
                 </div>
             </div>
@@ -208,7 +205,7 @@ export function NotificationsContent() {
                                         setActiveCategory(cat)
                                     }}
                                     className={cn(
-                                        "px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all cursor-pointer outline-none active:scale-95 duration-100",
+                                        "px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all cursor-pointer outline-none active:scale-[0.97] duration-100",
                                         activeCategory === cat
                                             ? "bg-white text-black border-white"
                                             : "bg-transparent border-white/10 text-white/50 hover:text-white hover:border-white/25"
@@ -235,7 +232,7 @@ export function NotificationsContent() {
                                 </div>
                             ) : filteredNotifications.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center py-20 opacity-30">
-                                    <div className="w-16 h-16 rounded-3xl bg-white/5 flex items-center justify-center mb-4"><Bell className="w-8 h-8" /></div>
+                                    <div className="w-16 h-16 rounded-3xl bg-white/[0.08] backdrop-blur-md border border-white/[0.12] flex items-center justify-center mb-4"><Bell className="w-8 h-8" /></div>
                                     <p className="text-[10px] font-black uppercase tracking-[0.3em]">No Notifications</p>
                                 </div>
                             ) : (

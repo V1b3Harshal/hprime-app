@@ -1,8 +1,7 @@
 import React from "react"
-import { SmoothCorners } from "@lisse/react"
 import { cn } from "@/lib/utils"
 
-interface AppleSquirclePanelProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface AppleSquirclePanelProps extends React.HTMLAttributes<HTMLDivElement> {
     children?: React.ReactNode
     className?: string
     radius?: number
@@ -16,6 +15,10 @@ interface AppleSquirclePanelProps extends React.HTMLAttributes<HTMLDivElement> {
     strokeWidth?: number
 }
 
+/**
+ * Pure CSS Hardware-Accelerated Fluid Squircle Panel
+ * Eliminates fragile SVG clipPath recalculation lags and portrait/landscape rotation bugs.
+ */
 export function AppleSquirclePanel({
     children,
     className,
@@ -37,23 +40,19 @@ export function AppleSquirclePanel({
     const br = bottomRightRadius ?? (topOnly ? 0 : radius)
 
     return (
-        <SmoothCorners
-            corners={{
-                topLeft: { radius: tl, smoothing: 0.8 },
-                topRight: { radius: tr, smoothing: 0.8 },
-                bottomLeft: { radius: bl, smoothing: 0.8 },
-                bottomRight: { radius: br, smoothing: 0.8 },
-            }}
-            className={cn("relative w-full h-full", className)}
+        <div
+            className={cn("relative overflow-hidden transition-all", className)}
             style={{
+                borderRadius: `${tl}px ${tr}px ${br}px ${bl}px`,
                 backgroundColor: bgColor || undefined,
-                borderColor: borderColor || undefined,
+                borderColor: borderColor || (strokeWidth > 0 ? "rgba(255, 255, 255, 0.1)" : undefined),
                 borderWidth: strokeWidth ? `${strokeWidth}px` : undefined,
+                borderStyle: strokeWidth ? "solid" : undefined,
                 ...style,
             }}
             {...props}
         >
             {children}
-        </SmoothCorners>
+        </div>
     )
 }

@@ -126,6 +126,9 @@ body::-webkit-scrollbar,
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --ease-out-emil: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-emil: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring-emil: cubic-bezier(0.16, 1, 0.3, 1);
   --animate-infinite-ribbon: infinite-ribbon var(--ribbon-duration) linear infinite;
   --animate-infinite-ribbon-reverse: infinite-ribbon-reverse var(--ribbon-duration) linear infinite;
   @keyframes infinite-ribbon {
@@ -147,66 +150,55 @@ body::-webkit-scrollbar,
 }
 
 :root {
-  --radius: 0.25rem;
+  --radius: 0.875rem;
 
-  /* Netflix Dark Palette (Premium Dark Override) */
-  --background: #000000;
-  --foreground: #FFFFFF;
+  /* Obsidian & Cinema Multi-Tier Surface Tokens */
+  --background: #09090b;
+  --foreground: #f4f4f5;
 
-  --card: #181818;
-  --card-foreground: #FFFFFF;
+  --card: #121216;
+  --card-foreground: #f4f4f5;
 
-  --popover: #181818;
-  --popover-foreground: #FFFFFF;
+  --popover: #18181f;
+  --popover-foreground: #f4f4f5;
 
-  --primary: #E50914;
-  --primary-foreground: #FFFFFF;
+  --primary: #e50914;
+  --primary-foreground: #ffffff;
 
-  --secondary: #333333;
-  --secondary-foreground: #FFFFFF;
+  --secondary: #27272a;
+  --secondary-foreground: #f4f4f5;
 
-  --muted: #262626;
-  --muted-foreground: #B3B3B3;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
 
-  --accent: #E50914;
-  --accent-foreground: #FFFFFF;
+  --accent: #e50914;
+  --accent-foreground: #ffffff;
 
-  --destructive: #E50914;
-  --destructive-foreground: #FFFFFF;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
 
-  --border: rgba(255, 255, 255, 0.15);
-  --input: #333333;
-  --ring: rgba(255, 255, 255, 0.2);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-active: rgba(255, 255, 255, 0.16);
+  --input: #18181b;
+  --ring: rgba(229, 9, 20, 0.4);
 
-  --chart-1: #E50914;
-  --chart-2: #B20710;
-  --chart-3: #FFFFFF;
-  --chart-4: #B3B3B3;
-  --chart-5: #333333;
+  --chart-1: #e50914;
+  --chart-2: #f59e0b;
+  --chart-3: #10b981;
+  --chart-4: #6366f1;
+  --chart-5: #ec4899;
 
-  --sidebar: #141414;
-  --sidebar-foreground: #FFFFFF;
-  --sidebar-primary: #E50914;
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #262626;
-  --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #333333;
-  --sidebar-ring: #E50914;
+  --sidebar: #0e0e12;
+  --sidebar-foreground: #f4f4f5;
+  --sidebar-primary: #e50914;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #f4f4f5;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #e50914;
 
   --z-header: 100;
-
-  /* Fluid Typography Scale */
-  --text-h1: clamp(2rem, 5vw, 3.5rem);
-  /* 32px -> 56px */
-  --text-h2: clamp(1.5rem, 4vw, 2.25rem);
-  /* 24px -> 36px */
-  --text-h3: clamp(1.25rem, 3vw, 1.75rem);
-  /* 20px -> 28px */
-  --text-h4: clamp(1.125rem, 2vw, 1.5rem);
-  /* 18px -> 24px */
-  --text-body: clamp(0.875rem, 0.5vw + 0.75rem, 1.125rem);
-  /* 14px -> 18px */
-
+  --z-bottom-nav: 110;
   --z-popover: 200;
   --z-toast: 500;
   --z-modal: 1000;
@@ -243,25 +235,26 @@ body::-webkit-scrollbar,
 }
 
 .dark {
-  --background: #000000;
-  --foreground: #FFFFFF;
-  --card: #181818;
-  --card-foreground: #FFFFFF;
-  --popover: #181818;
-  --popover-foreground: #FFFFFF;
-  --primary: #E50914;
-  --primary-foreground: #FFFFFF;
-  --secondary: #333333;
-  --secondary-foreground: #FFFFFF;
-  --muted: #262626;
-  --muted-foreground: #B3B3B3;
-  --accent: #E50914;
-  --accent-foreground: #FFFFFF;
-  --destructive: #E50914;
-  --destructive-foreground: #FFFFFF;
-  --border: rgba(255, 255, 255, 0.15);
-  --input: #333333;
-  --ring: rgba(255, 255, 255, 0.2);
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  --card: #121216;
+  --card-foreground: #f4f4f5;
+  --popover: #18181f;
+  --popover-foreground: #f4f4f5;
+  --primary: #e50914;
+  --primary-foreground: #ffffff;
+  --secondary: #27272a;
+  --secondary-foreground: #f4f4f5;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #e50914;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-active: rgba(255, 255, 255, 0.16);
+  --input: #18181b;
+  --ring: rgba(229, 9, 20, 0.4);
 }
 
 * {
@@ -284,33 +277,37 @@ body {
 }
 
 /* ========================================
-   SQUIRCLE DESIGN SYSTEM UTILITIES
+   SQUIRCLE & RADIUS DESIGN SYSTEM UTILITIES
    ======================================== */
 .squircle-card {
-  border-radius: 20px;
-  corner-shape: squircle;
+  border-radius: 18px;
 }
 
 .squircle-button {
-  border-radius: 12px;
-  corner-shape: squircle;
+  border-radius: 14px;
+}
+
+.squircle-pill {
+  border-radius: 9999px;
 }
 
 .squircle-panel {
-  border-radius: 24px;
-  corner-shape: squircle;
+  border-radius: 28px;
 }
 
 .squircle-badge {
   border-radius: 8px;
-  corner-shape: squircle;
 }
 
-.squircle-modal {
-  border-radius: 28px;
-  corner-shape: squircle;
+/* Tactile touch down feedback for 120Hz native mobile feel */
+.touch-press {
+  transition: transform 120ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 120ms ease-out;
+  will-change: transform;
 }
 
+.touch-press:active {
+  transform: scale(0.965);
+}
 /* ========================================
    SCROLLBAR STYLES - Netflix Theme
    ======================================== */
@@ -1147,4 +1144,4 @@ a:focus-visible,
   padding-right: 6vw !important;
   padding-top: 4vh !important;
   padding-bottom: 4vh !important;
-}
+}

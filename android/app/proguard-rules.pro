@@ -10,6 +10,10 @@
 -keepclassmembers class com.hprime.app.MainActivity {
     public *;
 }
+# Preserve Native ExoPlayer & Custom Plugins
+-keep class com.hprime.app.ExoPlayerPlugin { *; }
+-keep class com.hprime.app.NativePlayerActivity { *; }
+-keep class androidx.media3.** { *; }
 
 # Strip all Android Log statements completely from release bytecode
 -assumenosideeffects class android.util.Log {
